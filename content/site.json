@@ -20,21 +20,27 @@
       "logo": "/images/pfp.png"
     },
     {
+      "nombre": "Cabramaravilla",
       "logo": "/images/logo-cabra.svg"
     },
     {
+      "nombre": "Fnatic",
       "logo": "/images/esports-organization-fnatic-logo-svg.png"
     },
     {
+      "nombre": "Sol1XD",
       "logo": "/images/sol1xd-logo.jpg"
     },
     {
+      "nombre": "Mfreak00",
       "logo": "/images/mfreak-icon.png"
     },
     {
+      "nombre": "AlLioPodcast",
       "logo": "/images/logo1.png"
     },
     {
+      "nombre": "6XX",
       "logo": "/images/6xx-logiyo.svg"
     }
   ],
