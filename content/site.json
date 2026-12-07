@@ -372,6 +372,90 @@
         {
           "video": "https://youtu.be/9eD_XKa0QNk?si=jqtXovwBBAAoDN_d",
           "destacada": true
+        },
+        {
+          "video": "https://youtu.be/SiMRAh3tyC4?si=TrnUPSNwnxcoIg7e",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/_PV821r13_Q?si=cTB-YDlBpofDich4",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/JDfsn97_SaA?si=oKJNaLdBg37L0Qcq",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/8JvhykNHrKI?si=h76WrvRyozD_e0gE",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/FBxs6bKOVvk?si=1xznRa1siQY3xi1S",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/3osvkghqA8A?si=GCGyIdL4EVH4-eBq",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/3WuvdQyb5tM?si=jMXow9UdbVX9kJ9t",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/OqzhbFy5z0I?si=Bc-8jURN-MdiTzsy",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/OqzhbFy5z0I?si=McJ8KLy50N0WqIBV",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/9W1ngY_2smc?si=cCYFMBKPw35pp8rt",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/hwqF-O61iaw?si=W6hF6H56IKscE42W",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/DWR6VCp0mb0?si=MgN7MHMgD6N9P1_F",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/c3jsyE5vsuY?si=6KUNxWXCFuPcIihY",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/PFqkfHD7U80?si=B8i4uYhO3Ey--boQ",
+          "destacada": false
+        },
+        {
+          "video": "https://www.youtube.com/live/zWQtEwpEmiA?si=6r1DJp6_oeQlwFrw",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/sxh6mnpUDd8?si=PtYdH9LnRRHHcuGR",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/D7UikrPBxtk?si=YrrK1Gvftf669WXi",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Hi73Re4jZdI?si=VDR50k3WX9DStSkg",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/i5A6QKT-xas?si=oP2x1jh1cNGy2_CB",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/N5MPnWRVins?si=E1nen7dro5Dj4d2g",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ZaJuJuReNHk?si=1tyPKk8iY87ZWzeX",
+          "destacada": false
         }
       ]
     },
@@ -423,15 +507,561 @@
     },
     {
       "nombre": "Sol1XD",
-      "logo": "/images/sol1xd-logo.jpg"
+      "logo": "/images/sol1xd-logo.jpg",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/PG8AgxYOdxI?si=CS94i3xkK1H8qLFJ",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/LvtVjiJg0Kc?si=kW_NZRP5zA7U_jll",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/1yn-LXCmj9o?si=KufErOvjhYKqJoSE",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ykN7wBy7oeo?si=_HkeGs4Sfp6Vk64k",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/blMr62hK8C8?si=wg3A6cbQ2qLBwu9k",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/mgu4vbAgr6U?si=2oZnKBTDtJzpduIo",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/hvowFUnt-s4?si=qZy9X3BD0O3TEQre",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/v9DzyOrecLs?si=UTJ3IZ4nllNC-JQm",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/I-1A6M35rSk?si=ONy7yWgHWjRlpGyc",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Zs-zTzl2YA8?si=PN39YJUjW4yV1yTd",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/cxscN_wz5P4?si=QFLpik49_O3cbGQF",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/M9xOAeA3URI?si=GJTgMn8NilmlU5pt",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Gos9wHywpSs?si=ZeZCDCmvt5AdvK9C",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/OdNwK5NuK7E?si=a1eEb5y2LaT3u80I",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/5Pp4rgbNV5o?si=5jbQfDlnTCxNTa3F",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/mvA4ZTfTKcg?si=9t_-UEWZyT0WxSe7",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/izHjnjFVjZo?si=4L-Qd8TM1yf72wUF",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/xjggRCI_ESk?si=9ozk6E48tjBNeCMI",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/pjpx-v6Wn2o?si=J7dgPGPemVlgVa5i",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/pWiXwAA3BuA?si=z7uZcocwJVtE33FY",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/VCNR4XZmcWM?si=fX4vQboxAPJ_Fw8C",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/72S23rTVhKs?si=Js1c7TOR9Ecq7z3q",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/tkLfpc-jBzA?si=cEAmgO8hczC0TgdM",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/vgrYKeimCyg?si=z40PwcJ9HvAzAgM6",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/CAiObx_Auuk?si=2ETGNPX63mNKzqeS",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/vt2IJsRNxtw?si=f904bbdPuIHkMd12",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/u6nF9rDok7c?si=6HuSgQjJVjDHNtKz",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Fjsmuq5-wTk?si=5sppqvitkJyYeLyo",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/pOANcywAuUA?si=ux6y00TgI0aEA2Ps",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/7xt2yFUTWQ8?si=U7dROyRanfYifjnL",
+          "destacada": false
+        }
+      ]
     },
     {
       "nombre": "Mfreak00",
-      "logo": "/images/mfreak-icon.png"
+      "logo": "/images/mfreak-icon.png",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/QiMXPMLHexA?si=kEvFUeZzKGObX2Pr",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/cVcGPttpKuo?si=nvEy6cqRXfflEgdn",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Ozs_4Yl4FlI?si=YszsZUH4eJqqlDwK",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/JLyacB50IYY?si=Ec69f6kEU3j1Om-f",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Om7PXIUFoIk?si=_0I8VVEv5VgyVP7b",
+          "destacada": false
+        }
+      ]
     },
     {
       "nombre": "AlLioPodcast",
-      "logo": "/images/logo1.png"
+      "logo": "/images/logo1.png",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/MUTnZev80Sc?si=0F3uISie009xPPCV",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/zKfDpSRmsw4?si=ncnb3CtDKGm18sOI",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/SLYRyf-o8dk?si=j-7JRdHKZMmAr-hZ",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/P10z3ahgdZ0?si=vLSqRcNRt_CSY3Qp",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/mcbNeZ0fq5M?si=0fS7d4snDriQ6JFk",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/W6pPSfjy8tk?si=DBKeKEBaqfER6YOD",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/L3WfVCRQer8?si=kmLrA_X-Ylqoi_Bb",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/K-n4u_ksX4s?si=NZwJ7_jjbOpD4qEl",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/NtJTILUZVJE?si=_fbn02SrceXh7jCy",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/YzuabmRqr5s?si=MKUHuZM6rNuawjIv",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/2aUQM1aeh-c?si=JmujxTyVfiBmCwRb",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/kbcHTlpwXXM?si=DBM2tApl6hHpxUui",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/BPIxzoxsc6A?si=zYeRTh-Qyb-DbuB0",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/PuiXhEJxmN4?si=EXaBZJjePQ55OfHg",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/9mg5rhkBJ6g?si=1gXPHoa4jcRU2Ksy",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/zHg7pPEZq-8?si=0kMbi2-zYPfD_Igo",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/BO3TQRHWif0?si=kPVkHDoMemr7aeJD",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/aWGqHS5Ui1M?si=2ZjoVkkmEjKIuVT6",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/eTZSbfX-yTM?si=10esBpO3HHTtwSZZ",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/syQUi3OTscA?si=E9THiy1sT6FQyrNw",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/tfyws29VMyU?si=_eWdgkcE9YISS7j7",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Z9gCu_ghg9A?si=kPyQ_sFE0PhD0-nq",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/RFys2gpBzZg?si=20ThyIRxQQDdX07k",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/i3FfRXJ3ASk?si=U0WEOaZ-vhOGWV16",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/uM_nZVUCqdE?si=bymG2UsL641UT07t",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/rlebiCZ79uw?si=VHi5mksr3OnEksiY",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ah-YlY_bZtY?si=bh_H9JOLlL8rLO5T",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/LimH5pIbB_M?si=bmNVy62dBaLv8oxZ",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/92ah4du0lF8?si=8UOd29M1kOoykw9v",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/YWX0yoMEVSg?si=Bf9SanCJuuZGoBVA",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/bYjIzcHfwjw?si=m3ce4LWoVQLyn2s2",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ip7ZiTQ_kFo?si=r1dVvHK15Bdupkhf",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/4LHaHuYh4ps?si=6a_l_AjrSgmdUp7p",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/NE_dv6uV2Ow?si=x4gI-NHwAFfC4j7N",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/A5-tCKLep70?si=YuQxR5KpwtsXlW7e",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/LDupv79EOdk?si=CjD3Qt4h85jEaom1",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/j-yBcRBjSps?si=WJRTr0fVzQSj1SjA",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/8rIOyiIUjkE?si=4r8Rln5Sve1r_iJd",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/aW-R445ZkzU?si=u4c_1ZIRQRVCuOf5",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/KVjQQ9QVXIY?si=szdpQPcnCTqPQcRS",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/x_pCUJ8jWHo?si=w0gBS0o1Yrih75ys",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/F5mqY5QD0fs?si=OZn0YIT5QrlzHBcU",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/9z63mtQCanc?si=kZOPX9mJ6-5dONMB",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ecmZLrVjIeA?si=OS5RmXHU-CHePTpT",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/vZMNHD1D8eo?si=85VPSPXITJlQq171",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/5dzAZaEDVC4?si=AP0xCHI5bB2Vi2CV",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/vjNRtbSmZ1M?si=Dxmzlv-c175bvq72",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/0lqKdfWv9S0?si=oJJlvKtMxkDCykR1",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/xqJ0qNTPhYQ?si=JiUQOwuZSp0Cj1tw",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Kt7-4Nj5iBs?si=3FNADiLMbHic76CB",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/MBuhKpQ1oUw?si=PhPvrrsIkayLOQQg",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/-WPWJUvgfNY?si=deXfxgnfs7KZ2rBL",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/3kXUUhOFdt4?si=tZCvMXA7mkDwDTi1",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/hSCFuiTsZjA?si=GQvUdxEoY56oxqkn",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/v6lldCy8Mz4?si=C80lX0pbEdSqPbNB",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/dcwD4jQUPTc?si=xbAL_NCyxsnKhSyN",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/sxPte3PM2_8?si=FU_d-2-RbYTmGBms",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/rF_RUqc0hQQ?si=X8350LoMrezEnRZe",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/jfLJIkGNo-0?si=hqqxh3QXT2fqAk1k",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/a__1Y2h1pAE?si=JYjgXN9s2ojGIHOf",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/AajzvMl5EpE?si=zPcTxq9amOIU6ozw",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/dXjCuebMU2E?si=xscmpeOogb-mK-jl",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/S8qTw846P3A?si=-6ccDKFdS5DtNRy4",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/A9CJkvvZYdw?si=Bf7om57COqITCnZ-",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Nu6OZVXgs6o?si=XgZ-AoxnHEDOzfye",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/jBxpYtrm0lE?si=F3rAqxWylsTU9xCl",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/8hggca8bsGI?si=j-0RV3BI1A0ZfPKm",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/WF_SQVd8cgc?si=mDeVXafneBNWz0Tn",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/FoO67t-9_JU?si=rVegKm2gbHMTeceG",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Xf3OUPoN-hw?si=7WA3Fu29B6sP7qRn",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/oq2pmvri3Mw?si=0QIh2Znfk2jnHD8-",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/D07F6eL3D88?si=pmqBPMnjvLxZlIOw",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ph6k6DCLgZQ?si=o_20wIyGC4jEtJnM",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/hDX60dY-GuE?si=TSLacgtrV-30StkL",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/aRR5aZdvNUk?si=GpuxVyugDe6962fz",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/uy-ktRYMn2I?si=Jzgv8W3cRbqBL8wy",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ETMgEiS6Khk?si=qt7WvRaZz2NLhRcS",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/lgs2Sy8y9V0?si=RKPegQ_uPYEFZxRM",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/E-oHnj1mgzk?si=ik0K1VF81U7eUc5G",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/5TtoK7YQTCo?si=vorZd2UMjA5YtQUM",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/oPZ8pZy40Wc?si=htyte7W3Bwr3U3Mt",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/rMteJR1JDes?si=aZ7Y6Mi2f1P0mc9C",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/1JNm3iAPRW4?si=OIJmL0yeYQyxAggk",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/82grHoULBYk?si=BnJwPDvbY3RoA4Jz",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/SAt03QccdJg?si=r2Vy2vL3h9vizWqT",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/hwOfQ2Dc8RA?si=fRINMWR-4YR9wHcV",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/hwOfQ2Dc8RA?si=nKezzifklM8aqcxk",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/w6wJIYMlk64?si=ADFLQB8L_G-BAXgR",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/ArRdiTufE9s?si=lrMkF6ZH5vZb9fXF",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/Nez2NvRH0fI?si=6ZHxmpUX7sK7zhSM",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/A5phrLV0rKY?si=OseL6gSvyOdq5k1P",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/TGhHqqxBcWA?si=FiTz0qUvalegSlVZ",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/yqjjYxXQvKU?si=kluEtiLMC145cFgM",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/x8ZTknpO17A?si=IyG9Q1CR8n-Dlyya",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/5rUf5lGDjVk?si=HuAha36PCUYsTBw7",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/HkQwxpgnAaM?si=a9IpGndXkkOtNJJv",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/lJhLnDR9xV8?si=sTkqyEOwnNwGYqgn",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/D_RGF09xFFc?si=AvqgbX7yJxwJwLkd",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/J4CFbilWLuE?si=t60C0hO1IMHG0e2J",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/A6Zc2NTAkhU?si=7gmnn-CcevarySBB",
+          "destacada": false
+        }
+      ]
     },
     {
       "nombre": "6XX",
