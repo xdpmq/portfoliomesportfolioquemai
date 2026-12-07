@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pau Montejano Curiel · Miniaturas para YouTube</title>
+<meta name="description" content="Diseñador gráfico especializado en miniaturas para YouTube.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body id="top" data-page="home">
+<div class="wrap">
+<header class="site-header">
+<a class="logo" href="/">PMQRIEL</a>
+<nav class="label">
+<a href="#clientes" data-t="nav_clients">Clientes</a>
+<a href="#miniaturas" data-t="nav_thumbs">Miniaturas</a>
+<a href="#disenos" data-t="nav_designs">Diseños</a>
+<a href="#contacto" data-t="nav_contact">Contacto</a>
+<button type="button" class="lang chip" id="lang">EN</button>
+</nav>
+</header>
+
+<main>
+<section class="hero">
+<div class="status" id="status"></div>
+<h1 class="display"><span id="t1"></span><br><span class="accent" id="t2"></span></h1>
+<p id="intro"></p>
+<div class="btns">
+<a class="btn primary" href="#miniaturas" data-t="btn_thumbs">Ver miniaturas</a>
+<a class="btn" href="#contacto" data-t="btn_contact">Contactar</a>
+</div>
+</section>
+
+<section class="worked" id="clientes">
+<h2 data-t="worked">Worked with</h2>
+<div class="clients" id="clients"></div>
+</section>
+
+<section class="block" id="miniaturas">
+<div class="block-head">
+<h2 class="display" data-t="h_thumbs">Mini<span class="accent">aturas</span></h2>
+<a class="label" href="/miniaturas.html" data-t="all_thumbs">Todas las miniaturas →</a>
+</div>
+<div class="grid" id="featured"></div>
+</section>
+
+<section class="block" id="disenos">
+<div class="block-head">
+<h2 class="display" style="font-size: clamp(48px, 6vw, 72px)" data-t="h_designs">Diseños</h2>
+<a class="label" id="behance-all" href="#" data-t="behance_all">Todo en Behance →</a>
+</div>
+<div class="grid small" id="designs"></div>
+</section>
+</main>
+
+<footer class="contact" id="contacto"></footer>
+</div>
+
+<a class="to-top" href="#top" aria-label="Subir arriba"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></a>
+<script src="/app.js"></script>
+</body>
+</html>

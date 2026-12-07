@@ -1,0 +1,142 @@
+// Lee content/site.json (lo que Pau edita en Pages CMS) y rellena la página.
+
+// Textos fijos de la web. Solo HTML nuestro, nunca contenido del CMS.
+const T = {
+  es: {
+    title_home: 'Pau Montejano Curiel · Miniaturas para YouTube',
+    title_all: 'Todas las miniaturas · Pau Montejano Curiel',
+    nav_clients: 'Clientes', nav_thumbs: 'Miniaturas', nav_designs: 'Diseños', nav_contact: 'Contacto',
+    btn_thumbs: 'Ver miniaturas', btn_contact: 'Contactar',
+    worked: 'Worked with',
+    h_thumbs: 'Mini<span class="accent">aturas</span>',
+    all_thumbs: 'Todas las miniaturas →',
+    h_designs: 'Diseños', behance_all: 'Todo en Behance →',
+    back: '← Volver al inicio',
+    h_all: 'Todas las<br><span class="accent">miniaturas</span>',
+    all_intro: 'Ordenadas por cliente. Cada miniatura enlaza al vídeo en el canal donde está publicada.',
+    watch: 'Ver vídeo ↗', bad_link: 'Enlace de vídeo no válido', empty: 'Aquí irán tus miniaturas',
+    count: 'miniaturas', channel: 'Ver canal ↗', to_top: 'Subir arriba',
+    contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
+    switch: 'EN', switch_label: 'Switch to English',
+  },
+  en: {
+    title_home: 'Pau Montejano Curiel · YouTube thumbnail designer',
+    title_all: 'All thumbnails · Pau Montejano Curiel',
+    nav_clients: 'Clients', nav_thumbs: 'Thumbnails', nav_designs: 'Designs', nav_contact: 'Contact',
+    btn_thumbs: 'See thumbnails', btn_contact: 'Get in touch',
+    worked: 'Worked with',
+    h_thumbs: 'Thumb<span class="accent">nails</span>',
+    all_thumbs: 'All thumbnails →',
+    h_designs: 'Designs', behance_all: 'All on Behance →',
+    back: '← Back to home',
+    h_all: 'All<br><span class="accent">thumbnails</span>',
+    all_intro: 'Sorted by client. Each thumbnail links to the video on the channel where it was published.',
+    watch: 'Watch video ↗', bad_link: 'Invalid video link', empty: 'Your thumbnails will go here',
+    count: 'thumbnails', channel: 'View channel ↗', to_top: 'Back to top',
+    contact: 'Let’s work<br><span class="accent">together</span>',
+    switch: 'ES', switch_label: 'Cambiar a español',
+  },
+};
+
+let lang = 'es';
+try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+const t = (k) => T[lang][k];
+// Campo del CMS en el idioma actual; si falta la versión _en, usa la española.
+const pick = (o, f) => (lang === 'en' && o && o[f + '_en']) || (o && o[f]) || '';
+
+function ytId(url) {
+  const m = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(url || '');
+  return m ? m[1] : null;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Solo enlaces http(s), mailto o rutas propias; cualquier otra cosa se queda en '#'.
+function safeUrl(u) {
+  return /^(https?:\/\/|mailto:|\/)/i.test(u || '') ? esc(u) : '#';
+}
+
+function slug(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function thumbCard(v, client) {
+  const id = ytId(v.video);
+  const img = id
+    ? `<img class="img" loading="lazy" alt="${esc(v.titulo || client)}" src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">`
+    : `<span class="img">${t('bad_link')}</span>`;
+  return `<a class="card" href="${safeUrl(v.video)}" target="_blank" rel="noopener">${img}
+    <span class="meta"><b>${esc(v.titulo || client)}</b><span class="muted">${t('watch')}</span></span></a>`;
+}
+
+const placeholders = (n) => Array.from({ length: n }, () => `<div class="card"><span class="img">${t('empty')}</span></div>`).join('');
+
+function render(d) {
+  const $ = (id) => document.getElementById(id);
+  const set = (id, html) => { if ($(id)) $(id).innerHTML = html; };
+  const clients = d.clientes || [];
+  const withThumbs = clients.filter((c) => (c.miniaturas || []).length);
+
+  document.documentElement.lang = lang;
+  document.title = t(document.body.dataset.page === 'all' ? 'title_all' : 'title_home');
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
+  document.querySelectorAll('.to-top').forEach((el) => el.setAttribute('aria-label', t('to_top')));
+  const sw = $('lang');
+  if (sw) { sw.textContent = t('switch'); sw.setAttribute('aria-label', t('switch_label')); }
+
+  if (/^#[0-9a-f]{6}$/i.test(d.color_acento || '')) document.documentElement.style.setProperty('--accent', d.color_acento);
+
+  // Portada
+  set('status', d.disponible ? `<span class="dot"></span>${esc(pick(d, 'disponible_texto'))}` : '');
+  set('t1', esc(pick(d, 'titular_1')));
+  set('t2', esc(pick(d, 'titular_2')));
+  set('intro', esc(pick(d, 'intro')));
+
+  set('clients', clients.map((c) => {
+    const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="">` : `<span class="noimg" aria-hidden="true">${esc((c.nombre || '?')[0])}</span>`;
+    const tag = c.enlace ? 'a' : 'div';
+    const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"` : '';
+    return `<${tag} class="client"${href}>${logo}<span class="name">${esc(c.nombre)}</span></${tag}>`;
+  }).join(''));
+
+  const all = withThumbs.flatMap((c) => c.miniaturas.map((v) => ({ v, c: c.nombre })));
+  const starred = all.filter((x) => x.v.destacada);
+  const featured = (starred.length ? starred : all).slice(0, 9);
+  set('featured', featured.length ? featured.map((x) => thumbCard(x.v, x.c)).join('') : placeholders(3));
+
+  if ($('behance-all')) $('behance-all').href = d.redes && d.redes.behance ? d.redes.behance : '#';
+  set('designs', (d.disenos || []).map((p) => `<a class="card" href="${safeUrl(p.enlace || (d.redes && d.redes.behance))}" target="_blank" rel="noopener">
+    ${p.portada ? `<img class="img r43" loading="lazy" src="${safeUrl(p.portada)}" alt="${esc(p.nombre)}">` : `<span class="img r43">${esc(p.nombre)}</span>`}
+    <span class="meta"><span class="project">${esc(p.nombre)}</span><span class="tag">${esc(pick(p, 'etiqueta'))}</span></span></a>`).join(''));
+
+  // Página de todas las miniaturas
+  set('chips', withThumbs.map((c) => `<a class="chip" href="#${slug(c.nombre)}">${esc(c.nombre)} <span class="muted">${c.miniaturas.length}</span></a>`).join(''));
+  set('by-client', withThumbs.length ? withThumbs.map((c) => `<section class="block" id="${slug(c.nombre)}">
+    <div class="block-head" style="align-items: baseline"><h2 class="display" style="font-size: clamp(36px, 5vw, 56px)">${esc(c.nombre)}</h2>
+    <span class="muted">${c.miniaturas.length} ${t('count')}${c.enlace ? ` · <a href="${safeUrl(c.enlace)}" target="_blank" rel="noopener">${t('channel')}</a>` : ''}</span></div>
+    <div class="grid">${c.miniaturas.map((v) => thumbCard(v, c.nombre)).join('')}</div></section>`).join('')
+    : `<section class="block"><div class="grid">${placeholders(3)}</div></section>`);
+
+  // Contacto (en las dos páginas)
+  const r = d.redes || {};
+  const socials = [['Behance', r.behance], ['X / Twitter', r.twitter], ['Instagram', r.instagram], ['YouTube', r.youtube]]
+    .filter((s) => s[1]).map((s) => `<a href="${safeUrl(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('');
+  set('contacto', `<h2 class="display">${t('contact')}</h2>
+    ${d.email ? `<a class="mail" href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : ''}
+    <div class="socials label muted">${socials}</div>`);
+}
+
+if (typeof document !== 'undefined') {
+  fetch('/content/site.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+    render(d);
+    const sw = document.getElementById('lang');
+    if (sw) sw.addEventListener('click', () => {
+      lang = lang === 'es' ? 'en' : 'es';
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      render(d);
+    });
+  });
+}
+if (typeof module !== 'undefined') module.exports = { ytId, safeUrl, slug };

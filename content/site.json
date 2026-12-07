@@ -1,0 +1,121 @@
+{
+  "titular_1": "Miniaturas que",
+  "titular_1_en": "Thumbnails that",
+  "titular_2": "se clican",
+  "titular_2_en": "get clicked",
+  "intro": "Soy Pau Montejano, diseñador gráfico especializado en miniaturas para YouTube. También diseño marcas y redes para equipos de esports.",
+  "intro_en": "I'm Pau Montejano, a graphic designer specialised in YouTube thumbnails. I also design brands and social media for esports teams.",
+  "disponible": true,
+  "disponible_texto": "Disponible a tiempo completo · España",
+  "disponible_texto_en": "Available full-time · Spain",
+  "color_acento": "#1231C2",
+  "email": "",
+  "redes": {
+    "behance": "https://www.behance.net/pmqriel",
+    "twitter": "",
+    "instagram": "",
+    "youtube": ""
+  },
+  "clientes": [
+    {
+      "nombre": "Astralis SB",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    },
+    {
+      "nombre": "Bad Lions",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    },
+    {
+      "nombre": "Team Avalanch",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    },
+    {
+      "nombre": "ACL Esports",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    },
+    {
+      "nombre": "Khore Gaming",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    },
+    {
+      "nombre": "La Forja Gaming",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    },
+    {
+      "nombre": "Esportslink",
+      "logo": "",
+      "enlace": "",
+      "miniaturas": []
+    }
+  ],
+  "disenos": [
+    {
+      "nombre": "Astralis SB",
+      "etiqueta": "Social media",
+      "etiqueta_en": "Social media",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "Bad Lions",
+      "etiqueta": "Rebrand + RRSS",
+      "etiqueta_en": "Rebrand + social",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "Team Avalanch",
+      "etiqueta": "Rebrand",
+      "etiqueta_en": "Rebrand",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "ACL Esports",
+      "etiqueta": "Rebrand + RRSS",
+      "etiqueta_en": "Rebrand + social",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "Khore Gaming",
+      "etiqueta": "Branding",
+      "etiqueta_en": "Branding",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "Esportslink",
+      "etiqueta": "Social media",
+      "etiqueta_en": "Social media",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "La Forja Gaming",
+      "etiqueta": "Social media",
+      "etiqueta_en": "Social media",
+      "portada": "",
+      "enlace": ""
+    },
+    {
+      "nombre": "Pantumaka",
+      "etiqueta": "Marca de ropa",
+      "etiqueta_en": "Clothing brand",
+      "portada": "",
+      "enlace": ""
+    }
+  ]
+}
