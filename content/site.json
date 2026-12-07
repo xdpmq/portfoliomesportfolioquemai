@@ -14,26 +14,25 @@
   },
   "clientes": [
     {
-      "nombre": "Mauro Garih",
-      "logo": "/images/logo-cabra.png"
+      "logo": "/images/maurogarih-logo.svg"
     },
     {
       "logo": "/images/logo-cabra.svg"
     },
     {
-      "nombre": "Fnatic"
+      "logo": "/images/fnatic-logo.svg"
     },
     {
-      "nombre": "Sol1XD"
+      "logo": "/images/sol1xd-logo.jpg"
     },
     {
-      "nombre": "Khore Gaming"
+      "logo": "/images/mfreak-icon.png"
     },
     {
-      "nombre": "La Forja Gaming"
+      "logo": "/images/logo1.png"
     },
     {
-      "nombre": "Esportslink"
+      "logo": "/images/6xx-logiyo.svg"
     }
   ],
   "disenos": [
