@@ -40,8 +40,27 @@
       "logo": "/images/esports-organization-fnatic-logo-svg.png",
       "miniaturas": [
         {
+          "video": "https://youtu.be/s1x8DaG-Oxo?si=XGqe8WX0x9OPTOnc",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/A7anuNCZh60?si=A0C59k5dGsIccl7R",
+          "destacada": false
+        },
+        {
           "video": "https://youtu.be/dno74oWdatA?si=vhwiN9io27SbUAG2",
           "destacada": true
+        },
+        {
+          "video": "https://youtu.be/k5aNU18NGoI?si=xGgmoCMM_i44PnLN",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/XKWEkmtwVXg?si=sel4f_ky1lgd3i3s",
+          "destacada": false
+        },
+        {
+          "destacada": false
         }
       ]
     },
