@@ -10,7 +10,9 @@ const T = {
     worked: 'Worked with',
     h_thumbs: 'Mini<span class="accent">aturas</span>',
     all_thumbs: 'Todas las miniaturas →',
-    h_designs: 'Diseños', behance_all: 'Todo en Behance →',
+    h_designs: 'Diseños',
+    back_designs: '← Volver a diseños', next_design: 'Siguiente diseño', design_empty: 'Aquí irán las imágenes de este diseño',
+    not_found: 'Este diseño no existe.',
     back: '← Volver al inicio',
     h_all: 'Todas las<br><span class="accent">miniaturas</span>',
     all_intro: 'Ordenadas por cliente. Cada miniatura enlaza al vídeo en el canal donde está publicada.',
@@ -27,7 +29,9 @@ const T = {
     worked: 'Worked with',
     h_thumbs: 'Thumb<span class="accent">nails</span>',
     all_thumbs: 'All thumbnails →',
-    h_designs: 'Designs', behance_all: 'All on Behance →',
+    h_designs: 'Designs',
+    back_designs: '← Back to designs', next_design: 'Next design', design_empty: 'The images for this design will go here',
+    not_found: 'This design does not exist.',
     back: '← Back to home',
     h_all: 'All<br><span class="accent">thumbnails</span>',
     all_intro: 'Sorted by client. Each thumbnail links to the video on the channel where it was published.',
@@ -80,7 +84,8 @@ function render(d) {
   const withThumbs = clients.filter((c) => (c.miniaturas || []).length);
 
   document.documentElement.lang = lang;
-  document.title = t(document.body.dataset.page === 'all' ? 'title_all' : 'title_home');
+  const page = document.body.dataset.page;
+  if (page !== 'design') document.title = t(page === 'all' ? 'title_all' : 'title_home');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
   document.querySelectorAll('.to-top').forEach((el) => el.setAttribute('aria-label', t('to_top')));
   const sw = $('lang');
@@ -106,10 +111,37 @@ function render(d) {
   const featured = (starred.length ? starred : all).slice(0, 9);
   set('featured', featured.length ? featured.map((x) => thumbCard(x.v, x.c)).join('') : placeholders(3));
 
-  if ($('behance-all')) $('behance-all').href = d.redes && d.redes.behance ? d.redes.behance : '#';
-  set('designs', (d.disenos || []).map((p) => `<a class="card" href="${safeUrl(p.enlace || (d.redes && d.redes.behance))}" target="_blank" rel="noopener">
+  const designs = d.disenos || [];
+  set('designs', designs.map((p) => `<a class="card" href="/diseno.html?p=${slug(p.nombre)}">
     ${p.portada ? `<img class="img r43" loading="lazy" src="${safeUrl(p.portada)}" alt="${esc(p.nombre)}">` : `<span class="img r43">${esc(p.nombre)}</span>`}
     <span class="meta"><span class="project">${esc(p.nombre)}</span><span class="tag">${esc(pick(p, 'etiqueta'))}</span></span></a>`).join(''));
+
+  // Página de un diseño (diseno.html?p=nombre-del-diseno)
+  if (page === 'design') {
+    const s = new URLSearchParams(location.search).get('p');
+    const i = designs.findIndex((p) => slug(p.nombre) === s);
+    const p = designs[i];
+    if (!p) {
+      set('d-name', t('not_found'));
+      set('d-gallery', '');
+      if ($('d-next')) $('d-next').remove();
+    } else {
+      document.title = `${p.nombre} · Pau Montejano Curiel`;
+      set('d-tag', esc(pick(p, 'etiqueta')));
+      set('d-name', esc(p.nombre));
+      set('d-desc', esc(pick(p, 'descripcion')));
+      const imgs = (p.imagenes && p.imagenes.length) ? p.imagenes : (p.portada ? [p.portada] : []);
+      set('d-gallery', imgs.length
+        ? imgs.map((src, k) => `<img src="${safeUrl(src)}" alt="${esc(p.nombre)} ${k + 1}" loading="${k ? 'lazy' : 'eager'}">`).join('')
+        : `<div class="card"><span class="img r43">${t('design_empty')}</span></div>`);
+      const next = designs[(i + 1) % designs.length];
+      const nx = $('d-next');
+      if (nx && designs.length > 1) {
+        nx.href = `/diseno.html?p=${slug(next.nombre)}`;
+        nx.innerHTML = `<span class="label muted">${t('next_design')}</span><span class="display">${esc(next.nombre)} <span class="accent">→</span></span>`;
+      } else if (nx) nx.remove();
+    }
+  }
 
   // Página de todas las miniaturas
   set('chips', withThumbs.map((c) => `<a class="chip" href="#${slug(c.nombre)}">${esc(c.nombre)} <span class="muted">${c.miniaturas.length}</span></a>`).join(''));
