@@ -9,113 +9,72 @@
   "disponible_texto": "Disponible a tiempo completo · España",
   "disponible_texto_en": "Available full-time · Spain",
   "color_acento": "#1231C2",
-  "email": "",
   "redes": {
-    "behance": "https://www.behance.net/pmqriel",
-    "twitter": "",
-    "instagram": "",
-    "youtube": ""
+    "behance": "https://www.behance.net/pmqriel"
   },
   "clientes": [
     {
-      "nombre": "Astralis SB",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "Mauro Garih"
     },
     {
-      "nombre": "Bad Lions",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "Cabramaravilla"
     },
     {
-      "nombre": "Team Avalanch",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "Fnatic"
     },
     {
-      "nombre": "ACL Esports",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "Sol1XD"
     },
     {
-      "nombre": "Khore Gaming",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "Khore Gaming"
     },
     {
-      "nombre": "La Forja Gaming",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "La Forja Gaming"
     },
     {
-      "nombre": "Esportslink",
-      "logo": "",
-      "enlace": "",
-      "miniaturas": []
+      "nombre": "Esportslink"
     }
   ],
   "disenos": [
     {
       "nombre": "Astralis SB",
       "etiqueta": "Social media",
-      "etiqueta_en": "Social media",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Social media"
     },
     {
       "nombre": "Bad Lions",
       "etiqueta": "Rebrand + RRSS",
-      "etiqueta_en": "Rebrand + social",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Rebrand + social"
     },
     {
       "nombre": "Team Avalanch",
       "etiqueta": "Rebrand",
-      "etiqueta_en": "Rebrand",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Rebrand"
     },
     {
       "nombre": "ACL Esports",
       "etiqueta": "Rebrand + RRSS",
-      "etiqueta_en": "Rebrand + social",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Rebrand + social"
     },
     {
       "nombre": "Khore Gaming",
       "etiqueta": "Branding",
-      "etiqueta_en": "Branding",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Branding"
     },
     {
       "nombre": "Esportslink",
       "etiqueta": "Social media",
-      "etiqueta_en": "Social media",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Social media"
     },
     {
       "nombre": "La Forja Gaming",
       "etiqueta": "Social media",
-      "etiqueta_en": "Social media",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Social media"
     },
     {
       "nombre": "Pantumaka",
       "etiqueta": "Marca de ropa",
-      "etiqueta_en": "Clothing brand",
-      "portada": "",
-      "enlace": ""
+      "etiqueta_en": "Clothing brand"
     }
   ]
 }
