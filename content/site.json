@@ -20,6 +20,14 @@
       "logo": "/images/pfp.png",
       "miniaturas": [
         {
+          "video": "https://youtu.be/CvjJPY4iOGs?si=DbX_WvNeGjiXZcMc",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/qBRcRA-LkH0?si=C-wumY8sSzEJR_aL",
+          "destacada": false
+        },
+        {
           "video": "https://youtu.be/tptrUdC0sDI?si=Tj8jza4Q__6vK0CM",
           "destacada": false
         },
@@ -353,14 +361,6 @@
         },
         {
           "video": "https://youtu.be/iY_MY-e3Ivw?si=YewqCdLojb60lny3",
-          "destacada": false
-        },
-        {
-          "video": "https://youtu.be/qBRcRA-LkH0?si=C-wumY8sSzEJR_aL",
-          "destacada": false
-        },
-        {
-          "video": "https://youtu.be/CvjJPY4iOGs?si=DbX_WvNeGjiXZcMc",
           "destacada": false
         }
       ]
@@ -1097,8 +1097,8 @@
   "disenos": [
     {
       "nombre": "Torneo Gafers",
-      "etiqueta": "Branding para un torneo para la comunidad de Mauro Garih",
-      "etiqueta_en": "Branding for Mauro Garih's community Tournament",
+      "etiqueta": "Branding",
+      "etiqueta_en": "Branding",
       "portada": "/images/portada-igstories.jpg"
     },
     {
