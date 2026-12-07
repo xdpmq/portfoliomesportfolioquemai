@@ -1073,7 +1073,25 @@
     },
     {
       "nombre": "Zeling",
-      "logo": "/images/zeling-pfp.jpg"
+      "logo": "/images/zeling-pfp.jpg",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/2ARXRQ2lUoM?si=QJ8B4iqDKO8KqhdK",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/YgKqfjXPneI?si=s_qACI2NkrTdmQtg",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/OZKzRee7Pk4?si=DlvB8LBx2uWhhdMd",
+          "destacada": false
+        },
+        {
+          "video": "https://youtu.be/6XQE2ohyKms?si=1aB4L5KsS5InG8H0",
+          "destacada": false
+        }
+      ]
     }
   ],
   "disenos": [
