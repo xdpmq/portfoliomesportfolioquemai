@@ -1089,6 +1089,11 @@
         },
         {
           "video": "https://youtu.be/2ARXRQ2lUoM?si=QJ8B4iqDKO8KqhdK",
+          "imagen": "/images/elitecraft4.jpg",
+          "destacada": false
+        },
+        {
+          "imagen": "/images/project-zomboid.jpg",
           "destacada": false
         }
       ]
