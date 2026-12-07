@@ -1,7 +1,7 @@
 {
   "titular_1": "Miniaturas que",
   "titular_1_en": "Thumbnails that",
-  "titular_2": "se clican",
+  "titular_2": "consiguen clicks",
   "titular_2_en": "get clicked",
   "intro": "Soy Pau Montejano, diseñador gráfico especializado en miniaturas para YouTube. También diseño marcas y redes para equipos de esports.",
   "intro_en": "I'm Pau Montejano, a graphic designer specialised in YouTube thumbnails. I also design brands and social media for esports teams.",
@@ -1659,41 +1659,6 @@
         "/images/horario-10-06-2026.jpg",
         "/images/horario-final.jpg"
       ]
-    },
-    {
-      "nombre": "Bad Lions",
-      "etiqueta": "Rebrand + RRSS",
-      "etiqueta_en": "Rebrand + social"
-    },
-    {
-      "nombre": "Team Avalanch",
-      "etiqueta": "Rebrand",
-      "etiqueta_en": "Rebrand"
-    },
-    {
-      "nombre": "ACL Esports",
-      "etiqueta": "Rebrand + RRSS",
-      "etiqueta_en": "Rebrand + social"
-    },
-    {
-      "nombre": "Khore Gaming",
-      "etiqueta": "Branding",
-      "etiqueta_en": "Branding"
-    },
-    {
-      "nombre": "Esportslink",
-      "etiqueta": "Social media",
-      "etiqueta_en": "Social media"
-    },
-    {
-      "nombre": "La Forja Gaming",
-      "etiqueta": "Social media",
-      "etiqueta_en": "Social media"
-    },
-    {
-      "nombre": "Pantumaka",
-      "etiqueta": "Marca de ropa",
-      "etiqueta_en": "Clothing brand"
     }
   ]
 }
