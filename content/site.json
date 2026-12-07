@@ -17,7 +17,13 @@
   "clientes": [
     {
       "nombre": "Mauro Garih",
-      "logo": "/images/pfp.png"
+      "logo": "/images/pfp.png",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/kevuWYH-VxU?si=JLNGCHN6RaZ2RSFW",
+          "destacada": false
+        }
+      ]
     },
     {
       "nombre": "Cabramaravilla",
