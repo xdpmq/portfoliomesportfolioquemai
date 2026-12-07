@@ -112,3 +112,9 @@ img.img { padding: 0; }
   .contact { padding: 56px 0 96px; }
   .to-top { width: 48px; height: 48px; right: 16px; bottom: 16px; }
 }
+
+/* Tick de creador exclusivo */
+.tick { display: inline-block; width: .7em; height: .7em; margin-left: .25em; vertical-align: .02em; flex: none; }
+.client .tick { position: absolute; top: 14px; right: 22px; width: 20px; height: 20px; margin: 0; }
+.chip .tick { width: 16px; height: 16px; margin-left: -2px; }
+@media (max-width: 640px) { .client .tick { top: 10px; right: 14px; width: 16px; height: 16px; } }

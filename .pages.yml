@@ -68,7 +68,10 @@ content:
             type: image
             options:
               media: imagenes
-          - { name: enlace, label: Enlace al canal o web, type: string }
+          - { name: enlace, label: "Enlace al canal o web (para exclusivos, el canal de YouTube: youtube.com/@nombre)", type: string }
+          - { name: exclusivo, label: "Exclusivo con Pau (tick y sus vídeos nuevos se añaden solos)", type: boolean }
+          - { name: exclusivo_desde, label: "Exclusivo desde (se añaden los vídeos publicados a partir de esta fecha)", type: date }
+          - { name: ocultar, label: "Vídeos que no son de Pau (pega el enlace para que no salgan)", type: string, list: true }
           - name: miniaturas
             label: Miniaturas
             type: object
@@ -85,6 +88,7 @@ content:
                   media: imagenes
               - { name: titulo, label: Título del vídeo, type: string }
               - { name: destacada, label: Mostrar en la portada, type: boolean }
+              - { name: fecha, label: "Fecha (solo si no tiene vídeo publicado; si no, se coge de YouTube)", type: date }
       - name: disenos
         label: Diseños
         type: object
