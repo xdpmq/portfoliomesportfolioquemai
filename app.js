@@ -131,7 +131,7 @@ function render(d) {
   const designs = d.disenos || [];
   set('designs', designs.map((p) => `<a class="card" href="/diseno.html?p=${slug(p.nombre)}">
     ${p.portada ? `<img class="img r43" loading="lazy" src="${safeUrl(p.portada)}" alt="${esc(p.nombre)}">` : `<span class="img r43">${esc(p.nombre)}</span>`}
-    <span class="meta"><span class="project">${esc(p.nombre)}</span><span class="tag">${esc(pick(p, 'etiqueta'))}</span></span></a>`).join(''));
+    <span class="meta stack"><span class="project">${esc(p.nombre)}</span><span class="tag">${esc(pick(p, 'etiqueta'))}</span></span></a>`).join(''));
 
   // Página de un diseño (diseno.html?p=nombre-del-diseno)
   if (page === 'design') {
@@ -178,6 +178,13 @@ function render(d) {
 }
 
 if (typeof document !== 'undefined') {
+  // Al cerrar "Ver todas" desde abajo, vuelve al título del creador en vez de dejarte perdido.
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains('more') || d.open) return;
+    const s = d.closest('section');
+    if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView();
+  }, true);
   fetch('/content/site.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     render(d);
     const sw = document.getElementById('lang');

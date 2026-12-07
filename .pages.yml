@@ -57,7 +57,10 @@ content:
       - name: clientes
         label: Clientes (Worked with + miniaturas)
         type: object
-        list: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nombre}'
         fields:
           - { name: nombre, label: Nombre, type: string }
           - name: logo
@@ -69,7 +72,10 @@ content:
           - name: miniaturas
             label: Miniaturas
             type: object
-            list: true
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{index}. {titulo} {video}'
             fields:
               - { name: video, label: Enlace del vídeo de YouTube (opcional si subes imagen), type: string }
               - name: imagen
@@ -82,7 +88,10 @@ content:
       - name: disenos
         label: Diseños
         type: object
-        list: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nombre}'
         fields:
           - { name: nombre, label: Nombre del proyecto, type: string }
           - { name: etiqueta, label: Etiqueta (ej. Rebrand), type: string }

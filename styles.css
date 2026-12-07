@@ -70,5 +70,8 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .more summary::-webkit-details-marker { display: none; }
 .more .c, .more[open] .o { display: none; }
 .more[open] .c { display: inline; }
-.more[open] summary { order: 2; }
+.more[open] summary { order: 2; position: sticky; bottom: 24px; z-index: 5; background: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.7); }
 .more[open] { display: flex; flex-direction: column; gap: 32px; }
+.card .meta.stack { flex-direction: column; align-items: flex-start; gap: 6px; }
+.card .meta.stack .tag { white-space: normal; line-height: 1.4; }
+img.img { padding: 0; }
