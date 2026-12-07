@@ -18,6 +18,7 @@
     {
       "nombre": "Mauro Garih",
       "logo": "/images/pfp.png",
+      "enlace": "https://www.youtube.com/@maurogarih",
       "exclusivo": true,
       "exclusivo_desde": "2026-12-08",
       "miniaturas": [
@@ -456,6 +457,7 @@
     {
       "nombre": "Cabramaravilla",
       "logo": "/images/logo-cabra.svg",
+      "enlace": "https://www.youtube.com/@Cabramaravilla",
       "exclusivo": true,
       "exclusivo_desde": "2026-12-08",
       "miniaturas": [
@@ -823,6 +825,7 @@
     {
       "nombre": "AlLioPodcast",
       "logo": "/images/logo1.png",
+      "enlace": "https://www.youtube.com/@AlLioPodcast",
       "exclusivo": true,
       "exclusivo_desde": "2026-12-08",
       "miniaturas": [
