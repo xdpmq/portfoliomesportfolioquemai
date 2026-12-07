@@ -1,63 +1,90 @@
+media:
+  - name: imagenes
+    label: Imágenes
+    input: images
+    output: /images
+    categories: [image]
+    rename: safe
+
 content:
-  - name: site
-    label: Site
+  - name: web
+    label: Contenido de la web
     type: file
     path: content/site.json
+    format: json
     fields:
       - name: titular_1
+        label: Titular (línea blanca)
         type: string
       - name: titular_1_en
+        label: Titular en inglés (línea blanca)
         type: string
       - name: titular_2
+        label: Titular (línea de color)
         type: string
       - name: titular_2_en
+        label: Titular en inglés (línea de color)
         type: string
       - name: intro
+        label: Presentación
         type: text
       - name: intro_en
+        label: Presentación en inglés
         type: text
       - name: disponible
+        label: Mostrar "Disponible"
         type: boolean
       - name: disponible_texto
+        label: Texto de disponibilidad
         type: string
       - name: disponible_texto_en
+        label: Texto de disponibilidad en inglés
         type: string
       - name: color_acento
+        label: Color de acento (formato #1231C2)
         type: string
       - name: email
+        label: Email de contacto
         type: string
       - name: redes
+        label: Redes sociales (enlaces completos)
         type: object
         fields:
-          - name: behance
-            type: string
-          - name: twitter
-            type: string
-          - name: instagram
-            type: string
-          - name: youtube
-            type: string
+          - { name: behance, label: Behance, type: string }
+          - { name: twitter, label: X / Twitter, type: string }
+          - { name: instagram, label: Instagram, type: string }
+          - { name: youtube, label: YouTube, type: string }
       - name: clientes
+        label: Clientes (Worked with + miniaturas)
         type: object
         list: true
         fields:
-          - name: nombre
-            type: string
+          - { name: nombre, label: Nombre, type: string }
           - name: logo
-            type: string
-          - name: enlace
-            type: string
+            label: Logo (sube una imagen)
+            type: image
+            options:
+              media: imagenes
+          - { name: enlace, label: Enlace al canal o web, type: string }
+          - name: miniaturas
+            label: Miniaturas
+            type: object
+            list: true
+            fields:
+              - { name: video, label: Enlace del vídeo de YouTube, type: string }
+              - { name: titulo, label: Título del vídeo, type: string }
+              - { name: destacada, label: Mostrar en la portada, type: boolean }
       - name: disenos
+        label: Diseños
         type: object
         list: true
         fields:
-          - name: nombre
-            type: string
-          - name: etiqueta
-            type: string
-          - name: etiqueta_en
-            type: string
+          - { name: nombre, label: Nombre del proyecto, type: string }
+          - { name: etiqueta, label: Etiqueta (ej. Rebrand), type: string }
+          - { name: etiqueta_en, label: Etiqueta en inglés, type: string }
           - name: portada
-            type: string
-          - name: enlace
-            type: string
+            label: Portada (sube una imagen)
+            type: image
+            options:
+              media: imagenes
+          - { name: enlace, label: Enlace (Behance), type: string }
