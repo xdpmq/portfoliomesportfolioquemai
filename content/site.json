@@ -16,6 +16,7 @@
   },
   "clientes": [
     {
+      "nombre": "Mauro Garih",
       "logo": "/images/pfp.png"
     },
     {
