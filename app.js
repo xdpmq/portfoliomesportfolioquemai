@@ -18,7 +18,7 @@ const T = {
     all_intro: 'Ordenadas por cliente. Cada miniatura enlaza al vídeo en el canal donde está publicada.',
     watch: 'Ver vídeo ↗', bad_link: 'Enlace de vídeo no válido', empty: 'Aquí irán tus miniaturas',
     count: 'miniaturas', channel: 'Ver canal ↗', to_top: 'Subir arriba',
-    more: 'Ver todas', less: 'Ver menos', no_image: 'Sin imagen', exclusive: 'Colaboración exclusiva',
+    more: 'Ver todas', less: 'Ver menos', no_image: 'Sin imagen',
     contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
     switch: 'EN', switch_label: 'Switch to English',
   },
@@ -38,7 +38,7 @@ const T = {
     all_intro: 'Sorted by client. Each thumbnail links to the video on the channel where it was published.',
     watch: 'Watch video ↗', bad_link: 'Invalid video link', empty: 'Your thumbnails will go here',
     count: 'thumbnails', channel: 'View channel ↗', to_top: 'Back to top',
-    more: 'See all', less: 'See less', no_image: 'No image', exclusive: 'Exclusive partner',
+    more: 'See all', less: 'See less', no_image: 'No image',
     contact: 'Let’s work<br><span class="accent">together</span>',
     switch: 'ES', switch_label: 'Cambiar a español',
   },
@@ -88,11 +88,6 @@ function sortClients(clientes, y) {
     return { ...c, miniaturas: list };
   });
 }
-
-// Tick de creador exclusivo.
-const tick = (c) => c.exclusivo
-  ? `<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="${t('exclusive')}"><title>${t('exclusive')}</title><circle cx="12" cy="12" r="11" fill="var(--accent)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#F3EFE5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-  : '';
 
 // Miniatura: usa la imagen subida si la hay; si no, la de YouTube. El vídeo es opcional (vídeos sin publicar).
 function thumbCard(v, client) {
@@ -148,7 +143,7 @@ function render(d) {
     const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="${copy ? '' : esc(c.nombre)}">` : `<span class="noimg">${esc((c.nombre || '?')[0])}</span>`;
     const tag = c.enlace ? 'a' : 'div';
     const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"${copy ? ' tabindex="-1"' : ''}` : '';
-    return `<${tag} class="client"${href}>${logo}${tick(c)}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</${tag}>`;
+    return `<${tag} class="client"${href}>${logo}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</${tag}>`;
   }).join('');
   set('clients', clients.length ? `<div class="clients-track"><div class="clients-set">${logos(false)}</div><div class="clients-set" aria-hidden="true">${logos(true)}</div></div>` : '');
 
@@ -190,9 +185,9 @@ function render(d) {
   }
 
   // Página de todas las miniaturas
-  set('chips', withThumbs.map((c) => `<a class="chip" href="#${slug(c.nombre)}">${esc(c.nombre)}${tick(c)} <span class="muted">${c.miniaturas.length}</span></a>`).join(''));
+  set('chips', withThumbs.map((c) => `<a class="chip" href="#${slug(c.nombre)}">${esc(c.nombre)} <span class="muted">${c.miniaturas.length}</span></a>`).join(''));
   set('by-client', withThumbs.length ? withThumbs.map((c) => `<section class="block" id="${slug(c.nombre)}">
-    <div class="block-head" style="align-items: baseline"><h2 class="display" style="font-size: clamp(36px, 5vw, 56px)">${esc(c.nombre)}${tick(c)}</h2>
+    <div class="block-head" style="align-items: baseline"><h2 class="display" style="font-size: clamp(36px, 5vw, 56px)">${esc(c.nombre)}</h2>
     <span class="muted">${c.miniaturas.length} ${t('count')}${c.enlace ? ` · <a href="${safeUrl(c.enlace)}" target="_blank" rel="noopener">${t('channel')}</a>` : ''}</span></div>
     ${clientGrid(c)}</section>`).join('')
     : `<section class="block"><div class="grid">${placeholders(3)}</div></section>`);
@@ -214,8 +209,8 @@ if (typeof document !== 'undefined') {
     const s = d.closest('section');
     if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView();
   }, true);
-  // Si /api/youtube falla o tarda, la web sale igual con el orden del panel.
-  const youtube = fetch('/api/youtube').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Si /api/youtube.js falla o tarda, la web sale igual con el orden del panel.
+  const youtube = fetch('/api/youtube.js').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   Promise.all([fetch('/content/site.json', { cache: 'no-cache' }).then((r) => r.json()), youtube]).then(([d, y]) => {
     d.yt = y;
     render(d);
