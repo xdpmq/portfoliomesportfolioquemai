@@ -42,6 +42,18 @@
     {
       "nombre": "6XX",
       "logo": "/images/6xx-logiyo.svg"
+    },
+    {
+      "nombre": "Astralis",
+      "logo": "/images/astralis-logo-svg.webp"
+    },
+    {
+      "nombre": "Origen",
+      "logo": "/images/origen-logo.svg"
+    },
+    {
+      "nombre": "Zeling",
+      "logo": "/images/zeling-pfp.jpg"
     }
   ],
   "disenos": [
