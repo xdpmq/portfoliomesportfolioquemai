@@ -61,3 +61,14 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .to-top:hover { color: var(--ink); filter: brightness(1.2); }
 .lang { background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; letter-spacing: 1.5px; }
 .lang:hover { border-color: var(--accent-soft); color: var(--accent-soft); }
+.gallery { display: flex; flex-direction: column; gap: 16px; }
+.gallery img { width: 100%; height: auto; }
+.next { display: flex; flex-direction: column; gap: 8px; margin-top: 72px; padding: 40px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.next .display { font-size: clamp(40px, 6vw, 80px); }
+.more { margin-top: 32px; }
+.more summary { list-style: none; cursor: pointer; width: fit-content; }
+.more summary::-webkit-details-marker { display: none; }
+.more .c, .more[open] .o { display: none; }
+.more[open] .c { display: inline; }
+.more[open] summary { order: 2; }
+.more[open] { display: flex; flex-direction: column; gap: 32px; }

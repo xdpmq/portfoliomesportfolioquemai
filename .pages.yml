@@ -71,7 +71,12 @@ content:
             type: object
             list: true
             fields:
-              - { name: video, label: Enlace del vídeo de YouTube, type: string }
+              - { name: video, label: Enlace del vídeo de YouTube (opcional si subes imagen), type: string }
+              - name: imagen
+                label: Imagen propia (opcional; sustituye a la de YouTube)
+                type: image
+                options:
+                  media: imagenes
               - { name: titulo, label: Título del vídeo, type: string }
               - { name: destacada, label: Mostrar en la portada, type: boolean }
       - name: disenos
@@ -83,8 +88,15 @@ content:
           - { name: etiqueta, label: Etiqueta (ej. Rebrand), type: string }
           - { name: etiqueta_en, label: Etiqueta en inglés, type: string }
           - name: portada
-            label: Portada (sube una imagen)
+            label: Portada (imagen de la tarjeta)
             type: image
             options:
               media: imagenes
-          - { name: enlace, label: Enlace (Behance), type: string }
+          - { name: descripcion, label: Descripción (opcional), type: text }
+          - { name: descripcion_en, label: Descripción en inglés (opcional), type: text }
+          - name: imagenes
+            label: Imágenes del proyecto (puedes subir varias)
+            type: image
+            options:
+              media: imagenes
+              multiple: true

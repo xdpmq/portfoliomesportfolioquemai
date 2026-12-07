@@ -18,6 +18,7 @@ const T = {
     all_intro: 'Ordenadas por cliente. Cada miniatura enlaza al vídeo en el canal donde está publicada.',
     watch: 'Ver vídeo ↗', bad_link: 'Enlace de vídeo no válido', empty: 'Aquí irán tus miniaturas',
     count: 'miniaturas', channel: 'Ver canal ↗', to_top: 'Subir arriba',
+    more: 'Ver todas', less: 'Ver menos', no_image: 'Sin imagen',
     contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
     switch: 'EN', switch_label: 'Switch to English',
   },
@@ -37,6 +38,7 @@ const T = {
     all_intro: 'Sorted by client. Each thumbnail links to the video on the channel where it was published.',
     watch: 'Watch video ↗', bad_link: 'Invalid video link', empty: 'Your thumbnails will go here',
     count: 'thumbnails', channel: 'View channel ↗', to_top: 'Back to top',
+    more: 'See all', less: 'See less', no_image: 'No image',
     contact: 'Let’s work<br><span class="accent">together</span>',
     switch: 'ES', switch_label: 'Cambiar a español',
   },
@@ -66,13 +68,28 @@ function slug(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+// Miniatura: usa la imagen subida si la hay; si no, la de YouTube. El vídeo es opcional (vídeos sin publicar).
 function thumbCard(v, client) {
   const id = ytId(v.video);
-  const img = id
-    ? `<img class="img" loading="lazy" alt="${esc(v.titulo || client)}" src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">`
-    : `<span class="img">${t('bad_link')}</span>`;
+  const alt = esc(v.titulo || client);
+  const img = v.imagen
+    ? `<img class="img" loading="lazy" alt="${alt}" src="${safeUrl(v.imagen)}">`
+    : id
+      ? `<img class="img" loading="lazy" alt="${alt}" src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">`
+      : `<span class="img">${t(v.video ? 'bad_link' : 'no_image')}</span>`;
+  if (!v.video) return `<div class="card">${img}<span class="meta"><b>${esc(v.titulo || client)}</b></span></div>`;
   return `<a class="card" href="${safeUrl(v.video)}" target="_blank" rel="noopener">${img}
     <span class="meta"><b>${esc(v.titulo || client)}</b><span class="muted">${t('watch')}</span></span></a>`;
+}
+
+// Página de miniaturas: 6 por creador y el resto plegado (se despliega sin JS con <details>).
+const PREVIEW = 6;
+function clientGrid(c) {
+  const cards = c.miniaturas.map((v) => thumbCard(v, c.nombre));
+  const rest = cards.slice(PREVIEW);
+  return `<div class="grid">${cards.slice(0, PREVIEW).join('')}</div>` + (rest.length
+    ? `<details class="more"><summary class="btn"><span class="o">${t('more')} (${cards.length})</span><span class="c">${t('less')}</span></summary><div class="grid">${rest.join('')}</div></details>`
+    : '');
 }
 
 const placeholders = (n) => Array.from({ length: n }, () => `<div class="card"><span class="img">${t('empty')}</span></div>`).join('');
@@ -148,7 +165,7 @@ function render(d) {
   set('by-client', withThumbs.length ? withThumbs.map((c) => `<section class="block" id="${slug(c.nombre)}">
     <div class="block-head" style="align-items: baseline"><h2 class="display" style="font-size: clamp(36px, 5vw, 56px)">${esc(c.nombre)}</h2>
     <span class="muted">${c.miniaturas.length} ${t('count')}${c.enlace ? ` · <a href="${safeUrl(c.enlace)}" target="_blank" rel="noopener">${t('channel')}</a>` : ''}</span></div>
-    <div class="grid">${c.miniaturas.map((v) => thumbCard(v, c.nombre)).join('')}</div></section>`).join('')
+    ${clientGrid(c)}</section>`).join('')
     : `<section class="block"><div class="grid">${placeholders(3)}</div></section>`);
 
   // Contacto (en las dos páginas)
