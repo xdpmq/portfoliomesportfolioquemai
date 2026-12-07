@@ -118,12 +118,15 @@ function render(d) {
   set('t2', esc(pick(d, 'titular_2')));
   set('intro', esc(pick(d, 'intro')));
 
-  set('clients', clients.map((c) => {
-    const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="${esc(c.nombre)}">` : `<span class="noimg" aria-hidden="true">${esc((c.nombre || '?')[0])}</span>`;
+  // Worked with: cinta de logos en bucle. La lista va dos veces seguidas para que el bucle no tenga corte;
+  // la copia está oculta para lectores de pantalla y teclado.
+  const logos = (copy) => clients.map((c) => {
+    const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="${copy ? '' : esc(c.nombre)}">` : `<span class="noimg">${esc((c.nombre || '?')[0])}</span>`;
     const tag = c.enlace ? 'a' : 'div';
-    const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"` : '';
+    const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"${copy ? ' tabindex="-1"' : ''}` : '';
     return `<${tag} class="client"${href}>${logo}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</${tag}>`;
-  }).join(''));
+  }).join('');
+  set('clients', clients.length ? `<div class="clients-track"><div class="clients-set">${logos(false)}</div><div class="clients-set" aria-hidden="true">${logos(true)}</div></div>` : '');
 
   const all = withThumbs.flatMap((c) => c.miniaturas.map((v) => ({ v, c: c.nombre })));
   const starred = all.filter((x) => x.v.destacada);

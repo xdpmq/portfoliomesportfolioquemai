@@ -31,12 +31,23 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 
 .worked { padding: 32px 0 72px; }
 .worked h2 { margin: 0 0 24px; font-size: 13px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
-.clients { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; }
-.client { position: relative; background: var(--bg); min-height: 120px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
-.client img, .client .noimg { width: 100%; max-width: 120px; height: 64px; object-fit: contain; }
+.clients { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.clients-track { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+.clients:hover .clients-track, .clients:focus-within .clients-track { animation-play-state: paused; }
+.clients-set { display: flex; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.client { position: relative; flex: 0 0 auto; width: 200px; height: 140px; padding: 24px 28px 36px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.client img, .client .noimg { width: 100%; max-width: 120px; height: 64px; object-fit: contain; filter: grayscale(1) brightness(1.3); opacity: .55; transition: filter .25s, opacity .25s, transform .25s; }
+.client:hover img, .client:focus-visible img { filter: none; opacity: 1; transform: scale(1.08); }
 .client .noimg { background: #1F1F1F; display: flex; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 22px; color: var(--muted); }
-.client span.name { position: absolute; left: 8px; right: 8px; bottom: 8px; font-family: Anton, sans-serif; font-size: 16px; text-transform: uppercase; line-height: 1.1; opacity: 0; transition: opacity .2s; }
+.client span.name { position: absolute; left: 8px; right: 8px; bottom: 10px; font-family: Anton, sans-serif; font-size: 15px; text-transform: uppercase; line-height: 1.1; opacity: 0; transition: opacity .2s; }
 .client:hover span.name, .client:focus-visible span.name { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .clients { -webkit-mask-image: none; mask-image: none; }
+  .clients-track { animation: none; width: auto; }
+  .clients-set { flex-wrap: wrap; justify-content: center; }
+  .clients-set[aria-hidden] { display: none; }
+}
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px 24px; }
 .grid.small { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
@@ -75,3 +86,29 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .card .meta.stack { flex-direction: column; align-items: flex-start; gap: 6px; }
 .card .meta.stack .tag { white-space: normal; line-height: 1.4; }
 img.img { padding: 0; }
+
+/* Móvil: menos scroll. Miniaturas y diseños en carrusel lateral, Worked with en una franja. */
+@media (max-width: 640px) {
+  .wrap { padding: 0 1.25rem; }
+  .site-header { padding: 16px 0; }
+  body[data-page="home"] .site-header nav a { display: none; }
+  .hero { padding: 40px 0 32px; gap: 18px; }
+  .hero h1 { font-size: clamp(48px, 15vw, 72px); }
+  .hero p { font-size: 17px; }
+  .worked { padding: 8px 0 40px; }
+  .worked h2 { margin-bottom: 12px; }
+  .client { width: 140px; height: 110px; padding: 18px 18px 30px; }
+  .client img, .client .noimg { height: 52px; }
+  .client span.name { opacity: 1; font-size: 12px; color: var(--muted); }
+  section.block { padding: 48px 0; }
+  .block-head { margin-bottom: 20px; }
+  #featured, #designs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -1.25rem; padding: 0 1.25rem 8px; scrollbar-width: none; }
+  #featured::-webkit-scrollbar, #designs::-webkit-scrollbar { display: none; }
+  #featured > .card { flex: 0 0 85%; scroll-snap-align: start; }
+  #designs > .card { flex: 0 0 70%; scroll-snap-align: start; }
+  #by-client .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+  #by-client .card .meta .muted { display: none; }
+  #by-client .card .meta { font-size: 12px; }
+  .contact { padding: 56px 0 96px; }
+  .to-top { width: 48px; height: 48px; right: 16px; bottom: 16px; }
+}
