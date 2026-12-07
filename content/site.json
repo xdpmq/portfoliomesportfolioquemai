@@ -14,7 +14,8 @@
   },
   "clientes": [
     {
-      "nombre": "Mauro Garih"
+      "nombre": "Mauro Garih",
+      "logo": "/images/logo-cabra.png"
     },
     {
       "logo": "/images/logo-cabra.svg"
