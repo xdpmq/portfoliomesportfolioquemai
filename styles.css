@@ -32,10 +32,11 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .worked { padding: 32px 0 72px; }
 .worked h2 { margin: 0 0 24px; font-size: 13px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
 .clients { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; }
-.client { background: var(--bg); min-height: 120px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; text-decoration: none; }
-.client img, .client .noimg { height: 56px; object-fit: cover; }
+.client { position: relative; background: var(--bg); min-height: 120px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.client img, .client .noimg { width: 100%; max-width: 120px; height: 64px; object-fit: contain; }
 .client .noimg { background: #1F1F1F; display: flex; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 22px; color: var(--muted); }
-.client span.name { font-family: Anton, sans-serif; font-size: 20px; text-transform: uppercase; line-height: 1.1; }
+.client span.name { position: absolute; left: 8px; right: 8px; bottom: 8px; font-family: Anton, sans-serif; font-size: 16px; text-transform: uppercase; line-height: 1.1; opacity: 0; transition: opacity .2s; }
+.client:hover span.name, .client:focus-visible span.name { opacity: 1; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px 24px; }
 .grid.small { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
