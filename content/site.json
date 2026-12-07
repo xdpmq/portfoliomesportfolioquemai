@@ -9,12 +9,14 @@
   "disponible_texto": "Disponible a tiempo completo · España",
   "disponible_texto_en": "Available full-time · Spain",
   "color_acento": "#1231C2",
+  "email": "pmqriel@gmail.com",
   "redes": {
-    "behance": "https://www.behance.net/pmqriel"
+    "behance": "https://www.behance.net/pmqriel",
+    "twitter": "https://x.com/6XXpmq"
   },
   "clientes": [
     {
-      "logo": "/images/maurogarih-logo.svg"
+      "logo": "/images/pfp.png"
     },
     {
       "logo": "/images/logo-cabra.svg"
