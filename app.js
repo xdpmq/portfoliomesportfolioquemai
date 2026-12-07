@@ -97,7 +97,9 @@ const placeholders = (n) => Array.from({ length: n }, () => `<div class="card"><
 function render(d) {
   const $ = (id) => document.getElementById(id);
   const set = (id, html) => { if ($(id)) $(id).innerHTML = html; };
-  const clients = d.clientes || [];
+  // En el panel la más antigua va primero (así "Add" añade la nueva al final);
+  // en la web se muestran al revés, la más nueva arriba.
+  const clients = (d.clientes || []).map((c) => ({ ...c, miniaturas: (c.miniaturas || []).slice().reverse() }));
   const withThumbs = clients.filter((c) => (c.miniaturas || []).length);
 
   document.documentElement.lang = lang;
