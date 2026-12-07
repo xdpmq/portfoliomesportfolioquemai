@@ -82,7 +82,8 @@ function sortClients(clientes, y) {
       .filter((id) => info[id] && !have.has(id)).map((id) => ({ video: `https://youtu.be/${id}` }));
     const list = own.concat(extra).filter((v) => !hide.has(ytId(v.video))).map((v) => {
       const i = info[ytId(v.video)] || {};
-      return { ...v, titulo: v.titulo || i.titulo || '', fecha: v.fecha || i.fecha || '' };
+      // La fecha manual solo vale para miniaturas sin vídeo: el panel rellena "Fecha" con el día de hoy al guardar.
+      return { ...v, titulo: v.titulo || i.titulo || '', fecha: i.fecha || (v.video ? '' : v.fecha) || '' };
     });
     list.sort((a, b) => (b.fecha > a.fecha) - (b.fecha < a.fecha));
     return { ...c, miniaturas: list };
