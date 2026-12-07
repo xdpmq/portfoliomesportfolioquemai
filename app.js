@@ -89,12 +89,25 @@ function sortClients(clientes, y) {
   });
 }
 
+// Imágenes subidas por Pau: en Vercel se piden reducidas y en WebP/AVIF (vercel.json);
+// el original no se toca. En local y para SVG/GIF se usa el archivo tal cual.
+const OPT = typeof location !== 'undefined' && !/^(localhost|127\.|\[::1\])/.test(location.hostname);
+const opt = (src, w) => (OPT && /^\/[^/].*\.(jpe?g|png|webp|avif)$/i.test(src)
+  ? `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=75` : src);
+// Atributos src + srcset para que cada pantalla descargue solo el tamaño que necesita.
+function pic(src, sizes) {
+  const set = [640, 1080, 1920].map((w) => `${opt(src, w)} ${w}w`);
+  return opt(src, 640) === src
+    ? `src="${safeUrl(src)}"`
+    : `src="${safeUrl(opt(src, 1080))}" srcset="${esc(set.join(', '))}" sizes="${sizes}"`;
+}
+
 // Miniatura: usa la imagen subida si la hay; si no, la de YouTube. El vídeo es opcional (vídeos sin publicar).
 function thumbCard(v, client) {
   const id = ytId(v.video);
   const alt = esc(v.titulo || client);
   const img = v.imagen
-    ? `<img class="img" loading="lazy" alt="${alt}" src="${safeUrl(v.imagen)}">`
+    ? `<img class="img" loading="lazy" alt="${alt}" ${pic(v.imagen, '(max-width: 640px) 85vw, 400px')}>`
     : id
       ? `<img class="img" loading="lazy" alt="${alt}" src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">`
       : `<span class="img">${t(v.video ? 'bad_link' : 'no_image')}</span>`;
@@ -140,7 +153,7 @@ function render(d) {
   // Worked with: cinta de logos en bucle. La lista va dos veces seguidas para que el bucle no tenga corte;
   // la copia está oculta para lectores de pantalla y teclado.
   const logos = (copy) => clients.map((c) => {
-    const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="${copy ? '' : esc(c.nombre)}">` : `<span class="noimg">${esc((c.nombre || '?')[0])}</span>`;
+    const logo = c.logo ? `<img src="${safeUrl(opt(c.logo, 256))}" alt="${copy ? '' : esc(c.nombre)}">` : `<span class="noimg">${esc((c.nombre || '?')[0])}</span>`;
     const tag = c.enlace ? 'a' : 'div';
     const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"${copy ? ' tabindex="-1"' : ''}` : '';
     return `<${tag} class="client"${href}>${logo}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</${tag}>`;
@@ -154,7 +167,7 @@ function render(d) {
 
   const designs = d.disenos || [];
   set('designs', designs.map((p) => `<a class="card" href="/diseno.html?p=${slug(p.nombre)}">
-    ${p.portada ? `<img class="img r43" loading="lazy" src="${safeUrl(p.portada)}" alt="${esc(p.nombre)}">` : `<span class="img r43">${esc(p.nombre)}</span>`}
+    ${p.portada ? `<img class="img r43" loading="lazy" ${pic(p.portada, '(max-width: 640px) 85vw, 600px')} alt="${esc(p.nombre)}">` : `<span class="img r43">${esc(p.nombre)}</span>`}
     <span class="meta stack"><span class="project">${esc(p.nombre)}</span><span class="tag">${esc(pick(p, 'etiqueta'))}</span></span></a>`).join(''));
 
   // Página de un diseño (diseno.html?p=nombre-del-diseno)
@@ -173,7 +186,7 @@ function render(d) {
       set('d-desc', esc(pick(p, 'descripcion')));
       const imgs = (p.imagenes && p.imagenes.length) ? p.imagenes : (p.portada ? [p.portada] : []);
       set('d-gallery', imgs.length
-        ? imgs.map((src, k) => `<img src="${safeUrl(src)}" alt="${esc(p.nombre)} ${k + 1}" loading="${k ? 'lazy' : 'eager'}">`).join('')
+        ? imgs.map((src, k) => `<img ${pic(src, '(max-width: 1280px) 100vw, 1216px')} alt="${esc(p.nombre)} ${k + 1}" loading="${k ? 'lazy' : 'eager'}">`).join('')
         : `<div class="card"><span class="img r43">${t('design_empty')}</span></div>`);
       const next = designs[(i + 1) % designs.length];
       const nx = $('d-next');
