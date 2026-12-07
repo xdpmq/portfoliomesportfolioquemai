@@ -27,11 +27,23 @@
     },
     {
       "nombre": "Cabramaravilla",
-      "logo": "/images/logo-cabra.svg"
+      "logo": "/images/logo-cabra.svg",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/9eD_XKa0QNk?si=jqtXovwBBAAoDN_d",
+          "destacada": true
+        }
+      ]
     },
     {
       "nombre": "Fnatic",
-      "logo": "/images/esports-organization-fnatic-logo-svg.png"
+      "logo": "/images/esports-organization-fnatic-logo-svg.png",
+      "miniaturas": [
+        {
+          "video": "https://youtu.be/dno74oWdatA?si=vhwiN9io27SbUAG2",
+          "destacada": true
+        }
+      ]
     },
     {
       "nombre": "Sol1XD",
