@@ -1383,7 +1383,17 @@
       "nombre": "Torneo Gafers",
       "etiqueta": "Branding",
       "etiqueta_en": "Branding",
-      "portada": "/images/portada-igstories.jpg"
+      "portada": "/images/portada-igstories.jpg",
+      "imagenes": [
+        "/images/cartel-presentacion-def.jpg",
+        "/images/bracket-2.jpg",
+        "/images/invitado-especial.jpg",
+        "/images/cartel-presentacion-equipo-sol-3.jpg",
+        "/images/cartel-presentacion-abel-2.jpg",
+        "/images/cartel-presentacion-equipos.jpg",
+        "/images/horario-10-06-2026.jpg",
+        "/images/horario-final.jpg"
+      ]
     },
     {
       "nombre": "Bad Lions",
