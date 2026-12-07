@@ -95,10 +95,10 @@ function render(d) {
   set('intro', esc(pick(d, 'intro')));
 
   set('clients', clients.map((c) => {
-    const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="">` : `<span class="noimg" aria-hidden="true">${esc((c.nombre || '?')[0])}</span>`;
+    const logo = c.logo ? `<img src="${safeUrl(c.logo)}" alt="${esc(c.nombre)}">` : `<span class="noimg" aria-hidden="true">${esc((c.nombre || '?')[0])}</span>`;
     const tag = c.enlace ? 'a' : 'div';
     const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"` : '';
-    return `<${tag} class="client"${href}>${logo}<span class="name">${esc(c.nombre)}</span></${tag}>`;
+    return `<${tag} class="client"${href}>${logo}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</${tag}>`;
   }).join(''));
 
   const all = withThumbs.flatMap((c) => c.miniaturas.map((v) => ({ v, c: c.nombre })));
