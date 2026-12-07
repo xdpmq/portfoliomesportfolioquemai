@@ -78,7 +78,7 @@ content:
             list:
               collapsible:
                 collapsed: true
-                summary: '{index}. {titulo} {video}'
+                summary: '{index}. {titulo}'
             fields:
               - { name: video, label: Enlace del vídeo de YouTube (opcional si subes imagen), type: string }
               - name: imagen
