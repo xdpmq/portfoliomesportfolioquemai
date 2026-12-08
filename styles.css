@@ -113,3 +113,12 @@ img.img { padding: 0; }
   .to-top { width: 48px; height: 48px; right: 16px; bottom: 16px; }
 }
 
+
+/* Pantalla de carga: aparece solo si los datos tardan más de un cuarto de segundo. */
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 14px; background: var(--bg); animation: loader-in .3s .25s both; transition: opacity .4s, visibility .4s; }
+.loader span { font-family: Anton, sans-serif; font-size: clamp(36px, 6vw, 56px); letter-spacing: .02em; line-height: 1; }
+.loader i { height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) no-repeat, var(--line); background-size: 40% 100%, auto; animation: loader-bar 1.1s ease-in-out infinite; }
+.ready .loader { animation: none; opacity: 0; visibility: hidden; }
+@keyframes loader-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes loader-bar { from { background-position: -70% 0, 0 0; } to { background-position: 170% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .loader i { animation: none; background-position: 50% 0; } }

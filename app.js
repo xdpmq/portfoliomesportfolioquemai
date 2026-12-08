@@ -223,8 +223,9 @@ if (typeof document !== 'undefined') {
     const s = d.closest('section');
     if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView();
   }, true);
-  // Si /api/youtube.js falla o tarda, la web sale igual con el orden del panel.
-  const youtube = fetch('/api/youtube.js').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Si /api/youtube.js falla o tarda más de 4 s, la web sale igual con el orden del panel.
+  const timeout = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined;
+  const youtube = fetch('/api/youtube.js', { signal: timeout }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   Promise.all([fetch('/content/site.json', { cache: 'no-cache' }).then((r) => r.json()), youtube]).then(([d, y]) => {
     d.yt = y;
     render(d);
@@ -234,6 +235,6 @@ if (typeof document !== 'undefined') {
       try { localStorage.setItem('lang', lang); } catch (e) {}
       render(d);
     });
-  });
+  }).finally(() => document.body.classList.add('ready')); // quita la pantalla de carga
 }
 if (typeof module !== 'undefined') module.exports = { ytId, safeUrl, slug, sortClients };
