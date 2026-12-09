@@ -5,7 +5,7 @@ const T = {
   es: {
     title_home: 'Pau Montejano Curiel · Miniaturas para YouTube',
     title_all: 'Todas las miniaturas · Pau Montejano Curiel',
-    nav_clients: 'Clientes', nav_thumbs: 'Miniaturas', nav_designs: 'Diseños', nav_contact: 'Contacto',
+    nav_clients: 'Clientes', nav_thumbs: 'Miniaturas', nav_designs: 'Diseños', nav_contact: 'Contacto', nav_login: 'Acceder',
     btn_thumbs: 'Ver miniaturas', btn_contact: 'Contactar',
     worked: 'Worked with',
     h_thumbs: 'Mini<span class="accent">aturas</span>',
@@ -25,7 +25,7 @@ const T = {
   en: {
     title_home: 'Pau Montejano Curiel · YouTube thumbnail designer',
     title_all: 'All thumbnails · Pau Montejano Curiel',
-    nav_clients: 'Clients', nav_thumbs: 'Thumbnails', nav_designs: 'Designs', nav_contact: 'Contact',
+    nav_clients: 'Clients', nav_thumbs: 'Thumbnails', nav_designs: 'Designs', nav_contact: 'Contact', nav_login: 'Log in',
     btn_thumbs: 'See thumbnails', btn_contact: 'Get in touch',
     worked: 'Worked with',
     h_thumbs: 'Thumb<span class="accent">nails</span>',
