@@ -1,6 +1,6 @@
 // Compte a la capçalera de totes les pàgines (portfolio i àrea de clients), dins de <div id="account">.
 // - Sense sessió: botó "Accedir" que obre una finestra per iniciar sessió.
-// - Amb sessió (admin o client acceptat): avatar amb un menú: Perfil, Encàrrecs, Setmana i Tancar sessió.
+// - Amb sessió (admin o client acceptat): avatar amb un menú: Inici, Perfil, Encàrrecs, Setmana i Tancar sessió.
 // La sessió es llegeix del navegador; Supabase només es carrega quan cal (entrar, sortir, recuperar contrasenya),
 // així el portfolio continua sent lleuger.
 import { SESSION_KEY, ROLE_KEY, avatarUrl } from './config.js';
@@ -17,7 +17,7 @@ const T = {
     pending: 'La teva sol·licitud encara està pendent. Quan en Pau l’accepti, podràs entrar.',
     rejected: 'La teva sol·licitud no s’ha acceptat. Si creus que és un error, escriu-me a través de la web.',
     none: 'Aquest compte encara no té accés a l’àrea de clients.',
-    profile: 'Perfil', orders: 'Encàrrecs', week: 'Setmana', logout: 'Tancar sessió', menu: 'El meu compte',
+    home: 'Inici', profile: 'Perfil', orders: 'Encàrrecs', week: 'Setmana', logout: 'Tancar sessió', menu: 'El meu compte',
   },
   es: {
     login: 'Acceder', intro: 'Entra con tu correo y tu contraseña.', email: 'Correo', password: 'Contraseña',
@@ -30,7 +30,7 @@ const T = {
     pending: 'Tu solicitud aún está pendiente. Cuando Pau la acepte, podrás entrar.',
     rejected: 'Tu solicitud no ha sido aceptada. Si crees que es un error, escríbeme a través de la web.',
     none: 'Esta cuenta todavía no tiene acceso al área de clientes.',
-    profile: 'Perfil', orders: 'Encargos', week: 'Semana', logout: 'Cerrar sesión', menu: 'Mi cuenta',
+    home: 'Inicio', profile: 'Perfil', orders: 'Encargos', week: 'Semana', logout: 'Cerrar sesión', menu: 'Mi cuenta',
   },
   en: {
     login: 'Log in', intro: 'Sign in with your email and password.', email: 'Email', password: 'Password',
@@ -43,7 +43,7 @@ const T = {
     pending: 'Your request is still pending. Once Pau accepts it, you can sign in.',
     rejected: 'Your request was not accepted. If you think this is a mistake, get in touch through the website.',
     none: 'This account does not have access to the client area yet.',
-    profile: 'Profile', orders: 'Orders', week: 'Week', logout: 'Sign out', menu: 'My account',
+    home: 'Home', profile: 'Profile', orders: 'Orders', week: 'Week', logout: 'Sign out', menu: 'My account',
   },
 };
 const lang = () => (globalThis.SiteLang ? SiteLang.get() : 'es');
@@ -171,6 +171,7 @@ function paint() {
   const item = (href, key) => h('li', { role: 'none' }, h('a', { role: 'menuitem', href, 'aria-current': here === href ? 'page' : null }, t(key)));
   const menu = h('ul', { class: 'acc-menu', role: 'menu', hidden: true },
     h('li', { class: 'acc-who', role: 'none' }, avatar(u, 'acc-ava big'), h('span', null, h('b', null, displayName(u)), h('small', null, u.email || ''))),
+    item('/', 'home'),
     item('/clients/perfil.html', 'profile'),
     item('/clients/', 'orders'),
     item('/clients/setmana.html', 'week'),
