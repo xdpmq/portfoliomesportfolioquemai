@@ -1659,6 +1659,20 @@
         "/images/horario-10-06-2026.jpg",
         "/images/horario-final.jpg"
       ]
+    },
+    {
+      "nombre": "Presentación costream LEC - Cabramaravilla",
+      "etiqueta": "Cartelería",
+      "etiqueta_en": "Poster Design",
+      "portada": "/images/costream-1.jpg",
+      "descripcion": "Distintas propuestas de poster para anunciar que a Cabramaravilla le daban los derechos de retransmisión del split de verano 2026 de la LEC",
+      "descripcion_en": "Different poster concepts to announce that Cabramaravilla had secured the broadcasting rights for the 2026 LEC Summer Split.",
+      "imagenes": [
+        "/images/costream-1.jpg",
+        "/images/costream-3.jpg",
+        "/images/costream-4.jpg",
+        "/images/costream-5.jpg"
+      ]
     }
   ]
 }
