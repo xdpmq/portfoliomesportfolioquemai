@@ -2,9 +2,12 @@
 // Pau (admin) ve a todos sus clientes; cada cliente ve el mismo tablero pero solo con lo suyo (lo decide la RLS).
 // - Columnas por estado. Pau arrastra las tarjetas de una columna a otra.
 // - Clic en una tarjeta: ventana con título, tipo y briefing editables, referencias e imágenes del trabajo.
-// - "Pedir encargo" (cliente) entra como solicitud ('requested') hasta que Pau la acepta o la rechaza.
+// - "Pedir encargo" (cliente) entra directamente en Pendiente. Solo se aprueban los registros de clientes nuevos.
+// - Un proyecto puede tener varios clientes (public.project_clients), un icono y un color.
+// - Aviso con sonido cuando otra persona crea un encargo (clients/avisos.js).
 // Se monta cuando /clients/index.html lanza 'area:ready' ({ session, isAdmin }).
 import { sb } from './supabase.js';
+import { notify } from './avisos.js';
 
 export const COLS = ['pending', 'in_progress', 'review', 'delivered'];
 const BUCKET = 'project-files';
@@ -33,6 +36,9 @@ const L = {
     name: 'Nombre', email: 'Correo', company: 'Empresa', desc: 'Descripción',
     saved: 'Guardado.', sent: 'Solicitud enviada. Pau la verá en su tablero.', err: 'No se ha podido guardar: ',
     too_big: 'Pasa de 50 MB:', need_project: 'Primero hace falta un proyecto.', created_by_you: 'Creado por ti',
+    order_sent: 'Encargo creado. Ya está en Pendiente.', edit_project: 'Editar proyecto', icon: 'Icono', color: 'Color',
+    icon_ph: 'Emoji o 1-2 letras', clients_of: 'Clientes del proyecto', pick_client: 'Elige al menos un cliente.',
+    new_order_notif: 'Encargo nuevo', chat: 'Chat', no_clients: 'Sin clientes',
   },
   en: {
     pending: 'Pending', in_progress: 'In progress', review: 'In review', delivered: 'Delivered',
@@ -56,6 +62,9 @@ const L = {
     name: 'Name', email: 'Email', company: 'Company', desc: 'Description',
     saved: 'Saved.', sent: 'Request sent. Pau will see it on the board.', err: 'Could not save: ',
     too_big: 'Over 50 MB:', need_project: 'You need a project first.', created_by_you: 'Created by you',
+    order_sent: 'Order created. It is now in Pending.', edit_project: 'Edit project', icon: 'Icon', color: 'Colour',
+    icon_ph: 'Emoji or 1-2 letters', clients_of: 'Project clients', pick_client: 'Pick at least one client.',
+    new_order_notif: 'New order', chat: 'Chat', no_clients: 'No clients',
   },
 };
 let lang = 'es';
@@ -89,12 +98,19 @@ const typeColor = (id) => TYPE_COLORS[[...String(id)].reduce((a, c) => a + c.cha
 // ---------- Estado ----------
 const S = {
   root: null, admin: false, uid: null,
-  clients: [], projects: [], orders: [], types: [], files: [], urls: new Map(),
+  clients: [], projects: [], links: [], orders: [], types: [], files: [], urls: new Map(),
   client: '', project: '', query: '', group: '', drag: null, msg: null, modal: null,
 };
 const byId = (list, id) => list.find((x) => x.id === id);
 const projOf = (o) => byId(S.projects, o.project_id) || {};
-const clientOf = (p) => byId(S.clients, p.client_id) || {};
+// Clientes de un proyecto (puede haber varios). clientOf devuelve un "cliente" con los nombres juntos.
+const clientsOf = (p) => S.links.filter((l) => l.project_id === p.id).map((l) => byId(S.clients, l.client_id)).filter(Boolean);
+const clientOf = (p) => ({ name: clientsOf(p).map((c) => c.name).join(', ') });
+const hasClient = (p, id) => S.links.some((l) => l.project_id === p.id && l.client_id === id);
+export const PROJECT_COLORS = ['#1231C2', '#8FA2FF', '#E5484D', '#FF9F43', '#F2CF5B', '#2FBF71', '#14B8A6', '#D49BFF', '#FF7BB0', '#9E9E9E'];
+export const PROJECT_ICONS = ['🎮', '🎬', '📺', '🎨', '🎵', '📸', '⚽', '🏆', '🚀', '⭐', '🔥', '💡'];
+const pStyle = (p) => (p && p.color ? ` style="--pc:${esc(p.color)}"` : '');
+const pIcon = (p, cls = 'pj-picon') => `<span class="${cls}"${pStyle(p)}>${esc(p.icon || initials(p.title))}</span>`;
 const typeOf = (o) => byId(S.types, o.type_id);
 const filesOf = (o, kind) => S.files.filter((f) => f.order_id === o.id && (!kind || f.kind === kind));
 
@@ -115,14 +131,15 @@ const fail = (e) => { console.error(e); toast(t('err') + (e.message || e), true)
 
 // ---------- Carga ----------
 async function load() {
-  const [clients, projects, orders, types, files] = await Promise.all([
+  const [clients, projects, links, orders, types, files] = await Promise.all([
     q(sb.from('clients').select('id,name,email,company,user_id').order('name')),
-    q(sb.from('projects').select('id,client_id,title,description,status,created_at').order('created_at', { ascending: false })),
+    q(sb.from('projects').select('id,client_id,title,description,status,icon,color,created_at').order('created_at', { ascending: false })),
+    q(sb.from('project_clients').select('project_id,client_id')),
     q(sb.from('orders').select('id,project_id,type_id,title,description,status,due_date,delivered_at,created_at,created_by')),
     q(sb.from('order_types').select('id,name,created_by').order('name')),
     q(sb.from('order_files').select('id,order_id,path,name,kind,uploaded_by,created_at').order('created_at')),
   ]);
-  Object.assign(S, { clients, projects, orders, types, files });
+  Object.assign(S, { clients, projects, links, orders, types, files });
   await signUrls(files.map((f) => f.path));
   draw();
   if (S.modal) drawModal();
@@ -143,7 +160,7 @@ function visibleOrders() {
   const qy = S.query.trim().toLowerCase();
   return S.orders.filter((o) => {
     const p = projOf(o);
-    if (S.client && p.client_id !== S.client) return false;
+    if (S.client && !hasClient(p, S.client)) return false;
     if (S.project && o.project_id !== S.project) return false;
     if (!qy) return true;
     return [o.title, o.description, p.title, clientOf(p).name, typeOf(o)?.name].some((x) => String(x || '').toLowerCase().includes(qy));
@@ -153,19 +170,19 @@ function visibleOrders() {
 function sidebar() {
   const count = (pred) => S.orders.filter((o) => isOpen(o) && pred(projOf(o))).length;
   const late = (pred) => S.orders.filter((o) => isLate(o) && pred(projOf(o))).length;
-  const projects = S.projects.filter((p) => !S.client || p.client_id === S.client);
+  const projects = S.projects.filter((p) => !S.client || hasClient(p, S.client));
   const clientBtn = (id, name, pred) => `<button type="button" class="pj-side${S.client === id ? ' on' : ''}" data-client="${esc(id)}">
       ${id ? `<span class="pj-ava">${esc(initials(name))}</span>` : ''}<span class="pj-grow">${esc(name)}</span>
       ${late(pred) ? `<span class="pj-n late" title="${t('s_late')}">${late(pred)}</span>` : ''}<span class="pj-n">${count(pred)}</span></button>`;
   return `<aside class="pj-aside">
     ${S.admin ? `<p class="label">${t('clients')}</p>
       ${clientBtn('', t('all'), () => true)}
-      ${S.clients.map((c) => clientBtn(c.id, c.name, (p) => p.client_id === c.id)).join('')}
+      ${S.clients.map((c) => clientBtn(c.id, c.name, (p) => hasClient(p, c.id))).join('')}
       <button type="button" class="pj-dashed" data-act="new-client">${t('add_client')}</button>` : ''}
     <p class="label">${t('projects')}</p>
     <button type="button" class="pj-side${!S.project ? ' on' : ''}" data-project=""><span class="pj-grow">${t('all_projects')}</span></button>
     ${projects.map((p) => `<button type="button" class="pj-side${S.project === p.id ? ' on' : ''}" data-project="${esc(p.id)}">
-      <span class="pj-grow">${esc(p.title)}</span><span class="pj-n">${S.orders.filter((o) => o.project_id === p.id && isOpen(o)).length}</span></button>`).join('')
+      ${pIcon(p, 'pj-picon sm')}<span class="pj-grow">${esc(p.title)}</span><span class="pj-n">${S.orders.filter((o) => o.project_id === p.id && isOpen(o)).length}</span></button>`).join('')
       || `<p class="muted pj-empty">${t('no_projects')}</p>`}
     ${S.admin ? `<button type="button" class="pj-dashed" data-act="new-project">${t('add_project')}</button>` : ''}
   </aside>`;
@@ -173,27 +190,29 @@ function sidebar() {
 
 function stats(list) {
   const items = [
-    ['s_open', list.filter((o) => isOpen(o) && o.status !== 'requested').length],
+    ['s_open', list.filter((o) => isOpen(o)).length],
     ['s_late', list.filter((o) => isLate(o)).length, 'late'],
-    [S.admin ? 's_req' : 's_review', list.filter((o) => o.status === (S.admin ? 'requested' : 'review')).length, 'hot'],
+    ['s_review', list.filter((o) => o.status === 'review').length, 'hot'],
     ['s_done', list.filter((o) => o.status === 'delivered').length],
   ];
   return `<div class="pj-stats">${items.map(([k, n, cls]) => `<div class="pj-stat${n && cls ? ' ' + cls : ''}"><b>${n}</b><span class="label">${t(k)}</span></div>`).join('')}</div>`;
 }
 
 function projectCards() {
-  const list = S.projects.filter((p) => (!S.client || p.client_id === S.client) && (!S.project || p.id === S.project));
+  const list = S.projects.filter((p) => (!S.client || hasClient(p, S.client)) && (!S.project || p.id === S.project));
   if (!list.length) return '';
   return `<div class="pj-projs">${list.map((p) => {
     const mine = S.orders.filter((o) => o.project_id === p.id && o.status !== 'rejected' && o.status !== 'requested');
     const done = mine.filter((o) => o.status === 'delivered').length;
     const pct = mine.length ? Math.round((done / mine.length) * 100) : 0;
-    return `<article class="pj-proj">
-      <div class="pj-row"><button type="button" class="pj-title" data-chat="${esc(p.id)}">${esc(p.title)}</button>
+    return `<article class="pj-proj"${pStyle(p)}>
+      <div class="pj-row pj-proj-top">${pIcon(p)}<button type="button" class="pj-title pj-grow" data-chat="${esc(p.id)}" title="${t('open_chat')}">${esc(p.title)}</button>
+      ${S.admin ? `<button type="button" class="pj-edit" data-edit-project="${esc(p.id)}" aria-label="${t('edit_project')}: ${esc(p.title)}" title="${t('edit_project')}">✎</button>` : ''}</div>
+      <div class="pj-row pj-proj-meta">
       ${S.admin
         ? `<select class="pj-pill pj-${esc(p.status)}" data-pstatus="${esc(p.id)}" aria-label="${t('status')}">${opts(['active', 'paused', 'done'].map((s) => [s, t(s)]), p.status)}</select>`
-        : `<span class="pj-pill pj-${esc(p.status)}">${t(p.status)}</span>`}</div>
-      ${S.admin ? `<span class="pj-sub">${esc(clientOf(p).name || '')}</span>` : ''}
+        : `<span class="pj-pill pj-${esc(p.status)}">${t(p.status)}</span>`}
+      ${S.admin ? `<span class="pj-sub pj-grow">${esc(clientOf(p).name || t('no_clients'))}</span>` : ''}</div>
       <div class="pj-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <span class="pj-sub">${done}/${mine.length} ${t('delivered').toLowerCase()}</span>
     </article>`;
@@ -211,10 +230,10 @@ function card(o) {
     : o.due_date ? `<span class="pj-due${isLate(o) ? ' is-late' : ''}">${isLate(o) ? t('late') + ' · ' : ''}${fmtDate(o.due_date)}</span>`
       : `<span class="pj-due muted">${t('no_due')}</span>`;
   const cls = ['pj-card', isLate(o) && 'late', o.status === 'delivered' && 'done', o.status === 'rejected' && 'off'].filter(Boolean).join(' ');
-  return `<article class="${cls}" data-id="${esc(o.id)}" tabindex="0" role="button"${S.admin ? ' draggable="true"' : ''}>
+  return `<article class="${cls}" data-id="${esc(o.id)}" tabindex="0" role="button"${S.admin ? ' draggable="true"' : ''}${pStyle(p)}>
     <div class="pj-row">${ty ? `<span class="pj-type" style="--c:${typeColor(ty.id)}">${esc(ty.name)}</span>` : '<span></span>'}${flag}</div>
     <b class="pj-card-title">${esc(o.title)}</b>
-    <span class="pj-sub">${S.admin ? esc(clientOf(p).name || '') + ' · ' : ''}${esc(p.title || '')}</span>
+    <span class="pj-sub pj-card-proj">${p.title ? pIcon(p, 'pj-picon xs') : ''}${S.admin && clientOf(p).name ? esc(clientOf(p).name) + ' · ' : ''}${esc(p.title || '')}</span>
     <div class="pj-row">${due}<span class="pj-meta">${nFiles ? `<span class="pj-att" title="${nFiles}">▣ ${nFiles}</span>` : ''}
       ${S.admin ? `<span class="pj-ava" title="${esc(clientOf(p).name || '')}">${esc(initials(clientOf(p).name))}</span>` : ''}</span></div>
   </article>`;
@@ -308,7 +327,6 @@ function openChat(projectId) {
   const p = byId(S.projects, projectId);
   if (!p) return;
   document.dispatchEvent(new CustomEvent('projecte:obert', { detail: { projectId: p.id, title: p.title } }));
-  document.getElementById('xat')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ---------- Ventana (dialog) ----------
@@ -321,6 +339,7 @@ function dialog() {
   dlg.addEventListener('close', () => { for (const u of S.modal?.previews || []) URL.revokeObjectURL(u.url); S.modal = null; });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); else onModalClick(e).catch(fail); });
   dlg.addEventListener('change', (e) => onModalChange(e).catch(fail));
+  dlg.addEventListener('input', (e) => { if (S.modal?.mode === 'project' && ['title', 'icon', 'color'].includes(e.target.name)) paintProjectPreview(); });
   dlg.addEventListener('submit', (e) => { e.preventDefault(); onModalSubmit(e).catch(fail); });
   return dlg;
 }
@@ -353,7 +372,7 @@ function drawModal() {
   const d = dialog();
   let head = '', body = '', foot = '';
   if (m.mode === 'new') {
-    const projects = S.projects.filter((p) => !S.client || p.client_id === S.client);
+    const projects = S.projects.filter((p) => !S.client || hasClient(p, S.client));
     const sel = m.project_id || S.project || projects[0]?.id;
     head = t(S.admin ? 'new_order' : 'ask').replace('+ ', '');
     body = projects.length ? `
@@ -407,11 +426,26 @@ function drawModal() {
       <label>${t('company')}<input name="company"></label>`;
     foot = `<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button><button class="btn primary">${t('create').split(' ')[0]}</button>`;
   } else if (m.mode === 'project') {
-    head = t('add_project').replace('+ ', '');
-    body = `<label>${t('client')}<select name="client_id" required>${opts(S.clients.map((c) => [c.id, c.name]), S.client)}</select></label>
-      <label>${t('title')}<input name="title" required></label>
-      <label>${t('desc')}<textarea name="description" rows="3"></textarea></label>`;
-    foot = `<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button><button class="btn primary">${t('create').split(' ')[0]}</button>`;
+    const p = (m.id && byId(S.projects, m.id)) || {};
+    const d = m.draft || {};
+    const val = (k) => d[k] ?? p[k] ?? '';
+    const color = val('color') || PROJECT_COLORS[0];
+    const chosen = d.clients || (m.id ? clientsOf(p).map((c) => c.id) : (S.client ? [S.client] : []));
+    head = m.id ? t('edit_project') : t('add_project').replace('+ ', '');
+    body = `<div class="pj-proj-preview"${pStyle({ color })}>${pIcon({ icon: val('icon'), title: val('title') || '?', color }, 'pj-picon lg')}<b>${esc(val('title') || '…')}</b></div>
+      <label>${t('title')}<input name="title" required maxlength="80" value="${esc(val('title'))}"></label>
+      <div class="pj-field"><span>${t('icon')}</span>
+        <div class="pj-icons">${PROJECT_ICONS.map((i) => `<button type="button" class="pj-icon-pick${val('icon') === i ? ' on' : ''}" data-icon="${i}">${i}</button>`).join('')}
+          <input name="icon" maxlength="8" class="pj-icon-input" placeholder="${t('icon_ph')}" aria-label="${t('icon')}" value="${esc(val('icon'))}"></div></div>
+      <div class="pj-field"><span>${t('color')}</span>
+        <div class="pj-colors">${PROJECT_COLORS.map((c) => `<button type="button" class="pj-color-pick${color.toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-color="${c}" style="--pc:${c}" aria-label="${c}"></button>`).join('')}
+          <input type="color" name="color" value="${esc(color)}" aria-label="${t('color')}"></div></div>
+      <fieldset class="pj-field pj-clients-pick"><legend>${t('clients_of')}</legend>
+        ${S.clients.map((c) => `<label class="pj-check"><input type="checkbox" name="clients" value="${esc(c.id)}"${chosen.includes(c.id) ? ' checked' : ''}> ${esc(c.name)}</label>`).join('') || `<p class="muted">${t('no_clients')}</p>`}
+      </fieldset>
+      <label>${t('desc')}<textarea name="description" rows="3">${esc(val('description'))}</textarea></label>
+      ${m.id ? `<label>${t('status')}<select name="status">${opts(['active', 'paused', 'done'].map((s) => [s, t(s)]), val('status') || 'active')}</select></label>` : ''}`;
+    foot = `<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button><button class="btn primary">${m.id ? t('save') : t('create').split(' ')[0]}</button>`;
   }
   d.innerHTML = `<form class="pj-dlg" method="dialog" novalidate>
     <header><p class="label">${head}</p>
@@ -435,6 +469,7 @@ async function onModalClick(e) {
   const m = S.modal;
   const act = b.dataset.act;
   if (act === 'close') return dlg.close();
+  if (b.dataset.icon || b.dataset.color) return pickProjectLook(b);
   if (b.dataset.rm) {
     if (m.mode === 'new') {
       const pv = m.previews.find((x) => x.id === b.dataset.rm);
@@ -483,6 +518,55 @@ async function onModalClick(e) {
 }
 
 // Guarda lo escrito en la ventana antes de repintarla (al añadir una etiqueta o una imagen).
+// Ventana de proyecto: el icono y el color se ven al momento en la vista previa.
+function pickProjectLook(b) {
+  const form = dlg.querySelector('form');
+  if (b.dataset.icon) form.elements.icon.value = b.dataset.icon;
+  if (b.dataset.color) form.elements.color.value = b.dataset.color;
+  paintProjectPreview();
+}
+function paintProjectPreview() {
+  const form = dlg.querySelector('form');
+  const prev = form.querySelector('.pj-proj-preview');
+  if (!prev) return;
+  const icon = form.elements.icon.value.trim();
+  const color = form.elements.color.value;
+  const title = form.elements.title.value.trim();
+  prev.style.setProperty('--pc', color);
+  const ic = prev.querySelector('.pj-picon');
+  ic.style.setProperty('--pc', color);
+  ic.textContent = icon || initials(title || '?');
+  prev.querySelector('b').textContent = title || '…';
+  form.querySelectorAll('.pj-icon-pick').forEach((x) => x.classList.toggle('on', x.dataset.icon === icon));
+  form.querySelectorAll('.pj-color-pick').forEach((x) => x.classList.toggle('on', x.dataset.color.toLowerCase() === color.toLowerCase()));
+}
+
+async function saveProject(form, m) {
+  const v = formValues(form);
+  const chosen = new FormData(form).getAll('clients').map(String);
+  if (!chosen.length && S.clients.length) { toast(t('pick_client'), true); return false; }
+  const row = { title: v.title, description: v.description || null, icon: v.icon || null, color: v.color || null };
+  let p;
+  if (m.id) {
+    if (v.status) row.status = v.status;
+    p = await q(sb.from('projects').update(row).eq('id', m.id).select().single());
+    S.projects = S.projects.map((x) => (x.id === m.id ? p : x));
+  } else {
+    // client_id = primer client: el trigger el posa també a project_clients.
+    p = await q(sb.from('projects').insert({ ...row, client_id: chosen[0] || null }).select().single());
+    S.projects = [p, ...S.projects];
+    S.project = p.id;
+  }
+  const before = S.links.filter((l) => l.project_id === p.id).map((l) => l.client_id);
+  const add = chosen.filter((id) => !before.includes(id));
+  const del = before.filter((id) => !chosen.includes(id));
+  if (add.length) await q(sb.from('project_clients').upsert(add.map((client_id) => ({ project_id: p.id, client_id })), { onConflict: 'project_id,client_id', ignoreDuplicates: true }));
+  for (const id of del) await q(sb.from('project_clients').delete().eq('project_id', p.id).eq('client_id', id));
+  S.links = [...S.links.filter((l) => l.project_id !== p.id), ...chosen.map((client_id) => ({ project_id: p.id, client_id }))];
+  document.dispatchEvent(new CustomEvent('projects:changed'));
+  return true;
+}
+
 function keepDraft() {
   const form = dlg.querySelector('form');
   if (!form) return;
@@ -493,6 +577,7 @@ function keepDraft() {
 
 async function onModalChange(e) {
   const el = e.target;
+  if (S.modal?.mode === 'project') return paintProjectPreview();
   if (el.matches('[data-type-select]')) {
     const box = el.parentElement.querySelector('.pj-newtype');
     box.hidden = el.value !== '__new';
@@ -537,14 +622,14 @@ async function onModalSubmit(e) {
     if (m.mode === 'new') {
       const row = {
         project_id: v.project_id, title: v.title, description: v.description || null, type_id: v.type_id || null,
-        status: S.admin ? (v.status || 'pending') : 'requested',
+        status: S.admin ? (v.status || 'pending') : 'pending',
       };
       if (S.admin && v.due_date) row.due_date = v.due_date;
       const o = await q(sb.from('orders').insert(row).select().single());
       S.orders = [...S.orders, o];
       if (m.previews.length) await uploadFiles(o, m.previews.map((x) => x.file), 'reference');
       dlg.close();
-      toast(S.admin ? t('saved') : t('sent'));
+      toast(S.admin ? t('saved') : t('order_sent'));
       document.dispatchEvent(new CustomEvent('orders:changed', { detail: { from: 'tablero' } }));
     } else if (m.mode === 'view') {
       const patch = { title: v.title, description: v.description || null, type_id: v.type_id || null };
@@ -560,10 +645,9 @@ async function onModalSubmit(e) {
       S.client = c.id;
       dlg.close();
     } else if (m.mode === 'project') {
-      const p = await q(sb.from('projects').insert({ client_id: v.client_id, title: v.title, description: v.description || null }).select().single());
-      S.projects = [p, ...S.projects];
-      S.project = p.id;
+      if (!(await saveProject(form, m))) return;
       dlg.close();
+      toast(t('saved'));
     }
     draw();
   } finally { if (btn) btn.disabled = false; }
@@ -581,6 +665,7 @@ function bind(root) {
     if (el.dataset.act === 'new-order') return openModal({ mode: 'new' });
     if (el.dataset.act === 'new-client') return openModal({ mode: 'client' });
     if (el.dataset.act === 'new-project') return openModal({ mode: 'project' });
+    if (el.dataset.editProject) return openModal({ mode: 'project', id: el.dataset.editProject });
     if (el.classList.contains('pj-card')) return openModal({ mode: 'view', id: el.dataset.id });
   });
   root.addEventListener('keydown', (e) => {
@@ -635,6 +720,19 @@ function bind(root) {
   });
 }
 
+// Aviso con sonido cuando otra persona crea un encargo.
+function onOrderEvent(e) {
+  if (e.eventType !== 'INSERT' || !e.new || e.new.created_by === S.uid) return;
+  const o = e.new;
+  const p = projOf(o);
+  notify({
+    title: `${t('new_order_notif')} · ${p.title || ''}`,
+    body: o.title + (S.admin && clientOf(p).name ? ` — ${clientOf(p).name}` : ''),
+    icon: p.icon || initials(p.title), color: p.color,
+    onclick: () => { setTimeout(() => byId(S.orders, o.id) && openModal({ mode: 'view', id: o.id }), 400); },
+  });
+}
+
 export async function mount(root, { isAdmin = false, userId = null } = {}) {
   Object.assign(S, { root, admin: isAdmin, uid: userId });
   if (!document.querySelector('link[href="/clients/projectes.css"]')) {
@@ -646,7 +744,9 @@ export async function mount(root, { isAdmin = false, userId = null } = {}) {
   document.addEventListener('orders:changed', (e) => { if (e.detail?.from !== 'tablero') reload(); });
   await load();
   sb.channel('tablero')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, reload)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (e) => { onOrderEvent(e); reload(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, reload)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'project_clients' }, reload)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'order_files' }, reload)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'order_types' }, reload)
     .subscribe();
