@@ -1,13 +1,17 @@
 {
   "titular_1": "Miniaturas que",
   "titular_1_en": "Thumbnails that",
+  "titular_1_ca": "Miniatures que",
   "titular_2": "consiguen clicks",
   "titular_2_en": "get clicked",
+  "titular_2_ca": "aconsegueixen clics",
   "intro": "Soy Pau Montejano, diseñador gráfico especializado en miniaturas para YouTube y en el nicho del League of Legends. También diseño marcas y grafismos para redes para creadores de contenido y equipos de esports.",
   "intro_en": "I'm Pau Montejano, a graphic designer specialised in YouTube thumbnails and in League of Legends' niche. I also design brands and social media graphics for content creators or esport teams.",
+  "intro_ca": "Sóc en Pau Montejano, dissenyador gràfic especialitzat en miniatures per a YouTube i en el nínxol del League of Legends. També dissenyo marques i grafismes per a xarxes per a creadors de contingut i equips d'esports.",
   "disponible": true,
   "disponible_texto": "Disponible a tiempo completo · España",
   "disponible_texto_en": "Available full-time · Spain",
+  "disponible_texto_ca": "Disponible a temps complet · Espanya",
   "color_acento": "#1231C2",
   "email": "pmqriel@gmail.com",
   "redes": {
@@ -1648,6 +1652,7 @@
       "nombre": "Torneo Gafers",
       "etiqueta": "Branding",
       "etiqueta_en": "Branding",
+      "etiqueta_ca": "Branding",
       "portada": "/images/portada-igstories.jpg",
       "imagenes": [
         "/images/cartel-presentacion-def.jpg",
@@ -1664,9 +1669,11 @@
       "nombre": "Presentación costream LEC - Cabramaravilla",
       "etiqueta": "Cartelería",
       "etiqueta_en": "Poster Design",
+      "etiqueta_ca": "Cartelleria",
       "portada": "/images/costream-1.jpg",
       "descripcion": "Distintas propuestas de poster para anunciar que a Cabramaravilla le daban los derechos de retransmisión del split de verano 2026 de la LEC",
       "descripcion_en": "Different poster concepts to announce that Cabramaravilla had secured the broadcasting rights for the 2026 LEC Summer Split.",
+      "descripcion_ca": "Diferents propostes de pòster per anunciar que la Cabramaravilla tenia els drets de retransmissió del split d'estiu 2026 de la LEC.",
       "imagenes": [
         "/images/costream-1.jpg",
         "/images/costream-3.jpg",

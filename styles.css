@@ -19,7 +19,7 @@ img { display: block; max-width: 100%; }
 .hero { padding: 80px 0 56px; display: flex; flex-direction: column; gap: 24px; }
 .status { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.hero h1 { font-size: clamp(64px, 10vw, 152px); line-height: 0.9; }
+.hero h1 { font-size: clamp(64px, 10vw, 152px); line-height: 0.9; overflow-wrap: break-word; }
 .hero p { margin: 0; max-width: 640px; font-size: 20px; line-height: 1.5; color: var(--sub); }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; border: 1px solid #4A4A4A; }
@@ -72,6 +72,11 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .to-top:hover { color: var(--ink); filter: brightness(1.2); }
 .lang { background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; letter-spacing: 1.5px; }
 .lang:hover { border-color: var(--accent-soft); color: var(--accent-soft); }
+/* Selector d'idioma: desplegable natiu amb aspecte de xip i fletxa pròpia. */
+select.lang { -webkit-appearance: none; appearance: none; padding: 0 40px 0 18px; text-transform: uppercase;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F3EFE5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
+select.lang:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+select.lang option { background: #181818; color: var(--ink); text-transform: none; }
 .gallery { display: flex; flex-direction: column; gap: 16px; }
 .gallery img { width: 100%; height: auto; }
 .next { display: flex; flex-direction: column; gap: 8px; margin-top: 72px; padding: 40px 0; border-top: 1px solid var(--line); text-decoration: none; }

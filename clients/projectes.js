@@ -14,6 +14,33 @@ const BUCKET = 'project-files';
 const MAX_FILE = 50 * 1024 * 1024;
 
 const L = {
+  ca: {
+    pending: 'Pendent', in_progress: 'En curs', review: 'En revisió', delivered: 'Entregat',
+    requested: 'Sol·licitud', rejected: 'Rebutjat',
+    active: 'Actiu', paused: 'En pausa', done: 'Acabat',
+    board: 'Encàrrecs', clients: 'Clients', all: 'Tots', projects: 'Projectes', all_projects: 'Tots els projectes',
+    add_client: '+ Afegir client', add_project: '+ Projecte nou', new_order: '+ Encàrrec nou', ask: '+ Demanar encàrrec',
+    search: 'Cercar encàrrec…', group: 'Agrupar', g_none: 'Sense agrupar', g_client: 'Client', g_project: 'Projecte',
+    s_open: 'Oberts', s_late: 'Endarrerits', s_review: 'En revisió', s_req: 'Sol·licituds', s_done: 'Entregats',
+    empty: 'Res per aquí', no_projects: 'Encara no hi ha projectes.', late: 'Endarrerit', no_due: 'Sense data',
+    title: 'Títol', type: 'Tipus d’encàrrec', no_type: 'Sense tipus', new_type: '+ Crear etiqueta nova…', type_name: 'Nom de l’etiqueta',
+    add: 'Afegir', brief: 'Briefing', brief_ph: 'Què necessites, mides, textos, colors, idees…', project: 'Projecte', client: 'Client',
+    due: 'Data d’entrega', status: 'Estat', refs: 'Imatges de referència', add_refs: 'Afegir referències',
+    work: 'Imatges del treball', add_work: 'Adjuntar imatges', no_files: 'Encara cap.', remove: 'Treure',
+    save: 'Desar canvis', create: 'Crear encàrrec', send: 'Enviar sol·licitud', cancel: 'Cancel·lar', close: 'Tancar',
+    accept: 'Acceptar sol·licitud', reject: 'Rebutjar', confirm_reject: 'Vols rebutjar aquesta sol·licitud?',
+    approve: 'Aprovar entrega', changes: 'Demanar canvis', open_chat: 'Obrir el xat del projecte', del: 'Esborrar encàrrec',
+    confirm_del: 'Vols esborrar aquest encàrrec i les seves imatges?',
+    req_note: 'En Pau revisarà la sol·licitud i l’acceptarà o t’escriurà.', rej_note: 'Aquesta sol·licitud s’ha rebutjat.',
+    review_note: 'En Pau ha marcat aquest encàrrec per revisar. L’aproves?',
+    name: 'Nom', email: 'Correu', company: 'Empresa', desc: 'Descripció',
+    saved: 'Desat.', sent: 'Sol·licitud enviada. En Pau la veurà al seu tauler.', err: 'No s’ha pogut desar: ',
+    too_big: 'Passa de 50 MB:', need_project: 'Primer cal un projecte.', created_by_you: 'Creat per tu',
+    order_sent: 'Encàrrec creat. Ja és a Pendent.', edit_project: 'Editar projecte', icon: 'Icona', color: 'Color',
+    icon_ph: 'Emoji o 1-2 lletres', clients_of: 'Clients del projecte', pick_client: 'Tria com a mínim un client.',
+    new_order_notif: 'Encàrrec nou', chat: 'Xat', no_clients: 'Sense clients', edit: 'Editar',
+    upload_icon: 'Pujar imatge', remove_icon: 'Treure imatge',
+  },
   es: {
     pending: 'Pendiente', in_progress: 'En curso', review: 'En revisión', delivered: 'Entregado',
     requested: 'Solicitud', rejected: 'Rechazado',
@@ -69,8 +96,8 @@ const L = {
     upload_icon: 'Upload image', remove_icon: 'Remove image',
   },
 };
-let lang = 'es';
-try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+// L'idioma el decideix /lang.js (SiteLang): ca, es o en.
+let lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => L[lang][k] ?? k;
 
 // ---------- Utilidades (exportadas para las pruebas) ----------
@@ -89,7 +116,7 @@ export function sortColumn(list, col) {
       || String(a.created_at || '').localeCompare(String(b.created_at || '')));
 }
 const fmtDate = (d) => (d ? new Date(d.length === 10 ? d + 'T12:00:00' : d)
-  .toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '');
+  .toLocaleDateString(SiteLang.locale(lang), { day: 'numeric', month: 'short' }) : '');
 const initials = (s) => String(s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const opts = (list, sel) => list.map(([v, txt]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(txt)}</option>`).join('');
 const cleanName = (n) => String(n || 'archivo').normalize('NFKD').replace(/[^\w.-]+/g, '-').slice(-80);

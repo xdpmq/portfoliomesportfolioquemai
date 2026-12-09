@@ -4,6 +4,18 @@
 import { signUp, signOut } from './supabase.js';
 
 const T = {
+  ca: {
+    title: 'Demanar accés · PMQRIEL', to_login: 'Ja tinc compte', h_signup: 'Demanar<br><span class="accent">accés</span>',
+    intro: 'Explica’m qui ets. Rebré la teva sol·licitud i, quan l’accepti, podràs entrar a l’àrea de clients amb el teu correu i la teva contrasenya.',
+    name: 'Nom', email: 'Correu', company: 'Canal o empresa (opcional)', message: 'Què necessites? (opcional)',
+    password: 'Contrasenya (mínim 8 caràcters)', password2: 'Repeteix la contrasenya', send: 'Enviar sol·licitud', sending: 'Enviant…',
+    no_name: 'Escriu el teu nom.', bad_email: 'Escriu un correu vàlid.',
+    short_password: 'La contrasenya ha de tenir com a mínim 8 caràcters.', diff_password: 'Les contrasenyes no coincideixen.',
+    weak_password: 'Aquesta contrasenya és massa fàcil. Prova’n una de més llarga.',
+    done: 'Sol·licitud enviada. Quan en Pau l’accepti, podràs entrar a l’àrea de clients amb el teu correu i la teva contrasenya.',
+    wait: 'Massa intents seguits. Espera uns minuts i torna-ho a provar.',
+    error: 'No s’ha pogut enviar. Torna-ho a provar d’aquí a una estona.',
+  },
   es: {
     title: 'Solicitar acceso · PMQRIEL', to_login: 'Ya tengo cuenta', h_signup: 'Solicitar<br><span class="accent">acceso</span>',
     intro: 'Cuéntame quién eres. Recibiré tu solicitud y, cuando la acepte, podrás entrar al área de clientes con tu correo y tu contraseña.',
@@ -14,7 +26,7 @@ const T = {
     weak_password: 'Esa contraseña es demasiado fácil. Prueba con otra más larga.',
     done: 'Solicitud enviada. Cuando Pau la acepte, podrás entrar en el área de clientes con tu correo y tu contraseña.',
     wait: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
-    error: 'No se ha podido enviar. Prueba de nuevo en un momento.', switch: 'EN',
+    error: 'No se ha podido enviar. Prueba de nuevo en un momento.',
   },
   en: {
     title: 'Request access · PMQRIEL', to_login: 'I already have an account', h_signup: 'Request<br><span class="accent">access</span>',
@@ -26,11 +38,11 @@ const T = {
     weak_password: 'That password is too easy to guess. Try a longer one.',
     done: 'Request sent. Once Pau accepts it, you can sign in to the client area with your email and password.',
     wait: 'Too many attempts in a row. Wait a few minutes and try again.',
-    error: 'Could not send. Try again in a moment.', switch: 'ES',
+    error: 'Could not send. Try again in a moment.',
   },
 };
-let lang = 'es';
-try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+// L'idioma el decideix /lang.js (SiteLang): ca, es o en.
+let lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => T[lang][k];
 const $ = (id) => document.getElementById(id);
 
@@ -38,7 +50,7 @@ function texts() {
   document.documentElement.lang = lang;
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
-  $('lang').textContent = t('switch');
+  $('lang').value = lang;
 }
 
 function msg(text, kind) {
@@ -73,10 +85,6 @@ $('signup-form').addEventListener('submit', async (e) => {
   msg(t('done'), 'ok');
 });
 
-$('lang').addEventListener('click', () => {
-  lang = lang === 'es' ? 'en' : 'es';
-  try { localStorage.setItem('lang', lang); } catch (e) {}
-  texts();
-});
+SiteLang.picker($('lang'), (v) => { lang = v; texts(); });
 
 texts();

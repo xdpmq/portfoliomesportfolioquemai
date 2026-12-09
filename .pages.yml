@@ -19,17 +19,26 @@ content:
       - name: titular_1_en
         label: Titular en inglés (línea blanca)
         type: string
+      - name: titular_1_ca
+        label: Titular en catalán (línea blanca)
+        type: string
       - name: titular_2
         label: Titular (línea de color)
         type: string
       - name: titular_2_en
         label: Titular en inglés (línea de color)
         type: string
+      - name: titular_2_ca
+        label: Titular en catalán (línea de color)
+        type: string
       - name: intro
         label: Presentación
         type: text
       - name: intro_en
         label: Presentación en inglés
+        type: text
+      - name: intro_ca
+        label: Presentación en catalán
         type: text
       - name: disponible
         label: Mostrar "Disponible"
@@ -39,6 +48,9 @@ content:
         type: string
       - name: disponible_texto_en
         label: Texto de disponibilidad en inglés
+        type: string
+      - name: disponible_texto_ca
+        label: Texto de disponibilidad en catalán
         type: string
       - name: color_acento
         label: Color de acento (formato #1231C2)
@@ -100,6 +112,7 @@ content:
           - { name: nombre, label: Nombre del proyecto, type: string }
           - { name: etiqueta, label: Etiqueta (ej. Rebrand), type: string }
           - { name: etiqueta_en, label: Etiqueta en inglés, type: string }
+          - { name: etiqueta_ca, label: Etiqueta en catalán, type: string }
           - name: portada
             label: Portada (imagen de la tarjeta)
             type: image
@@ -107,6 +120,7 @@ content:
               media: imagenes
           - { name: descripcion, label: Descripción (opcional), type: text }
           - { name: descripcion_en, label: Descripción en inglés (opcional), type: text }
+          - { name: descripcion_ca, label: Descripción en catalán (opcional), type: text }
           - name: imagenes
             label: Imágenes del proyecto (puedes subir varias)
             type: image
