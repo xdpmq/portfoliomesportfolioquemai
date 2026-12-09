@@ -202,3 +202,9 @@ select.pj-pill { min-height: 28px; padding: 2px 8px; border-radius: 999px; borde
 .pj-card .pj-card-proj { display: flex; align-items: center; gap: 0; margin: -2px 0 2px; padding-bottom: 8px; border-bottom: 1px solid #2A2A2A; font-size: 12px; font-weight: 700; letter-spacing: .4px; color: var(--sub); }
 .pj-card .pj-card-proj > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pj-card .pj-picon.xs { width: 20px; height: 20px; font-size: 11px; margin-right: 8px; vertical-align: 0; }
+/* Imatges del treball dins la targeta */
+.pj-work { display: flex; flex-direction: column; gap: 4px; margin: 2px 0; }
+.pj-work-main { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #111; display: block; }
+.pj-work-more { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pj-work-more img, .pj-work-more span { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: #111; display: block; }
+.pj-work-more span { display: grid; place-items: center; font-size: 11px; color: var(--sub); background: #262626; }

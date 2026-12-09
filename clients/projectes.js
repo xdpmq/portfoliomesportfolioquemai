@@ -224,6 +224,18 @@ function stats(list) {
   return `<div class="pj-stats">${items.map(([k, n, cls]) => `<div class="pj-stat${n && cls ? ' ' + cls : ''}"><b>${n}</b><span class="label">${t(k)}</span></div>`).join('')}</div>`;
 }
 
+// Vista prèvia de les imatges del treball dins la targeta: l'última en gran i, si n'hi ha més, miniatures.
+function workPreview(o) {
+  const imgs = filesOf(o, 'work').filter((f) => S.urls.get(f.path)).reverse();
+  if (!imgs.length) return '';
+  const [main, ...rest] = imgs;
+  return `<div class="pj-work">
+    <img class="pj-work-main" src="${esc(S.urls.get(main.path))}" alt="${esc(main.name)}" loading="lazy" draggable="false">
+    ${rest.length ? `<div class="pj-work-more">${rest.slice(0, 3).map((f) => `<img src="${esc(S.urls.get(f.path))}" alt="${esc(f.name)}" loading="lazy" draggable="false">`).join('')}
+      ${rest.length > 3 ? `<span>+${rest.length - 3}</span>` : ''}</div>` : ''}
+  </div>`;
+}
+
 function card(o) {
   const p = projOf(o);
   const ty = typeOf(o);
@@ -239,6 +251,7 @@ function card(o) {
     ${p.title ? `<span class="pj-card-proj">${pIcon(p, 'pj-picon xs')}<span>${esc(p.title)}</span></span>` : ''}
     <div class="pj-row">${ty ? `<span class="pj-type" style="--c:${typeColor(ty.id)}">${esc(ty.name)}</span>` : '<span></span>'}${flag}</div>
     <b class="pj-card-title">${esc(o.title)}</b>
+    ${workPreview(o)}
     <div class="pj-row">${due}<span class="pj-meta">${nFiles ? `<span class="pj-att" title="${nFiles}">▣ ${nFiles}</span>` : ''}</span></div>
   </article>`;
 }
