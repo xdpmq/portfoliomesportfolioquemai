@@ -11,6 +11,7 @@ const T = {
     thumbnails: 'Miniatures', posters: 'Cartelleria', branding: 'Branding', other: 'Altres',
     daily: 'Diària', weekly: 'Setmanal', monthly: 'Mensual', once: 'Única',
     channel: 'Canal', frequency: 'Freqüència', lang: 'Idioma',
+    accept: 'Acceptar', invite: 'Enllaç per crear el compte', copy: 'Copiar', copied: 'Copiat!', used: 'Compte creat',
   },
   es: {
     title: 'Peticiones de la web', none: 'No hay peticiones nuevas.', done: 'Hecho', del: 'Borrar',
@@ -19,6 +20,7 @@ const T = {
     thumbnails: 'Miniaturas', posters: 'Cartelería', branding: 'Branding', other: 'Otros',
     daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', once: 'Única',
     channel: 'Canal', frequency: 'Frecuencia', lang: 'Idioma',
+    accept: 'Aceptar', invite: 'Enlace para crear la cuenta', copy: 'Copiar', copied: '¡Copiado!', used: 'Cuenta creada',
   },
   en: {
     title: 'Website requests', none: 'No new requests.', done: 'Done', del: 'Delete',
@@ -27,12 +29,15 @@ const T = {
     thumbnails: 'Thumbnails', posters: 'Posters', branding: 'Branding', other: 'Other',
     daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', once: 'One-off',
     channel: 'Channel', frequency: 'Frequency', lang: 'Language',
+    accept: 'Accept', invite: 'Link to create the account', copy: 'Copy', copied: 'Copied!', used: 'Account created',
   },
 };
 const lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => (T[lang] || T.es)[k] ?? k;
 const root = document.getElementById('peticions');
 let list = [];
+let invites = {}; // request_id → invitació (public.invites)
+const inviteUrl = (token) => `${location.origin}/clients/registre.html?i=${token}`;
 let showDone = false;
 
 function h(tag, attrs, ...kids) {
@@ -64,9 +69,11 @@ function item(r) {
       r.branding_desc ? h('p', null, h('b', null, t('branding') + ': '), r.branding_desc) : null,
       r.channel_name || r.channel_desc ? h('p', null, h('b', null, t('channel') + ': '), r.channel_name || '', r.channel_desc ? h('span', { class: 'pt-desc' }, r.channel_desc) : null) : null,
       freq.length ? h('p', null, h('b', null, t('frequency') + ': '), freq.join(', ')) : null,
-      h('p', { class: 'pt-contacts' }, contacts)),
+      h('p', { class: 'pt-contacts' }, contacts),
+      inviteBox(invites[r.id])),
     h('div', { class: 'btns' },
-      h('button', { type: 'button', class: 'btn' + (r.status === 'done' ? '' : ' primary'), onclick: (e) => setStatus(r.id, r.status === 'done' ? 'new' : 'done', e.target) }, t(r.status === 'done' ? 'reopen' : 'done')),
+      invites[r.id] ? null : h('button', { type: 'button', class: 'btn primary', onclick: (e) => accept(r, e.target) }, t('accept')),
+      h('button', { type: 'button', class: 'btn', onclick: (e) => setStatus(r.id, r.status === 'done' ? 'new' : 'done', e.target) }, t(r.status === 'done' ? 'reopen' : 'done')),
       h('button', { type: 'button', class: 'btn', onclick: (e) => del(r.id, e.target) }, t('del'))));
 }
 
@@ -79,6 +86,31 @@ function render() {
     shown.length ? h('ul', { class: 'sol-list' }, shown.map(item)) : h('p', { class: 'muted' }, t('none')),
     done.length ? h('p', null, h('button', { type: 'button', class: 'link', onclick: () => { showDone = !showDone; render(); } }, t(showDone ? 'hide_done' : 'show_done') + ` (${done.length})`)) : null,
   ].filter(Boolean));
+}
+
+// Enllaç per crear el compte, per copiar-lo i enviar-lo a mà.
+function inviteBox(inv) {
+  if (!inv) return null;
+  if (inv.used_at) return h('p', { class: 'pt-invite' }, h('b', null, t('used')));
+  const url = inviteUrl(inv.token);
+  const copy = h('button', { type: 'button', class: 'btn', onclick: () => {
+    const ok = () => { copy.textContent = t('copied'); setTimeout(() => { copy.textContent = t('copy'); }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, () => field.select()); else field.select();
+  } }, t('copy'));
+  const field = h('input', { type: 'text', readonly: '', value: url, 'aria-label': t('invite'), onfocus: (e) => e.target.select() });
+  return h('div', { class: 'pt-invite' }, h('b', null, t('invite')), h('div', { class: 'pt-invite-row' }, field, copy));
+}
+
+// Acceptar: crea la invitació (amb el nom i el correu de la petició) i la dona per feta.
+async function accept(r, btn) {
+  btn.disabled = true;
+  const { data, error } = await sb.from('invites').insert({ request_id: r.id, name: r.name || '', email: r.email || null }).select().single();
+  if (error) { console.error(error); btn.disabled = false; alert(t('error')); return; }
+  invites[r.id] = data;
+  if (r.status !== 'done') await sb.from('contact_requests').update({ status: 'done' }).eq('id', r.id);
+  list = list.map((x) => (x.id === r.id ? { ...x, status: 'done' } : x));
+  showDone = true;
+  render();
 }
 
 async function setStatus(id, status, btn) {
@@ -102,6 +134,9 @@ async function load() {
   const { data, error } = await sb.from('contact_requests').select('*').order('created_at', { ascending: false }).limit(200);
   if (error) { console.error(error); return; }
   list = data;
+  const inv = await sb.from('invites').select('*');
+  if (inv.error) console.error(inv.error);
+  invites = Object.fromEntries((inv.data || []).filter((i) => i.request_id).map((i) => [i.request_id, i]));
   render();
   sb.channel('peticions')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_requests' }, (p) => {

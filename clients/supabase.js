@@ -28,10 +28,11 @@ export function signIn(email, password) {
 
 // Registro de un cliente nuevo: crea la cuenta y, en la base de datos, una solicitud pendiente
 // que Pau acepta o rechaza. El enlace de confirmación del correo vuelve a /clients/.
-export function signUp({ email, password, name, company, message }) {
+// Amb una invitació (invite), la base de dades el fa client directament (public.on_new_account).
+export function signUp({ email, password, name, company, message, invite }) {
   return sb.auth.signUp({
     email, password,
-    options: { data: { name, company, message }, emailRedirectTo: location.origin + '/clients/' },
+    options: { data: { name, company, message, invite }, emailRedirectTo: location.origin + '/clients/' },
   });
 }
 
