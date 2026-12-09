@@ -269,10 +269,6 @@ function draw() {
         <h2 class="display">${t('board')}</h2>
         <div class="pj-tools">
           <input class="pj-search" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(S.query)}">
-          <div class="pj-seg" role="group" aria-label="${t('group')}">
-            ${[['', 'g_none'], ['project', 'g_project']]
-              .map(([v, k]) => `<button type="button" data-group="${v}" aria-pressed="${S.group === v}">${t(k)}</button>`).join('')}
-          </div>
           <button type="button" class="btn primary pj-cta" data-act="new-order">${t(S.admin ? 'new_order' : 'ask')}</button>
         </div>
       </div>
@@ -718,8 +714,8 @@ function bind(root) {
     if (el.dataset.chat) return openChat(el.dataset.chat);
     if ('client' in el.dataset) { S.client = el.dataset.client; S.project = ''; return draw(); }
     if ('project' in el.dataset && el.classList.contains('pj-side')) {
+      // El nom només filtra el tauler; el desplegable s'obre amb la fletxa.
       S.project = el.dataset.project;
-      if (S.project) S.expanded.add(S.project);
       return draw();
     }
     if ('group' in el.dataset) { S.group = el.dataset.group; return draw(); }
