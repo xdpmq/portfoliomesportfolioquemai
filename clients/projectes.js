@@ -110,7 +110,7 @@ async function admin(root) {
             const p = proj[o.project_id] || {};
             return `<article class="pj-card${isOverdue(o) ? ' late' : ''}" draggable="true" data-id="${o.id}">
               <b>${esc(o.title)}</b>
-              <span class="muted">${esc(cli[p.client_id]?.name || '')} · ${esc(p.title || '')}</span>
+              <span class="muted">${esc(cli[p.client_id]?.name || '')} · <button type="button" class="pj-link" data-open="${p.id}" data-title="${esc(p.title || '')}">${esc(p.title || '')}</button></span>
               ${o.description ? `<p>${esc(o.description)}</p>` : ''}
               <div class="pj-row">${due(o)}
                 <select data-act="status" aria-label="${t('status')}">${options(STATUS.map((x) => [x, t(x)]), o.status)}</select>
@@ -157,7 +157,7 @@ async function admin(root) {
       <ul class="pj-clients">${clients.map((c) => `<li><b>${esc(c.name)}</b>
         <span class="muted">${esc(c.email || '')}${c.company ? ' · ' + esc(c.company) : ''}</span>
         <span class="tag">${t(c.user_id ? 'linked' : 'not_linked')}</span>
-        <span class="muted">${projects.filter((p) => p.client_id === c.id).map((p) => esc(p.title) + ' (' + t(p.status) + ')').join(', ')}</span></li>`).join('')}
+        <span class="muted">${projects.filter((p) => p.client_id === c.id).map((p) => `<button type="button" class="pj-link" data-open="${p.id}" data-title="${esc(p.title)}">${esc(p.title)} (${t(p.status)})</button>`).join(' ')}</span></li>`).join('')}
       </ul>`;
   };
 
@@ -224,7 +224,7 @@ async function client(root) {
         const mine = orders.filter((o) => o.project_id === p.id);
         const open = mine.filter((o) => o.status !== 'delivered');
         return `<section class="pj-project">
-          <div class="pj-row"><h3 class="display">${esc(p.title)}</h3>${badge(p.status)}</div>
+          <div class="pj-row"><h3 class="display"><button type="button" class="pj-open" data-open="${p.id}" data-title="${esc(p.title)}">${esc(p.title)}</button></h3>${badge(p.status)}</div>
           ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ''}
           <ol class="pj-progress" aria-label="${t('status')}">${STATUS.map((s) => `<li>${t(s)} <b>${mine.filter((o) => o.status === s).length}</b></li>`).join('')}</ol>
           ${mine.length ? `<ul class="pj-list">${[...open, ...mine.filter((o) => o.status === 'delivered')].map((o) => `
@@ -251,7 +251,14 @@ async function client(root) {
   await load();
 }
 
+// Clic en un proyecto: abre su chat (clients/xat, escucha 'projecte:obert').
+function openProject(e) {
+  const b = e.target.closest('[data-open]');
+  if (b) document.dispatchEvent(new CustomEvent('projecte:obert', { detail: { projectId: b.dataset.open, title: b.dataset.title } }));
+}
+
 export async function mount(root, isAdmin) {
+  root.addEventListener('click', openProject);
   if (!document.querySelector('link[href="/clients/projectes.css"]')) {
     document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/clients/projectes.css">');
   }

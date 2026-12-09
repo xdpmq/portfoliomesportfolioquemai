@@ -43,3 +43,6 @@
   .pj-col { scroll-snap-align: start; }
   .pj-progress { grid-template-columns: repeat(2, 1fr); }
 }
+.pj-open { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-transform: inherit; cursor: pointer; text-align: left; }
+.pj-open:hover { color: var(--accent-soft); }
+.pj-card .pj-link, .pj-clients .pj-link { color: inherit; padding: 0; font-size: inherit; }
