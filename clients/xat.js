@@ -110,7 +110,7 @@ function renderShell() {
   if (admin) {
     const sel = h('select', { name: 'order', 'aria-label': t('order') },
       h('option', { value: '' }, t('no_order')),
-      current.orders.map((o) => h('option', { value: o.id }, o.title)));
+      current.orders.filter((o) => o.status !== 'requested' && o.status !== 'rejected').map((o) => h('option', { value: o.id }, o.title)));
     adminBits = h('div', { class: 'xat-admin' },
       h('label', null, h('input', { type: 'checkbox', name: 'delivery' }), ' ', t('delivery')), sel);
   }
