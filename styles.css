@@ -183,7 +183,8 @@ img.img { padding: 0; }
 .acc-dlg .form-msg { margin: 0; min-height: 1.5em; font-size: 15px; color: var(--sub); }
 .acc-dlg .form-msg.ok { color: var(--accent-soft); }
 .acc-dlg .form-msg.err { color: #FF8F8F; }
-.acc-dlg .login-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 15px; }
+.acc-dlg .login-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.login-links .btn { min-height: 44px; height: auto; padding: 10px 12px; font-size: 13px; line-height: 1.25; text-align: center; white-space: normal; justify-content: center; cursor: pointer; font-family: inherit; color: var(--ink); background: transparent; }
 .acc-dlg .link { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline; cursor: pointer; }
 .acc-dlg .link:hover, .acc-dlg .login-links a:hover { color: var(--accent-soft); }
 

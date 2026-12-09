@@ -8,7 +8,7 @@ import { SESSION_KEY, ROLE_KEY, avatarUrl } from './config.js';
 const T = {
   ca: {
     login: 'Accedir', intro: 'Entra amb el teu correu i la teva contrasenya.', email: 'Correu', password: 'Contrasenya',
-    enter: 'Entrar', entering: 'Entrant…', forgot: 'Has oblidat la contrasenya?', signup: 'Client nou? Demana accés →', close: 'Tancar',
+    enter: 'Entrar', entering: 'Entrant…', forgot: 'Has oblidat la contrasenya?', signup: 'Client nou? Demana accés', close: 'Tancar',
     bad_email: 'Escriu un correu vàlid.', no_password: 'Escriu la teva contrasenya.', bad_login: 'El correu o la contrasenya no són correctes.',
     not_confirmed: 'Abans d’entrar, confirma el teu correu amb l’enllaç que t’hem enviat.',
     wait: 'Massa intents seguits. Espera un minut i torna-ho a provar.', error: 'No s’ha pogut entrar. Torna-ho a provar d’aquí a una estona.',
@@ -21,7 +21,7 @@ const T = {
   },
   es: {
     login: 'Acceder', intro: 'Entra con tu correo y tu contraseña.', email: 'Correo', password: 'Contraseña',
-    enter: 'Entrar', entering: 'Entrando…', forgot: '¿Has olvidado la contraseña?', signup: '¿Cliente nuevo? Solicita acceso →', close: 'Cerrar',
+    enter: 'Entrar', entering: 'Entrando…', forgot: '¿Has olvidado la contraseña?', signup: '¿Cliente nuevo? Solicita acceso', close: 'Cerrar',
     bad_email: 'Escribe un email válido.', no_password: 'Escribe tu contraseña.', bad_login: 'El correo o la contraseña no son correctos.',
     not_confirmed: 'Antes de entrar, confirma tu correo con el enlace que te hemos enviado.',
     wait: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.', error: 'No se ha podido entrar. Prueba de nuevo en un momento.',
@@ -34,7 +34,7 @@ const T = {
   },
   en: {
     login: 'Log in', intro: 'Sign in with your email and password.', email: 'Email', password: 'Password',
-    enter: 'Sign in', entering: 'Signing in…', forgot: 'Forgot your password?', signup: 'New client? Request access →', close: 'Close',
+    enter: 'Sign in', entering: 'Signing in…', forgot: 'Forgot your password?', signup: 'New client? Request access', close: 'Close',
     bad_email: 'Enter a valid email.', no_password: 'Enter your password.', bad_login: 'Wrong email or password.',
     not_confirmed: 'Before signing in, confirm your email with the link we sent you.',
     wait: 'Too many attempts in a row. Wait a minute and try again.', error: 'Could not sign in. Try again in a moment.',
@@ -120,14 +120,15 @@ function loginDialog() {
       send.disabled = false; send.textContent = t('enter');
     }
   } });
-  const forgot = h('button', { type: 'button', class: 'link', onclick: async () => {
+  const forgot = h('button', { type: 'button', class: 'btn', onclick: async () => {
     const em = email.value.trim().toLowerCase();
     if (!valid(em)) { say(t('forgot_need_email'), 'err'); email.focus(); return; }
     const { resetPassword } = await supa();
     const { error } = await resetPassword(em);
     say(t(error && error.status === 429 ? 'wait' : 'forgot_sent'), error && error.status === 429 ? 'err' : 'ok');
   } });
-  const signup = h('a', { href: '/clients/registre.html' });
+  // Els clients nous fan servir el formulari de Contacte de la portada.
+  const signup = h('a', { class: 'btn', href: '/#contacto', onclick: () => dlg.close() });
   const title = h('h2', { class: 'display', id: 'acc-title' });
   const intro = h('p', { class: 'muted' });
   const lEmail = h('label', { class: 'label' }); const lPass = h('label', { class: 'label' });

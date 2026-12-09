@@ -27,7 +27,7 @@
 .signup-form .btns { margin-top: 12px; }
 .signup-form .btn { cursor: pointer; font-family: inherit; }
 .signup-form .btn:disabled { opacity: .6; cursor: progress; }
-.login-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 15px !important; }
+.login-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
 .link { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline; cursor: pointer; }
 .link:hover, .login-links a:hover { color: var(--accent-soft); }
 
