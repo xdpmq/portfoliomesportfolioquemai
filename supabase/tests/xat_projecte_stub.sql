@@ -3,7 +3,7 @@
 
 create extension if not exists pgcrypto;
 
-create schema auth; create table auth.users(id uuid primary key);
+create schema auth; create table auth.users(id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to authenticated, anon; grant execute on function auth.uid() to authenticated, anon;
 create schema storage;
@@ -17,7 +17,7 @@ grant usage on schema public to authenticated, anon;
 alter default privileges in schema public grant all on tables to authenticated, anon;
 -- Contracte del fil de projectes
 create table public.admins(user_id uuid primary key);
-create table public.clients(id uuid primary key default gen_random_uuid(), name text, user_id uuid references auth.users);
+create table public.clients(id uuid primary key default gen_random_uuid(), name text, email text, user_id uuid references auth.users);
 create type public.order_status as enum ('pending','in_progress','review','delivered');
 create table public.projects(id uuid primary key default gen_random_uuid(), client_id uuid references public.clients, title text);
 create table public.orders(id uuid primary key default gen_random_uuid(), project_id uuid references public.projects, title text, status public.order_status not null default 'pending', delivered_at timestamptz);
