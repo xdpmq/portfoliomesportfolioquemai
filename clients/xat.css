@@ -97,3 +97,4 @@ button.av:hover { background: #1F1F1F; }
 .av-txt span { font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
 @keyframes av-in { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 720px) { .av-box { left: 16px; right: 16px; bottom: 84px; width: auto; } }
+.xat-ava.img img, .av-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }

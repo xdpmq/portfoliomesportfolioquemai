@@ -83,7 +83,12 @@ function fmtShort(iso) {
 }
 const projectOf = (id) => S.projects.find((p) => p.id === id);
 const initials = (s) => String(s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-const avatar = (p, cls = 'xat-ava') => h('span', { class: cls, style: p && p.color ? `--c:${p.color}` : null }, (p && p.icon) || initials(p && p.title));
+// Icona del projecte: imatge pujada (URL signada), emoji o inicials.
+const avatar = (p, cls = 'xat-ava') => {
+  const url = p && p.icon_path && S.urls.get(p.icon_path);
+  return h('span', { class: cls + (url ? ' img' : ''), style: p && p.color ? `--c:${p.color}` : null },
+    url ? h('img', { src: url, alt: '' }) : (p && p.icon) || initials(p && p.title));
+};
 const preview = (m) => (m ? (m.body || `📎 ${(m.files && m.files[0] && m.files[0].name) || t('file')}`) : '');
 
 function who(m) {
@@ -96,12 +101,13 @@ function who(m) {
 // ---------- Dades ----------
 async function loadAll() {
   const [projects, reads, recent] = await Promise.all([
-    sb.from('projects').select('id,title,icon,color,created_at').order('created_at', { ascending: false }),
+    sb.from('projects').select('id,title,icon,icon_path,color,created_at').order('created_at', { ascending: false }),
     sb.from('chat_reads').select('project_id,read_at'),
     sb.from('project_messages').select('id,project_id,author_id,body,files,kind,created_at').order('created_at', { ascending: false }).limit(1000),
   ]);
   if (projects.error) { console.error(projects.error); return; }
   S.projects = projects.data;
+  await signPaths(S.projects.map((p) => p.icon_path).filter(Boolean));
   S.reads = new Map((reads.data || []).map((r) => [r.project_id, r.read_at]));
   S.last = new Map();
   S.unread = new Map();
@@ -123,7 +129,10 @@ async function loadAll() {
 }
 
 async function signUrls(messages) {
-  const paths = [...new Set(messages.flatMap((m) => (m.files || []).map((f) => f.path)))].filter((p) => !S.urls.has(p));
+  return signPaths(messages.flatMap((m) => (m.files || []).map((f) => f.path)));
+}
+async function signPaths(list) {
+  const paths = [...new Set(list)].filter((p) => !S.urls.has(p));
   if (!paths.length) return;
   const { data } = await sb.storage.from('project-files').createSignedUrls(paths, 3600);
   for (const d of data || []) if (d.signedUrl) S.urls.set(d.path, d.signedUrl);
