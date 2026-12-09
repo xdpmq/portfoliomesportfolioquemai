@@ -67,3 +67,14 @@
 /* Sol·licituds d'accés (només admin) a sota del perfil */
 .pg-sol:not(:empty) { margin-top: -48px; padding-bottom: 96px; }
 .pg-sol h2.display { font-size: clamp(36px, 5vw, 56px); margin: 0 0 20px; }
+.pg-sol + .pg-sol:not(:empty) { margin-top: 0; }
+/* Peticions de la web (clients/peticions.js) */
+.pt-body { flex: 1 1 360px; min-width: 0; }
+.pt-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pt-desc { display: block; color: var(--muted); margin-top: 2px; }
+.pt-contacts { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.pt-contacts > * { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.pt-ico { display: grid; place-items: center; color: var(--accent-soft); }
+.pt-ico svg { width: 18px; height: 18px; }
+.pt-done { opacity: .55; }
+.pt .btns { align-self: flex-start; }

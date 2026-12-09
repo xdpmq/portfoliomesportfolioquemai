@@ -64,6 +64,7 @@ content:
         fields:
           - { name: behance, label: Behance, type: string }
           - { name: twitter, label: X / Twitter, type: string }
+          - { name: discord, label: "Discord (solo el usuario, sin @)", type: string }
           - { name: instagram, label: Instagram, type: string }
           - { name: youtube, label: YouTube, type: string }
       - name: clientes

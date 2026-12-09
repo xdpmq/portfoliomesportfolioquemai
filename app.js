@@ -3,6 +3,7 @@
 // Textos fijos de la web. Solo HTML nuestro, nunca contenido del CMS.
 const T = {
   ca: {
+    copy: 'clica per copiar', copied: 'Copiat: ', social: 'Xarxes socials',
     chat_off: 'Xat: inicia sessió per obrir-lo', chat_on: 'Obrir el xat',
     title_home: 'Pau Montejano Curiel · Miniatures per a YouTube',
     title_all: 'Totes les miniatures · Pau Montejano Curiel',
@@ -23,6 +24,7 @@ const T = {
     contact: 'Fem alguna cosa<br><span class="accent">junts?</span>',
   },
   es: {
+    copy: 'pulsa para copiar', copied: 'Copiado: ', social: 'Redes sociales',
     chat_off: 'Chat: inicia sesión para abrirlo', chat_on: 'Abrir el chat',
     title_home: 'Pau Montejano Curiel · Miniaturas para YouTube',
     title_all: 'Todas las miniaturas · Pau Montejano Curiel',
@@ -43,6 +45,7 @@ const T = {
     contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
   },
   en: {
+    copy: 'click to copy', copied: 'Copied: ', social: 'Social media',
     chat_off: 'Chat: sign in to open it', chat_on: 'Open the chat',
     title_home: 'Pau Montejano Curiel · YouTube thumbnail designer',
     title_all: 'All thumbnails · Pau Montejano Curiel',
@@ -241,13 +244,27 @@ function render(d) {
     ${clientGrid(c)}</section>`).join('')
     : `<section class="block"><div class="grid">${placeholders(3)}</div></section>`);
 
-  // Contacto (en las dos páginas)
+  // Contacto: el título; el formulario lo pinta contacte.js en #contact-form.
+  set('contact-title', t('contact'));
+
+  // Pie de página: iconos de las redes (las que tengan enlace en el CMS) y el correo.
   const r = d.redes || {};
-  const socials = [['Behance', r.behance], ['X / Twitter', r.twitter], ['Instagram', r.instagram], ['YouTube', r.youtube]]
-    .filter((s) => s[1]).map((s) => `<a href="${safeUrl(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('');
-  set('contacto', `<h2 class="display">${t('contact')}</h2>
-    ${d.email ? `<a class="mail" href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : ''}
-    <div class="socials label muted">${socials}</div>`);
+  const I = (typeof ICONS !== 'undefined' && ICONS) || {};
+  const disc = (r.discord || '').replace(/^@/, '');
+  const links = [
+    d.email && ['mail', `mailto:${d.email}`, d.email],
+    r.twitter && ['twitter', r.twitter, 'X / Twitter'],
+    disc && ['discord', null, `Discord: @${disc}`],
+    r.behance && ['behance', r.behance, 'Behance'],
+    r.instagram && ['instagram', r.instagram, 'Instagram'],
+    r.youtube && ['youtube', r.youtube, 'YouTube'],
+  ].filter(Boolean).map(([k, href, label]) => (href
+    ? `<a class="foot-ico" href="${safeUrl(href)}"${k === 'mail' ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${I[k] || ''}</a>`
+    : `<button type="button" class="foot-ico" data-copy="${esc(disc)}" aria-label="${esc(label)} · ${t('copy')}" title="${esc(label)} · ${t('copy')}">${I[k] || ''}</button>`)).join('');
+  set('site-foot', `<div class="wrap foot-in">
+    <a class="logo" href="/">PMQRIEL</a>
+    <nav class="foot-icons" aria-label="${t('social')}">${links}</nav>
+    <small>© ${new Date().getFullYear()} Pau Montejano Curiel</small></div>`);
 }
 
 if (typeof document !== 'undefined') {
@@ -260,6 +277,14 @@ if (typeof document !== 'undefined') {
   }, true);
   window.addEventListener('storage', (e) => { if (e.key === SB_KEY || e.key === ROLE_KEY) chatFab(); });
   document.addEventListener('compte:canvi', chatFab); // en entrar o sortir des de la finestra d'Accedir
+  // Discord no tiene enlace de perfil público: el icono copia el usuario.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-copy]');
+    if (!b) return;
+    const v = '@' + b.dataset.copy;
+    const done = () => { b.dataset.tip = t('copied') + v; setTimeout(() => { delete b.dataset.tip; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, done); else done();
+  });
   // Selector de idioma: vuelve a pintar la página en cuanto llegan los datos.
   let data = null;
   if (SL) SL.picker(document.getElementById('lang'), (v) => { lang = v; if (data) render(data); });
