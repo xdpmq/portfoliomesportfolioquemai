@@ -14,8 +14,9 @@
 <header class="site-header">
 <a class="logo" href="/">PMQRIEL</a>
 <nav class="label"><a href="/" data-t="back">← Volver al inicio</a>
-<a href="/clients/" data-t="nav_login">Acceder</a>
-<button type="button" class="lang chip" id="lang">EN</button></nav>
+
+<div class="lang-pick" id="lang"></div>
+<div class="account" id="account"><a class="btn primary nav-login" href="/clients/" data-t="nav_login">Acceder</a></div></nav>
 </header>
 
 <main>
@@ -31,6 +32,9 @@
 </div>
 
 <a class="to-top" href="#top" aria-label="Subir arriba"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></a>
+<a class="chat-fab off" id="chat-fab" href="/clients/" aria-label="Xat"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+<script src="/lang.js"></script>
 <script src="/app.js"></script>
+<script type="module" src="/clients/compte.js"></script>
 </body>
 </html>

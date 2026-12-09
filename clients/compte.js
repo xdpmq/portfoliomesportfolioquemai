@@ -1,0 +1,210 @@
+// Compte a la capçalera de totes les pàgines (portfolio i àrea de clients), dins de <div id="account">.
+// - Sense sessió: botó "Accedir" que obre una finestra per iniciar sessió.
+// - Amb sessió (admin o client acceptat): avatar amb un menú: Inici, Perfil, Encàrrecs, Setmana i Tancar sessió.
+// La sessió es llegeix del navegador; Supabase només es carrega quan cal (entrar, sortir, recuperar contrasenya),
+// així el portfolio continua sent lleuger.
+import { SESSION_KEY, ROLE_KEY, avatarUrl } from './config.js';
+
+const T = {
+  ca: {
+    login: 'Accedir', intro: 'Entra amb el teu correu i la teva contrasenya.', email: 'Correu', password: 'Contrasenya',
+    enter: 'Entrar', entering: 'Entrant…', forgot: 'Has oblidat la contrasenya?', signup: 'Client nou? Demana accés →', close: 'Tancar',
+    bad_email: 'Escriu un correu vàlid.', no_password: 'Escriu la teva contrasenya.', bad_login: 'El correu o la contrasenya no són correctes.',
+    not_confirmed: 'Abans d’entrar, confirma el teu correu amb l’enllaç que t’hem enviat.',
+    wait: 'Massa intents seguits. Espera un minut i torna-ho a provar.', error: 'No s’ha pogut entrar. Torna-ho a provar d’aquí a una estona.',
+    forgot_need_email: 'Escriu el teu correu a dalt i torna a clicar.',
+    forgot_sent: 'Si hi ha un compte amb aquest correu, t’arribarà un enllaç per posar una contrasenya nova.',
+    pending: 'La teva sol·licitud encara està pendent. Quan en Pau l’accepti, podràs entrar.',
+    rejected: 'La teva sol·licitud no s’ha acceptat. Si creus que és un error, escriu-me a través de la web.',
+    none: 'Aquest compte encara no té accés a l’àrea de clients.',
+    home: 'Inici', profile: 'Perfil', orders: 'Encàrrecs', week: 'Setmana', logout: 'Tancar sessió', menu: 'El meu compte',
+  },
+  es: {
+    login: 'Acceder', intro: 'Entra con tu correo y tu contraseña.', email: 'Correo', password: 'Contraseña',
+    enter: 'Entrar', entering: 'Entrando…', forgot: '¿Has olvidado la contraseña?', signup: '¿Cliente nuevo? Solicita acceso →', close: 'Cerrar',
+    bad_email: 'Escribe un email válido.', no_password: 'Escribe tu contraseña.', bad_login: 'El correo o la contraseña no son correctos.',
+    not_confirmed: 'Antes de entrar, confirma tu correo con el enlace que te hemos enviado.',
+    wait: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.', error: 'No se ha podido entrar. Prueba de nuevo en un momento.',
+    forgot_need_email: 'Escribe tu correo arriba y vuelve a pulsar.',
+    forgot_sent: 'Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva.',
+    pending: 'Tu solicitud aún está pendiente. Cuando Pau la acepte, podrás entrar.',
+    rejected: 'Tu solicitud no ha sido aceptada. Si crees que es un error, escríbeme a través de la web.',
+    none: 'Esta cuenta todavía no tiene acceso al área de clientes.',
+    home: 'Inicio', profile: 'Perfil', orders: 'Encargos', week: 'Semana', logout: 'Cerrar sesión', menu: 'Mi cuenta',
+  },
+  en: {
+    login: 'Log in', intro: 'Sign in with your email and password.', email: 'Email', password: 'Password',
+    enter: 'Sign in', entering: 'Signing in…', forgot: 'Forgot your password?', signup: 'New client? Request access →', close: 'Close',
+    bad_email: 'Enter a valid email.', no_password: 'Enter your password.', bad_login: 'Wrong email or password.',
+    not_confirmed: 'Before signing in, confirm your email with the link we sent you.',
+    wait: 'Too many attempts in a row. Wait a minute and try again.', error: 'Could not sign in. Try again in a moment.',
+    forgot_need_email: 'Type your email above and press again.',
+    forgot_sent: 'If there is an account with that email, you will get a link to set a new password.',
+    pending: 'Your request is still pending. Once Pau accepts it, you can sign in.',
+    rejected: 'Your request was not accepted. If you think this is a mistake, get in touch through the website.',
+    none: 'This account does not have access to the client area yet.',
+    home: 'Home', profile: 'Profile', orders: 'Orders', week: 'Week', logout: 'Sign out', menu: 'My account',
+  },
+};
+const lang = () => (globalThis.SiteLang ? SiteLang.get() : 'es');
+const t = (k) => (T[lang()] || T.es)[k];
+const supa = () => import('./supabase.js');
+
+export function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
+  return el;
+}
+
+// Usuari de la sessió desada (o null). Només si té accés a l'àrea.
+export function currentUser() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    const role = localStorage.getItem(ROLE_KEY);
+    return s && s.user && (role === 'admin' || role === 'client') ? { ...s.user, role } : null;
+  } catch (e) { return null; }
+}
+
+export const displayName = (u) => (u && ((u.user_metadata && u.user_metadata.name) || (u.email || '').split('@')[0])) || '';
+const initials = (s) => String(s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+// Cercle amb la foto de l'usuari, o les seves inicials.
+export function avatar(u, cls = 'acc-ava') {
+  const url = avatarUrl(u && u.user_metadata && u.user_metadata.avatar_path);
+  return h('span', { class: cls + (url ? ' img' : ''), 'aria-hidden': 'true' },
+    url ? h('img', { src: url, alt: '' }) : initials(displayName(u)));
+}
+
+// ---------- Finestra per iniciar sessió ----------
+let dlg;
+function loginDialog() {
+  if (dlg) return dlg;
+  const msg = h('p', { class: 'form-msg', role: 'status', 'aria-live': 'polite' });
+  const email = h('input', { type: 'email', name: 'email', autocomplete: 'email', required: true, placeholder: 'tu@email.com' });
+  const pass = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true });
+  const send = h('button', { type: 'submit', class: 'btn primary' });
+  const say = (text, kind) => { msg.textContent = text || ''; msg.className = 'form-msg' + (kind ? ' ' + kind : ''); };
+  const valid = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  const form = h('form', { class: 'acc-form', novalidate: true, onsubmit: async (e) => {
+    e.preventDefault();
+    const em = email.value.trim().toLowerCase();
+    if (!valid(em)) { say(t('bad_email'), 'err'); email.focus(); return; }
+    if (!pass.value) { say(t('no_password'), 'err'); pass.focus(); return; }
+    send.disabled = true; send.textContent = t('entering'); say('');
+    try {
+      const { signIn, myStatus, signOut, rememberRole } = await supa();
+      const { error } = await signIn(em, pass.value);
+      if (error) {
+        say(t(error.code === 'email_not_confirmed' ? 'not_confirmed' : error.status === 429 ? 'wait' : error.status === 400 ? 'bad_login' : 'error'), 'err');
+        return;
+      }
+      const status = await myStatus();
+      if (status !== 'admin' && status !== 'client') {
+        await signOut();
+        say(t(status === 'pending' || status === 'rejected' ? status : 'none'), 'err');
+        return;
+      }
+      pass.value = '';
+      rememberRole(status); // torna a pintar la capçalera (event compte:canvi)
+      dlg.close();
+      // A la pàgina d'entrar de l'àrea, ja s'encarrega clients.js de mostrar el tauler.
+    } catch (err) {
+      console.error(err);
+      say(t('error'), 'err');
+    } finally {
+      send.disabled = false; send.textContent = t('enter');
+    }
+  } });
+  const forgot = h('button', { type: 'button', class: 'link', onclick: async () => {
+    const em = email.value.trim().toLowerCase();
+    if (!valid(em)) { say(t('forgot_need_email'), 'err'); email.focus(); return; }
+    const { resetPassword } = await supa();
+    const { error } = await resetPassword(em);
+    say(t(error && error.status === 429 ? 'wait' : 'forgot_sent'), error && error.status === 429 ? 'err' : 'ok');
+  } });
+  const signup = h('a', { href: '/clients/registre.html' });
+  const title = h('h2', { class: 'display', id: 'acc-title' });
+  const intro = h('p', { class: 'muted' });
+  const lEmail = h('label', { class: 'label' }); const lPass = h('label', { class: 'label' });
+  const close = h('button', { type: 'button', class: 'acc-x', onclick: () => dlg.close() }, '×');
+  form.append(lEmail, email, lPass, pass, send, msg, h('p', { class: 'login-links' }, forgot, signup));
+  dlg = h('dialog', { class: 'acc-dlg', 'aria-labelledby': 'acc-title' }, close, title, intro, form);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // clic fora
+  dlg.paint = () => {
+    title.textContent = t('login'); intro.textContent = t('intro');
+    lEmail.textContent = t('email'); lPass.textContent = t('password');
+    send.textContent = t('enter'); forgot.textContent = t('forgot'); signup.textContent = t('signup');
+    close.setAttribute('aria-label', t('close'));
+  };
+  document.body.append(dlg);
+  return dlg;
+}
+
+export function openLogin() {
+  const d = loginDialog();
+  d.paint();
+  d.showModal();
+  d.querySelector('input').focus();
+}
+
+// ---------- Capçalera ----------
+const box = document.getElementById('account');
+let docClick = null;
+
+function paint() {
+  if (!box) return;
+  if (docClick) { document.removeEventListener('click', docClick); docClick = null; }
+  const u = currentUser();
+  const page = document.body.dataset.page;
+  if (!u) {
+    // A la pàgina d'entrar de l'àrea ja hi ha el formulari: no cal el botó.
+    if (page === 'clients') { box.replaceChildren(); return; }
+    box.replaceChildren(h('a', { class: 'btn primary nav-login', href: '/clients/', onclick: (e) => { e.preventDefault(); openLogin(); } }, t('login')));
+    return;
+  }
+  const here = location.pathname.replace(/index\.html$/, '');
+  const item = (href, key) => h('li', { role: 'none' }, h('a', { role: 'menuitem', href, 'aria-current': here === href ? 'page' : null }, t(key)));
+  const menu = h('ul', { class: 'acc-menu', role: 'menu', hidden: true },
+    h('li', { class: 'acc-who', role: 'none' }, avatar(u, 'acc-ava big'), h('span', null, h('b', null, displayName(u)), h('small', null, u.email || ''))),
+    item('/', 'home'),
+    item('/clients/perfil.html', 'profile'),
+    item('/clients/', 'orders'),
+    item('/clients/setmana.html', 'week'),
+    h('li', { role: 'none' }, h('button', { type: 'button', role: 'menuitem', class: 'acc-out', onclick: logout }, t('logout'))));
+  const btn = h('button', { type: 'button', class: 'acc-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': `${t('menu')}: ${displayName(u)}`, title: displayName(u) }, avatar(u));
+  const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+  const open = (on) => {
+    menu.hidden = !on;
+    btn.setAttribute('aria-expanded', String(on));
+    if (on) items()[0].focus();
+  };
+  btn.addEventListener('click', () => open(menu.hidden));
+  menu.addEventListener('keydown', (e) => {
+    const list = items(); const i = list.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus(); }
+    else if (e.key === 'Escape') { open(false); btn.focus(); }
+    else if (e.key === 'Tab') open(false);
+  });
+  docClick = (e) => { if (!box.contains(e.target)) open(false); };
+  document.addEventListener('click', docClick);
+  box.replaceChildren(btn, menu);
+}
+
+async function logout() {
+  const { signOut, rememberRole } = await supa();
+  await signOut();
+  rememberRole(null);
+  if (location.pathname.startsWith('/clients/')) location.href = '/clients/';
+}
+
+if (box) {
+  paint();
+  document.addEventListener('compte:canvi', paint);
+  document.addEventListener('lang:canvi', () => { paint(); if (dlg && dlg.open) dlg.paint(); });
+  window.addEventListener('storage', (e) => { if (e.key === SESSION_KEY || e.key === ROLE_KEY) paint(); });
+}

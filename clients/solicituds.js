@@ -5,6 +5,11 @@ import { sb } from './supabase.js';
 import { notify } from './avisos.js';
 
 const T = {
+  ca: {
+    title: 'Sol·licituds', none: 'No hi ha sol·licituds pendents.', accept: 'Acceptar', reject: 'Rebutjar',
+    confirm_reject: 'Vols rebutjar aquesta sol·licitud?', error: 'No s’ha pogut desar. Torna-ho a provar.',
+    accepted: 'Acceptada: ja surt als teus clients.', new_request: 'Sol·licitud d’accés nova',
+  },
   es: {
     title: 'Solicitudes', none: 'No hay solicitudes pendientes.', accept: 'Aceptar', reject: 'Rechazar',
     confirm_reject: '¿Rechazar esta solicitud?', error: 'No se ha podido guardar. Prueba otra vez.',
@@ -16,8 +21,8 @@ const T = {
     accepted: 'Accepted: it is now in your clients.', new_request: 'New access request',
   },
 };
-let lang = 'es';
-try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+// L'idioma el decideix /lang.js (SiteLang): ca, es o en.
+let lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => T[lang][k];
 
 const root = document.getElementById('solicituds');
@@ -33,7 +38,7 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 
-const fmt = (d) => new Date(d).toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmt = (d) => new Date(d).toLocaleString(SiteLang.locale(lang), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 function render(note) {
   const pending = list.filter((r) => r.status === 'pending');

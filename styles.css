@@ -13,13 +13,13 @@ img { display: block; max-width: 100%; }
 
 .site-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 28px 0; border-bottom: 1px solid var(--line); }
 .logo { font-family: Anton, sans-serif; font-size: 24px; letter-spacing: 1px; text-decoration: none; }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 28px; }
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
 .site-header nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 
 .hero { padding: 80px 0 56px; display: flex; flex-direction: column; gap: 24px; }
 .status { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.hero h1 { font-size: clamp(64px, 10vw, 152px); line-height: 0.9; }
+.hero h1 { font-size: clamp(64px, 10vw, 152px); line-height: 0.9; overflow-wrap: break-word; }
 .hero p { margin: 0; max-width: 640px; font-size: 20px; line-height: 1.5; color: var(--sub); }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; border: 1px solid #4A4A4A; }
@@ -70,8 +70,27 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 
 .to-top { position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,.45); z-index: 10; }
 .to-top:hover { color: var(--ink); filter: brightness(1.2); }
+/* Accedir: botó com "Veure miniatures", a la dreta de l'idioma. */
+.site-header nav .nav-login { min-height: 44px; padding: 0 22px; }
+.site-header nav .nav-login:hover { color: var(--ink); filter: brightness(1.2); }
+/* Bombolla del xat: a baix a la dreta (el botó de pujar queda just a sobre). En gris fins que hi ha sessió. */
+.chat-fab { position: fixed; right: 22px; bottom: 24px; z-index: 10; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.45); transition: transform .2s; }
+.chat-fab:hover { color: var(--ink); transform: scale(1.06); }
+.chat-fab.off { background: #2A2A2A; color: var(--muted); box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 1px #3A3A3A; }
+.chat-fab.off:hover { color: var(--sub); }
+.to-top { bottom: 100px; }
 .lang { background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; letter-spacing: 1.5px; }
 .lang:hover { border-color: var(--accent-soft); color: var(--accent-soft); }
+/* Selector d'idioma: botó amb bandera i llista desplegable. */
+.lang-pick { position: relative; display: inline-flex; }
+.lang-btn { padding: 0 38px 0 14px; text-transform: uppercase;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23F3EFE5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.lang-btn[aria-expanded="true"] { border-color: var(--accent-soft); }
+.flag { width: 20px; height: 14px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); object-fit: cover; }
+.lang-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 100%; margin: 0; padding: 6px; list-style: none; background: #181818; border: 1px solid #4A4A4A; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.lang-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 12px; background: none; border: 0; border-radius: 8px; color: var(--ink); font: inherit; font-size: 14px; letter-spacing: .5px; text-transform: none; text-align: left; cursor: pointer; white-space: nowrap; }
+.lang-menu button:hover, .lang-menu button:focus-visible { background: #242424; outline: none; color: var(--accent-soft); }
+.lang-menu button[aria-checked="true"] { color: var(--accent-soft); font-weight: 700; }
 .gallery { display: flex; flex-direction: column; gap: 16px; }
 .gallery img { width: 100%; height: auto; }
 .next { display: flex; flex-direction: column; gap: 8px; margin-top: 72px; padding: 40px 0; border-top: 1px solid var(--line); text-decoration: none; }
@@ -91,7 +110,7 @@ img.img { padding: 0; }
 @media (max-width: 640px) {
   .wrap { padding: 0 1.25rem; }
   .site-header { padding: 16px 0; }
-  body[data-page="home"] .site-header nav a { display: none; }
+  body[data-page="home"] .site-header nav > a { display: none; }
   .hero { padding: 40px 0 32px; gap: 18px; }
   .hero h1 { font-size: clamp(48px, 15vw, 72px); }
   .hero p { font-size: 17px; }
@@ -110,7 +129,17 @@ img.img { padding: 0; }
   #by-client .card .meta .muted { display: none; }
   #by-client .card .meta { font-size: 12px; }
   .contact { padding: 56px 0 96px; }
-  .to-top { width: 48px; height: 48px; right: 16px; bottom: 16px; }
+  .to-top { width: 48px; height: 48px; right: 18px; bottom: 80px; }
+  .chat-fab { width: 52px; height: 52px; right: 16px; bottom: 16px; }
+  .site-header nav .nav-login { padding: 0 16px; }
+  .site-header nav { gap: 10px; }
+  /* Altres pàgines: logo, idioma i Accedir a la primera fila; l'enllaç de tornar, a sota. */
+  body:not([data-page="home"]):not([data-page="clients"]):not([data-page="registre"]) .site-header { gap: 10px; }
+  body:not([data-page="home"]):not([data-page="clients"]):not([data-page="registre"]) .site-header nav { display: contents; }
+  body:not([data-page="home"]):not([data-page="clients"]):not([data-page="registre"]) .logo { margin-right: auto; }
+  .site-header nav a[data-t^="back"] { order: 5; flex-basis: 100%; min-height: 32px; }
+  .lang-btn > span { display: none; } /* al mòbil, només la bandera */
+  .lang-btn { padding: 0 34px 0 14px; background-position: right 12px center; }
 }
 
 
@@ -122,3 +151,40 @@ img.img { padding: 0; }
 @keyframes loader-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes loader-bar { from { background-position: -70% 0, 0 0; } to { background-position: 170% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .loader i { animation: none; background-position: 50% 0; } }
+
+/* Compte a la capçalera (clients/compte.js): botó Accedir, avatar amb menú i finestra per entrar. */
+.account { position: relative; display: inline-flex; align-items: center; }
+.acc-btn { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
+.acc-btn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+.acc-btn[aria-expanded="true"] .acc-ava { box-shadow: 0 0 0 2px var(--accent-soft); }
+.acc-ava { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: var(--ink); font: 700 15px/1 Inter, sans-serif; letter-spacing: .5px; text-transform: uppercase; transition: box-shadow .15s; }
+.acc-ava.big { width: 40px; height: 40px; font-size: 14px; }
+.acc-ava img { width: 100%; height: 100%; object-fit: cover; }
+.acc-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; min-width: 240px; margin: 0; padding: 6px; list-style: none; background: #181818; border: 1px solid #4A4A4A; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); text-transform: none; letter-spacing: 0; }
+.acc-menu[hidden] { display: none; }
+.acc-who { display: flex; align-items: center; gap: 12px; padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.acc-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.acc-who b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-who small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-header nav .acc-menu a, .acc-menu button { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 15px Inter, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+.site-header nav .acc-menu a:hover, .acc-menu a:focus-visible, .acc-menu button:hover, .acc-menu button:focus-visible { background: #242424; color: var(--accent-soft); outline: none; }
+.acc-menu a[aria-current="page"] { color: var(--accent-soft); font-weight: 700; }
+.acc-menu .acc-out { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--sub); }
+.acc-dlg { width: min(460px, calc(100vw - 32px)); padding: 32px; background: #141414; color: var(--ink); border: 1px solid #2E2E2E; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+.acc-dlg::backdrop { background: rgba(0,0,0,.7); }
+.acc-dlg h2 { font-size: 48px; margin: 0 0 8px; }
+.acc-dlg > p { margin: 0 0 20px; }
+.acc-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--sub); font-size: 28px; line-height: 1; cursor: pointer; }
+.acc-x:hover { background: #222; color: var(--ink); }
+.acc-form { display: flex; flex-direction: column; gap: 8px; }
+.acc-form input { min-height: 48px; padding: 0 16px; background: #181818; color: var(--ink); border: 1px solid #4A4A4A; font: inherit; font-size: 16px; }
+.acc-form input:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; border-color: transparent; }
+.acc-form .label { margin-top: 6px; }
+.acc-form .btn { margin-top: 12px; justify-content: center; cursor: pointer; font-family: inherit; color: var(--ink); }
+.acc-form .btn:disabled { opacity: .6; cursor: progress; }
+.acc-dlg .form-msg { margin: 0; min-height: 1.5em; font-size: 15px; color: var(--sub); }
+.acc-dlg .form-msg.ok { color: var(--accent-soft); }
+.acc-dlg .form-msg.err { color: #FF8F8F; }
+.acc-dlg .login-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 15px; }
+.acc-dlg .link { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline; cursor: pointer; }
+.acc-dlg .link:hover, .acc-dlg .login-links a:hover { color: var(--accent-soft); }

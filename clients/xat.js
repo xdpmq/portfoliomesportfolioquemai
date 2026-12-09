@@ -12,6 +12,16 @@ import { MAX_FILE, filePath, isImage, fmtSize, upsertMessage, messageKind } from
 import { notify, setBadge, soundOn, setSound } from './avisos.js';
 
 const T = {
+  ca: {
+    title: 'Missatges', empty: 'Encara no hi ha missatges. Escriu el primer.', placeholder: 'Escriu un missatge…',
+    send: 'Enviar', attach: 'Adjuntar fitxers', remove: 'Treure',
+    you: 'Tu', pau: 'Pau', client: 'Client', too_big: 'Aquest fitxer passa de 50 MB:',
+    error: 'No s’ha pogut enviar. Torna-ho a provar.', load_error: 'No s’han pogut carregar els missatges.',
+    pick: 'Tria un xat per veure’n els missatges.', uploading: 'Pujant…', search: 'Cercar xat…',
+    no_chats: 'Encara no hi ha projectes.', open: 'Obrir missatges', close: 'Tancar', back: 'Tornar als xats',
+    sound_on: 'So activat', sound_off: 'So desactivat', new_msg: 'Missatge nou', file: 'Fitxer',
+    unread: 'sense llegir',
+  },
   es: {
     title: 'Mensajes', empty: 'Todavía no hay mensajes. Escribe el primero.', placeholder: 'Escribe un mensaje…',
     send: 'Enviar', attach: 'Adjuntar archivos', remove: 'Quitar',
@@ -33,8 +43,8 @@ const T = {
     unread: 'unread',
   },
 };
-let lang = 'es';
-try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+// L'idioma el decideix /lang.js (SiteLang): ca, es o en.
+let lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => T[lang][k];
 
 // ---------- Estat ----------
@@ -75,11 +85,11 @@ const ICON_SEND = '<path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor" stroke
 const ICON_BELL = '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
 const ICON_MUTE = ICON_BELL + '<path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
 
-const fmtDate = (iso) => new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtDate = (iso) => new Date(iso).toLocaleString(SiteLang.locale(lang), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function fmtShort(iso) {
   const d = new Date(iso);
   const same = d.toDateString() === new Date().toDateString();
-  return d.toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', same ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' });
+  return d.toLocaleString(SiteLang.locale(lang), same ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' });
 }
 const projectOf = (id) => S.projects.find((p) => p.id === id);
 const initials = (s) => String(s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -407,8 +417,10 @@ if (typeof document !== 'undefined') {
     build();
     await loadAll();
     subscribe();
-    const id = new URLSearchParams(location.search).get('projecte');
+    const q = new URLSearchParams(location.search);
+    const id = q.get('projecte');
     if (id) { toggle(true, false); openChat(id); }
+    else if (q.has('xat')) toggle(true, false); // des de la bombolla del portfolio
   });
   document.addEventListener('projecte:obert', (e) => {
     const id = e.detail && e.detail.projectId;

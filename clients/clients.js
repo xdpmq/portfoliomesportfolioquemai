@@ -1,12 +1,34 @@
 // Login con correo y contraseña y arranque del área de clientes.
 // Solo entran al área el admin y los clientes aceptados; el resto ve el estado de su solicitud.
-import { sb, signIn, resetPassword, updatePassword, myStatus, signOut } from './supabase.js';
+import { sb, signIn, resetPassword, updatePassword, myStatus, signOut, rememberRole } from './supabase.js';
 
 const T = {
+  ca: {
+    title: 'Àrea de clients · PMQRIEL', h_login: 'Àrea de<br><span class="accent">clients</span>',
+    login_intro: 'Entra amb el teu correu i la teva contrasenya.',
+    email: 'Correu', password: 'Contrasenya', enter: 'Entrar', entering: 'Entrant…', logout: 'Tancar sessió', admin: 'Admin',
+    forgot: 'Has oblidat la contrasenya?', to_signup: 'Client nou? Demana accés →',
+    bad_email: 'Escriu un correu vàlid.', no_password: 'Escriu la teva contrasenya.',
+    bad_login: 'El correu o la contrasenya no són correctes.',
+    not_confirmed: 'Abans d’entrar, confirma el teu correu amb l’enllaç que t’hem enviat.',
+    wait: 'Massa intents seguits. Espera un minut i torna-ho a provar.',
+    error: 'No s’ha pogut entrar. Torna-ho a provar d’aquí a una estona.',
+    forgot_need_email: 'Escriu el teu correu a dalt i torna a clicar.',
+    forgot_sent: 'Si hi ha un compte amb aquest correu, t’arribarà un enllaç per posar una contrasenya nova.',
+    link_error: 'L’enllaç ha caducat o ja s’ha fet servir. Demana’n un de nou.',
+    h_recover: 'Contrasenya<br><span class="accent">nova</span>', new_password: 'Contrasenya nova (mínim 8 caràcters)',
+    save: 'Desar', short_password: 'La contrasenya ha de tenir com a mínim 8 caràcters.',
+    pending_title: 'Sol·licitud<br><span class="accent">enviada</span>',
+    pending_text: 'En Pau ha d’acceptar la teva sol·licitud. Quan ho faci, entraràs aquí amb el teu correu i la teva contrasenya.',
+    rejected_title: 'Sense<br><span class="accent">accés</span>',
+    rejected_text: 'La teva sol·licitud no s’ha acceptat. Si creus que és un error, escriu-me a través de la web.',
+    none_title: 'Sense<br><span class="accent">accés</span>',
+    none_text: 'Aquest compte encara no té accés a l’àrea de clients.',
+  },
   es: {
     title: 'Área de clientes · PMQRIEL', h_login: 'Área de<br><span class="accent">clientes</span>',
     login_intro: 'Entra con tu correo y tu contraseña.',
-    email: 'Email', password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', logout: 'Salir', admin: 'Admin',
+    email: 'Email', password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', logout: 'Cerrar sesión', admin: 'Admin',
     forgot: '¿Has olvidado la contraseña?', to_signup: '¿Cliente nuevo? Solicita acceso →',
     bad_email: 'Escribe un email válido.', no_password: 'Escribe tu contraseña.',
     bad_login: 'El correo o la contraseña no son correctos.',
@@ -18,16 +40,12 @@ const T = {
     link_error: 'El enlace ha caducado o ya se ha usado. Pide uno nuevo.',
     h_recover: 'Nueva<br><span class="accent">contraseña</span>', new_password: 'Contraseña nueva (mínimo 8 caracteres)',
     save: 'Guardar', short_password: 'La contraseña necesita al menos 8 caracteres.',
-    hello: 'Hola', hello_admin: 'Panel de<br><span class="accent">clientes</span>',
-    intro: 'Aquí verás tus proyectos y podrás hablar conmigo.',
-    intro_admin: 'Solicitudes, clientes, proyectos y mensajes.',
     pending_title: 'Solicitud<br><span class="accent">enviada</span>',
     pending_text: 'Pau tiene que aceptar tu solicitud. Cuando lo haga, entrarás aquí con tu correo y tu contraseña.',
     rejected_title: 'Sin<br><span class="accent">acceso</span>',
     rejected_text: 'Tu solicitud no ha sido aceptada. Si crees que es un error, escríbeme a través de la web.',
     none_title: 'Sin<br><span class="accent">acceso</span>',
     none_text: 'Esta cuenta todavía no tiene acceso al área de clientes.',
-    switch: 'EN',
   },
   en: {
     title: 'Client area · PMQRIEL', h_login: 'Client<br><span class="accent">area</span>',
@@ -44,23 +62,18 @@ const T = {
     link_error: 'This link has expired or was already used. Ask for a new one.',
     h_recover: 'New<br><span class="accent">password</span>', new_password: 'New password (at least 8 characters)',
     save: 'Save', short_password: 'The password needs at least 8 characters.',
-    hello: 'Hi', hello_admin: 'Client<br><span class="accent">panel</span>',
-    intro: 'Here you can see your projects and talk to me.',
-    intro_admin: 'Requests, clients, projects and messages.',
     pending_title: 'Request<br><span class="accent">sent</span>',
     pending_text: 'Pau needs to accept your request. Once it is accepted, you will sign in here with your email and password.',
     rejected_title: 'No<br><span class="accent">access</span>',
     rejected_text: 'Your request was not accepted. If you think this is a mistake, get in touch through the website.',
     none_title: 'No<br><span class="accent">access</span>',
     none_text: 'This account does not have access to the client area yet.',
-    switch: 'ES',
   },
 };
-let lang = 'es';
-try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+// L'idioma el decideix /lang.js (SiteLang): ca, es o en.
+let lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => T[lang][k];
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 let current = null;    // { session, isAdmin } cuando hay acceso al área
@@ -71,18 +84,12 @@ function texts() {
   document.documentElement.lang = lang;
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
-  $('lang').textContent = t('switch');
   if (current) paintArea();
   if (waiting) paintWaiting();
 }
 
 function paintArea() {
-  const { session, isAdmin: admin } = current;
-  $('who').textContent = session.user.email;
-  $('admin-badge').hidden = !admin;
-  const name = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email.split('@')[0];
-  $('hello').innerHTML = admin ? t('hello_admin') : `${t('hello')}<br><span class="accent">${esc(name)}</span>`;
-  $('area-intro').textContent = t(admin ? 'intro_admin' : 'intro');
+  $('admin-badge').hidden = !current.isAdmin;
 }
 
 function paintWaiting() {
@@ -102,18 +109,18 @@ function screen(name) {
 
 async function show(session) {
   const logged = !!session;
-  $('who').hidden = $('logout').hidden = !logged;
   if (!logged) {
     current = waiting = null;
+    rememberRole(null);
     $('admin-badge').hidden = true;
     screen('login');
     return;
   }
-  $('who').textContent = session.user.email;
   if (recovering) { screen('recover'); return; }
   // Mismo usuario (p. ej. al refrescar el token): no se vuelve a montar el área.
   if (current && current.session.user.id === session.user.id) { current.session = session; return; }
   const status = await myStatus();
+  rememberRole(status); // l'avatar de la capçalera (compte.js)
   if (status !== 'admin' && status !== 'client') {
     current = null;
     waiting = status === 'pending' || status === 'rejected' ? status : 'none';
@@ -171,9 +178,10 @@ $('logout').addEventListener('click', async () => {
   location.reload(); // deja limpio lo que hayan pintado los módulos
 });
 
-$('lang').addEventListener('click', () => {
-  lang = lang === 'es' ? 'en' : 'es';
-  try { localStorage.setItem('lang', lang); } catch (e) {}
+// Dins de l'àrea, el tauler i el xat es tornen a carregar en el nou idioma; fora, només canvien els textos.
+SiteLang.picker($('lang'), (v) => {
+  if (current) { location.reload(); return; }
+  lang = v;
   texts();
 });
 
