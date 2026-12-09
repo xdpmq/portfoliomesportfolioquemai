@@ -199,12 +199,41 @@ async function logout() {
   const { signOut, rememberRole } = await supa();
   await signOut();
   rememberRole(null);
-  if (location.pathname.startsWith('/clients/')) location.href = '/clients/';
+  if (location.pathname.startsWith('/clients/') || chatStarted) location.reload();
+}
+
+// Xat a les pàgines del portfolio: amb sessió, la bombolla grisa (#chat-fab) es canvia pel xat de veritat
+// (clients/xat.js), que s'obre al mateix lloc. Només llavors es carrega Supabase.
+let chatStarted = false;
+async function startChat() {
+  const placeholder = document.getElementById('chat-fab');
+  const u = currentUser();
+  if (!placeholder || !u || chatStarted) return;
+  chatStarted = true;
+  try {
+    const { sb } = await supa();
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { chatStarted = false; return; }
+    await import('./xat.js');
+    placeholder.remove();
+    document.dispatchEvent(new CustomEvent('area:ready', { detail: { session: data.session, isAdmin: u.role === 'admin' } }));
+  } catch (e) {
+    console.error(e);
+    chatStarted = false;
+  }
 }
 
 if (box) {
   paint();
-  document.addEventListener('compte:canvi', paint);
+  startChat();
+  document.addEventListener('compte:canvi', () => { paint(); startChat(); });
   document.addEventListener('lang:canvi', () => { paint(); if (dlg && dlg.open) dlg.paint(); });
   window.addEventListener('storage', (e) => { if (e.key === SESSION_KEY || e.key === ROLE_KEY) paint(); });
+  // Bombolla grisa (sense sessió): obre la finestra d'Accedir en lloc d'anar a l'àrea de clients.
+  document.addEventListener('click', (e) => {
+    const fab = e.target.closest && e.target.closest('#chat-fab.off');
+    if (!fab || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    openLogin();
+  });
 }

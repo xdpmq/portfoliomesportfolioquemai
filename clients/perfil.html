@@ -4,29 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Perfil · PMQRIEL</title>
+<title>Perfil · pmq</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=UnifrakturMaguntia&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/clients/clients.css">
 <link rel="stylesheet" href="/clients/pagines.css">
 </head>
 <body data-page="perfil">
-<div class="loader" aria-hidden="true"><span>PMQRIEL</span><i></i></div>
+<div class="loader" aria-hidden="true"><span>pmq</span><i></i></div>
 <div class="wrap">
 <header class="site-header">
-<a class="logo" href="/">PMQRIEL</a>
+<a class="logo" href="/">pmq</a>
 <nav class="label">
 <div class="lang-pick" id="lang"></div>
 <div class="account" id="account"></div>
 </nav>
 </header>
 <main id="perfil" class="pg"></main>
-<!-- Només l'admin: solicituds.js la pinta en rebre area:ready amb isAdmin -->
+<!-- Només l'admin: peticions.js i solicituds.js les pinten en rebre area:ready amb isAdmin -->
+<section class="area-block pg-sol" id="peticions"></section>
 <section class="area-block pg-sol" id="solicituds"></section>
 </div>
 <script src="/lang.js"></script>
+<script src="/icones.js"></script>
 <script type="module" src="/clients/perfil.js"></script>
+<script type="module" src="/clients/peticions.js"></script>
 <script type="module" src="/clients/solicituds.js"></script>
 <script type="module" src="/clients/xat.js"></script>
 <script type="module" src="/clients/compte.js"></script>

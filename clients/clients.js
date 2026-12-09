@@ -4,7 +4,7 @@ import { sb, signIn, resetPassword, updatePassword, myStatus, signOut, rememberR
 
 const T = {
   ca: {
-    title: 'Àrea de clients · PMQRIEL', h_login: 'Àrea de<br><span class="accent">clients</span>',
+    title: 'Àrea de clients · pmq', h_login: 'Àrea de<br><span class="accent">clients</span>',
     login_intro: 'Entra amb el teu correu i la teva contrasenya.',
     email: 'Correu', password: 'Contrasenya', enter: 'Entrar', entering: 'Entrant…', logout: 'Tancar sessió', admin: 'Admin',
     forgot: 'Has oblidat la contrasenya?', to_signup: 'Client nou? Demana accés →',
@@ -26,7 +26,7 @@ const T = {
     none_text: 'Aquest compte encara no té accés a l’àrea de clients.',
   },
   es: {
-    title: 'Área de clientes · PMQRIEL', h_login: 'Área de<br><span class="accent">clientes</span>',
+    title: 'Área de clientes · pmq', h_login: 'Área de<br><span class="accent">clientes</span>',
     login_intro: 'Entra con tu correo y tu contraseña.',
     email: 'Email', password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', logout: 'Cerrar sesión', admin: 'Admin',
     forgot: '¿Has olvidado la contraseña?', to_signup: '¿Cliente nuevo? Solicita acceso →',
@@ -48,7 +48,7 @@ const T = {
     none_text: 'Esta cuenta todavía no tiene acceso al área de clientes.',
   },
   en: {
-    title: 'Client area · PMQRIEL', h_login: 'Client<br><span class="accent">area</span>',
+    title: 'Client area · pmq', h_login: 'Client<br><span class="accent">area</span>',
     login_intro: 'Sign in with your email and password.',
     email: 'Email', password: 'Password', enter: 'Sign in', entering: 'Signing in…', logout: 'Sign out', admin: 'Admin',
     forgot: 'Forgot your password?', to_signup: 'New client? Request access →',

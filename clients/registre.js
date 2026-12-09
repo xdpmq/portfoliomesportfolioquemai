@@ -5,7 +5,7 @@ import { signUp, signOut } from './supabase.js';
 
 const T = {
   ca: {
-    title: 'Demanar accés · PMQRIEL', to_login: 'Ja tinc compte', h_signup: 'Demanar<br><span class="accent">accés</span>',
+    title: 'Demanar accés · pmq', to_login: 'Ja tinc compte', h_signup: 'Demanar<br><span class="accent">accés</span>',
     intro: 'Explica’m qui ets. Rebré la teva sol·licitud i, quan l’accepti, podràs entrar a l’àrea de clients amb el teu correu i la teva contrasenya.',
     name: 'Nom', email: 'Correu', company: 'Canal o empresa (opcional)', message: 'Què necessites? (opcional)',
     password: 'Contrasenya (mínim 8 caràcters)', password2: 'Repeteix la contrasenya', send: 'Enviar sol·licitud', sending: 'Enviant…',
@@ -17,7 +17,7 @@ const T = {
     error: 'No s’ha pogut enviar. Torna-ho a provar d’aquí a una estona.',
   },
   es: {
-    title: 'Solicitar acceso · PMQRIEL', to_login: 'Ya tengo cuenta', h_signup: 'Solicitar<br><span class="accent">acceso</span>',
+    title: 'Solicitar acceso · pmq', to_login: 'Ya tengo cuenta', h_signup: 'Solicitar<br><span class="accent">acceso</span>',
     intro: 'Cuéntame quién eres. Recibiré tu solicitud y, cuando la acepte, podrás entrar al área de clientes con tu correo y tu contraseña.',
     name: 'Nombre', email: 'Email', company: 'Canal o empresa (opcional)', message: '¿Qué necesitas? (opcional)',
     password: 'Contraseña (mínimo 8 caracteres)', password2: 'Repite la contraseña', send: 'Enviar solicitud', sending: 'Enviando…',
@@ -29,7 +29,7 @@ const T = {
     error: 'No se ha podido enviar. Prueba de nuevo en un momento.',
   },
   en: {
-    title: 'Request access · PMQRIEL', to_login: 'I already have an account', h_signup: 'Request<br><span class="accent">access</span>',
+    title: 'Request access · pmq', to_login: 'I already have an account', h_signup: 'Request<br><span class="accent">access</span>',
     intro: 'Tell me who you are. I will get your request and, once I accept it, you can sign in to the client area with your email and password.',
     name: 'Name', email: 'Email', company: 'Channel or company (optional)', message: 'What do you need? (optional)',
     password: 'Password (at least 8 characters)', password2: 'Repeat the password', send: 'Send request', sending: 'Sending…',
