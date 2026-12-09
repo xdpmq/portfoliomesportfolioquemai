@@ -163,6 +163,7 @@ function chatFab() {
   let on = false;
   try { on = !!JSON.parse(localStorage.getItem(SB_KEY) || 'null') && !!localStorage.getItem(ROLE_KEY); } catch (e) {}
   el.classList.toggle('off', !on);
+  document.documentElement.classList.toggle('sessio', on); // amb sessió s'amaga l'apartat de Contacte
   el.href = on ? '/clients/?xat' : '/clients/';
   el.setAttribute('aria-label', t(on ? 'chat_on' : 'chat_off'));
   el.title = t(on ? 'chat_on' : 'chat_off');
@@ -259,7 +260,7 @@ function render(d) {
     r.instagram && ['instagram', r.instagram, 'Instagram'],
     r.youtube && ['youtube', r.youtube, 'YouTube'],
   ].filter(Boolean).map(([k, href, label]) => (href
-    ? `<a class="foot-ico" href="${safeUrl(href)}"${k === 'mail' ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${I[k] || ''}</a>`
+    ? `<a class="foot-ico" href="${safeUrl(href)}"${k === 'mail' ? ` data-copy="${esc(d.email)}"` : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${I[k] || ''}</a>`
     : `<button type="button" class="foot-ico" data-copy="${esc(disc)}" aria-label="${esc(label)} · ${t('copy')}" title="${esc(label)} · ${t('copy')}">${I[k] || ''}</button>`)).join('');
   set('site-foot', `<div class="wrap foot-in">
     <a class="logo" href="/">pmq</a>
@@ -277,7 +278,7 @@ if (typeof document !== 'undefined') {
   }, true);
   window.addEventListener('storage', (e) => { if (e.key === SB_KEY || e.key === ROLE_KEY) chatFab(); });
   document.addEventListener('compte:canvi', chatFab); // en entrar o sortir des de la finestra d'Accedir
-  // Discord no tiene enlace de perfil público: el icono copia el usuario.
+  // Discord no tiene enlace de perfil público: el icono copia el usuario. El correo abre la app de correo y además se copia.
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-copy]');
     if (!b) return;

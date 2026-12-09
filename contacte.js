@@ -10,7 +10,7 @@ const T = {
     thumbnails: 'Miniatures', posters: 'Cartelleria', branding: 'Branding', other: 'Altres',
     services_other: 'Explica’m què necessites',
     posters_desc: 'Cartelleria · breu explicació del projecte', branding_desc: 'Branding · breu explicació del projecte',
-    channel_name: 'Nom del canal', channel_desc: 'Breu explicació del canal', frequency: 'Freqüència de miniatures',
+    channel_name: 'Nom del canal', channel_desc: 'Breu explicació del canal', ph_channel_desc: 'Breu explicació del canal...', frequency: 'Freqüència de miniatures',
     daily: 'Diària', weekly: 'Setmanal', monthly: 'Mensual', once: 'Única', frequency_other: 'Quina freqüència?',
     mail: 'Correu', twitter: 'Twitter / X', discord: 'Discord',
     ph_mail: 'tu@email.com', ph_twitter: '@usuari', ph_discord: 'usuari',
@@ -25,7 +25,7 @@ const T = {
     thumbnails: 'Miniaturas', posters: 'Cartelería', branding: 'Branding', other: 'Otros',
     services_other: 'Cuéntame qué necesitas',
     posters_desc: 'Cartelería · breve explicación del proyecto', branding_desc: 'Branding · breve explicación del proyecto',
-    channel_name: 'Nombre del canal', channel_desc: 'Breve explicación del canal', frequency: 'Frecuencia de miniaturas',
+    channel_name: 'Nombre del canal', channel_desc: 'Breve explicación del canal', ph_channel_desc: 'Breve explicación del canal...', frequency: 'Frecuencia de miniaturas',
     daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', once: 'Única', frequency_other: '¿Qué frecuencia?',
     mail: 'Correo', twitter: 'Twitter / X', discord: 'Discord',
     ph_mail: 'tu@email.com', ph_twitter: '@usuario', ph_discord: 'usuario',
@@ -40,7 +40,7 @@ const T = {
     thumbnails: 'Thumbnails', posters: 'Posters', branding: 'Branding', other: 'Other',
     services_other: 'Tell me what you need',
     posters_desc: 'Posters · short description of the project', branding_desc: 'Branding · short description of the project',
-    channel_name: 'Channel name', channel_desc: 'Short description of the channel', frequency: 'Thumbnail frequency',
+    channel_name: 'Channel name', channel_desc: 'Short description of the channel', ph_channel_desc: 'Short description of the channel...', frequency: 'Thumbnail frequency',
     daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', once: 'One-off', frequency_other: 'Which frequency?',
     mail: 'Email', twitter: 'Twitter / X', discord: 'Discord',
     ph_mail: 'you@email.com', ph_twitter: '@username', ph_discord: 'username',
@@ -72,6 +72,7 @@ let uid = 0;
 function multi(key, options, onChange) {
   const id = 'ms-' + (++uid);
   const val = h('span', { class: 'ms-val' });
+  const NET = ['mail', 'twitter', 'discord'];
   const btn = h('button', { type: 'button', class: 'ms-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': id }, val);
   const boxes = options.map((o) => h('input', { type: 'checkbox', value: o }));
   const pop = h('div', { class: 'ms-pop', id, role: 'group', hidden: true },
@@ -81,7 +82,14 @@ function multi(key, options, onChange) {
   const values = () => boxes.filter((b) => b.checked).map((b) => b.value);
   const paint = () => {
     const v = values();
-    val.textContent = v.length === 0 ? t('pick') : v.length <= 2 ? v.map(t).join(', ') : t('selected')(v.length);
+    // Les opcions marcades es mostren com a etiquetes; les xarxes, amb la seva icona.
+    if (!v.length) val.replaceChildren(t('pick'));
+    else val.replaceChildren(...v.map((o) => {
+      const tag = h('span', { class: 'ms-tag' });
+      if (NET.includes(o)) { const i = h('span', { class: 'ms-ico', 'aria-hidden': 'true' }); i.innerHTML = ICON(o); tag.append(i); }
+      tag.append(t(o));
+      return tag;
+    }));
     val.classList.toggle('muted', !v.length);
   };
   const open = (on) => { pop.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) boxes[0].focus(); };
@@ -109,13 +117,13 @@ function build(box) {
 
   // Miniatures: canal i freqüència
   const chName = h('input', { name: 'channel_name', maxlength: 120 });
-  const chDesc = h('textarea', { name: 'channel_desc', rows: 3, maxlength: 1000 });
+  const chDesc = h('textarea', { name: 'channel_desc', rows: 3, maxlength: 1000, 'data-ph': 'ph_channel_desc', placeholder: t('ph_channel_desc') });
   const freqOther = h('input', { name: 'frequency_other', maxlength: 200 });
   const freqOtherF = field('frequency_other', freqOther, 'cf-sub');
   freqOtherF.hidden = true;
   const freq = multi('frequency', ['daily', 'weekly', 'monthly', 'once', 'other'], (v) => { freqOtherF.hidden = !v.includes('other'); });
   const thumbs = h('div', { class: 'cf-group', hidden: true },
-    field('channel_name', chName), field('channel_desc', chDesc), field('frequency', freq), freqOtherF);
+    field('channel_name', chName), field('channel_desc', chDesc, 'cf-ph'), field('frequency', freq), freqOtherF);
   // Cartelleria i branding: una caixa per a cada opció marcada, amb el seu títol petit a sobre.
   const proj = {};
   for (const k of ['posters', 'branding']) {
