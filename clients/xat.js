@@ -417,8 +417,10 @@ if (typeof document !== 'undefined') {
     build();
     await loadAll();
     subscribe();
-    const id = new URLSearchParams(location.search).get('projecte');
+    const q = new URLSearchParams(location.search);
+    const id = q.get('projecte');
     if (id) { toggle(true, false); openChat(id); }
+    else if (q.has('xat')) toggle(true, false); // des de la bombolla del portfolio
   });
   document.addEventListener('projecte:obert', (e) => {
     const id = e.detail && e.detail.projectId;

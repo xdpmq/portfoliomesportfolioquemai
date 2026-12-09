@@ -3,6 +3,7 @@
 // Textos fijos de la web. Solo HTML nuestro, nunca contenido del CMS.
 const T = {
   ca: {
+    chat_off: 'Xat: inicia sessió per obrir-lo', chat_on: 'Obrir el xat',
     title_home: 'Pau Montejano Curiel · Miniatures per a YouTube',
     title_all: 'Totes les miniatures · Pau Montejano Curiel',
     nav_clients: 'Clients', nav_thumbs: 'Miniatures', nav_designs: 'Dissenys', nav_contact: 'Contacte', nav_login: 'Accedir',
@@ -22,6 +23,7 @@ const T = {
     contact: 'Fem alguna cosa<br><span class="accent">junts?</span>',
   },
   es: {
+    chat_off: 'Chat: inicia sesión para abrirlo', chat_on: 'Abrir el chat',
     title_home: 'Pau Montejano Curiel · Miniaturas para YouTube',
     title_all: 'Todas las miniaturas · Pau Montejano Curiel',
     nav_clients: 'Clientes', nav_thumbs: 'Miniaturas', nav_designs: 'Diseños', nav_contact: 'Contacto', nav_login: 'Acceder',
@@ -41,6 +43,7 @@ const T = {
     contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
   },
   en: {
+    chat_off: 'Chat: sign in to open it', chat_on: 'Open the chat',
     title_home: 'Pau Montejano Curiel · YouTube thumbnail designer',
     title_all: 'All thumbnails · Pau Montejano Curiel',
     nav_clients: 'Clients', nav_thumbs: 'Thumbnails', nav_designs: 'Designs', nav_contact: 'Contact', nav_login: 'Log in',
@@ -147,6 +150,20 @@ function clientGrid(c) {
 
 const placeholders = (n) => Array.from({ length: n }, () => `<div class="card"><span class="img">${t('empty')}</span></div>`).join('');
 
+// Bombolla del xat a les pàgines del portfolio. No carrega Supabase: només mira si hi ha sessió desada
+// (la clau que fa servir supabase-js). Amb sessió obre el xat de l'àrea de clients; sense, porta a entrar.
+const SB_KEY = 'sb-mybpxhhpuptovfudjdky-auth-token';
+function chatFab() {
+  const el = document.getElementById('chat-fab');
+  if (!el) return;
+  let on = false;
+  try { on = !!JSON.parse(localStorage.getItem(SB_KEY) || 'null'); } catch (e) {}
+  el.classList.toggle('off', !on);
+  el.href = on ? '/clients/?xat' : '/clients/';
+  el.setAttribute('aria-label', t(on ? 'chat_on' : 'chat_off'));
+  el.title = t(on ? 'chat_on' : 'chat_off');
+}
+
 function render(d) {
   const $ = (id) => document.getElementById(id);
   const set = (id, html) => { if ($(id)) $(id).innerHTML = html; };
@@ -158,6 +175,7 @@ function render(d) {
   if (page !== 'design') document.title = t(page === 'all' ? 'title_all' : 'title_home');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
   document.querySelectorAll('.to-top').forEach((el) => el.setAttribute('aria-label', t('to_top')));
+  chatFab();
 
   if (/^#[0-9a-f]{6}$/i.test(d.color_acento || '')) document.documentElement.style.setProperty('--accent', d.color_acento);
 
@@ -239,6 +257,7 @@ if (typeof document !== 'undefined') {
     const s = d.closest('section');
     if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView();
   }, true);
+  window.addEventListener('storage', (e) => { if (e.key === SB_KEY) chatFab(); });
   // Selector de idioma: vuelve a pintar la página en cuanto llegan los datos.
   let data = null;
   if (SL) SL.picker(document.getElementById('lang'), (v) => { lang = v; if (data) render(data); });

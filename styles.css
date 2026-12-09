@@ -13,7 +13,7 @@ img { display: block; max-width: 100%; }
 
 .site-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 28px 0; border-bottom: 1px solid var(--line); }
 .logo { font-family: Anton, sans-serif; font-size: 24px; letter-spacing: 1px; text-decoration: none; }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 28px; }
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
 .site-header nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 
 .hero { padding: 80px 0 56px; display: flex; flex-direction: column; gap: 24px; }
@@ -70,6 +70,15 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 
 .to-top { position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,.45); z-index: 10; }
 .to-top:hover { color: var(--ink); filter: brightness(1.2); }
+/* Accedir: botó com "Veure miniatures", a la dreta de l'idioma. */
+.site-header nav .nav-login { min-height: 44px; padding: 0 22px; }
+.site-header nav .nav-login:hover { color: var(--ink); filter: brightness(1.2); }
+/* Bombolla del xat: a baix a la dreta (el botó de pujar queda just a sobre). En gris fins que hi ha sessió. */
+.chat-fab { position: fixed; right: 22px; bottom: 24px; z-index: 10; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.45); transition: transform .2s; }
+.chat-fab:hover { color: var(--ink); transform: scale(1.06); }
+.chat-fab.off { background: #2A2A2A; color: var(--muted); box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 1px #3A3A3A; }
+.chat-fab.off:hover { color: var(--sub); }
+.to-top { bottom: 100px; }
 .lang { background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; letter-spacing: 1.5px; }
 .lang:hover { border-color: var(--accent-soft); color: var(--accent-soft); }
 /* Selector d'idioma: botó amb bandera i llista desplegable. */
@@ -101,7 +110,7 @@ img.img { padding: 0; }
 @media (max-width: 640px) {
   .wrap { padding: 0 1.25rem; }
   .site-header { padding: 16px 0; }
-  body[data-page="home"] .site-header nav a { display: none; }
+  body[data-page="home"] .site-header nav a:not(.nav-login) { display: none; }
   .hero { padding: 40px 0 32px; gap: 18px; }
   .hero h1 { font-size: clamp(48px, 15vw, 72px); }
   .hero p { font-size: 17px; }
@@ -120,7 +129,17 @@ img.img { padding: 0; }
   #by-client .card .meta .muted { display: none; }
   #by-client .card .meta { font-size: 12px; }
   .contact { padding: 56px 0 96px; }
-  .to-top { width: 48px; height: 48px; right: 16px; bottom: 16px; }
+  .to-top { width: 48px; height: 48px; right: 18px; bottom: 80px; }
+  .chat-fab { width: 52px; height: 52px; right: 16px; bottom: 16px; }
+  .site-header nav .nav-login { padding: 0 16px; }
+  .site-header nav { gap: 10px; }
+  /* Altres pàgines: logo, idioma i Accedir a la primera fila; l'enllaç de tornar, a sota. */
+  body:not([data-page="home"]):not([data-page="clients"]):not([data-page="registre"]) .site-header { gap: 10px; }
+  body:not([data-page="home"]):not([data-page="clients"]):not([data-page="registre"]) .site-header nav { display: contents; }
+  body:not([data-page="home"]):not([data-page="clients"]):not([data-page="registre"]) .logo { margin-right: auto; }
+  .site-header nav a[data-t^="back"] { order: 5; flex-basis: 100%; min-height: 32px; }
+  .lang-btn > span { display: none; } /* al mòbil, només la bandera */
+  .lang-btn { padding: 0 34px 0 14px; background-position: right 12px center; }
 }
 
 
