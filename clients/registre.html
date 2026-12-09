@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Solicitar acceso · PMQRIEL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/clients/clients.css">
+</head>
+<body data-page="registre" class="ready">
+<div class="wrap">
+<header class="site-header">
+<a class="logo" href="/">PMQRIEL</a>
+<nav class="label">
+<a href="/clients/" data-t="to_login">Ya tengo cuenta</a>
+<button type="button" class="lang chip" id="lang">EN</button>
+</nav>
+</header>
+
+<main>
+<section class="hero">
+<h1 class="display" data-t="h_signup">Solicitar<br><span class="accent">acceso</span></h1>
+<p data-t="intro">Cuéntame quién eres. Recibiré tu solicitud y, cuando la acepte, podrás entrar al área de clientes con tu correo y tu contraseña.</p>
+<form class="login-form signup-form" id="signup-form" novalidate>
+<label class="label" for="name" data-t="name">Nombre</label>
+<input id="name" name="name" autocomplete="name" required maxlength="120">
+<label class="label" for="email" data-t="email">Email</label>
+<input type="email" id="email" name="email" autocomplete="email" required placeholder="tu@email.com">
+<label class="label" for="company" data-t="company">Canal o empresa (opcional)</label>
+<input id="company" name="company" autocomplete="organization" maxlength="120">
+<label class="label" for="message" data-t="message">¿Qué necesitas? (opcional)</label>
+<textarea id="message" name="message" rows="4" maxlength="2000"></textarea>
+<label class="label" for="password" data-t="password">Contraseña (mínimo 8 caracteres)</label>
+<input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+<label class="label" for="password2" data-t="password2">Repite la contraseña</label>
+<input type="password" id="password2" name="password2" autocomplete="new-password" minlength="8" required>
+<div class="btns"><button type="submit" class="btn primary" id="send" data-t="send">Enviar solicitud</button></div>
+<p class="form-msg" id="msg" role="status" aria-live="polite"></p>
+</form>
+</section>
+</main>
+</div>
+<script type="module" src="/clients/registre.js"></script>
+</body>
+</html>

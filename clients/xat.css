@@ -1,0 +1,28 @@
+/* Xat per projecte (section#xat). Fa servir les variables de /styles.css. */
+#xat { padding: 48px 0; border-top: 1px solid var(--line); }
+#xat .block-head h2 { font-size: clamp(36px, 5vw, 64px); }
+.xat-list { list-style: none; margin: 0 0 24px; padding: 0 4px 0 0; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.xat-msg { max-width: min(640px, 88%); padding: 14px 18px; border: 1px solid var(--line); background: #161616; }
+.xat-msg.mine { align-self: flex-end; border-color: #24306b; background: #121833; }
+.xat-msg.delivery { border-color: var(--accent); }
+.xat-meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xat-meta strong { color: var(--sub); font-weight: 500; }
+.xat-tag { padding: 2px 10px; border: 1px solid #4A4A4A; border-radius: 999px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.xat-body { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.xat-files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.xat-img img { width: 200px; height: 112px; object-fit: cover; border: 1px solid var(--line); }
+.xat-file { display: inline-flex; gap: 4px; align-items: center; min-height: 44px; text-decoration: none; }
+.xat-ok { margin: 12px 0 0; color: var(--accent-soft); font-weight: 500; }
+.xat-approve { margin-top: 12px; }
+.xat-empty { align-self: center; padding: 32px 0; }
+.xat-form { display: flex; flex-direction: column; gap: 12px; }
+.xat-form textarea { width: 100%; resize: vertical; padding: 14px; font: inherit; color: var(--ink); background: #161616; border: 1px solid #4A4A4A; }
+.xat-form textarea:focus { outline: 2px solid var(--accent-soft); outline-offset: -1px; }
+.xat-form .btn { cursor: pointer; color: var(--ink); background: transparent; font-family: inherit; }
+.xat-form .btn.primary { background: var(--accent); }
+.xat-form .btn:disabled { opacity: .5; cursor: wait; }
+.xat-admin { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.xat-admin select { min-height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: #161616; border: 1px solid #4A4A4A; }
+.xat-status:empty, .xat-picked:empty { display: none; }
+.xat-status, .xat-picked { margin: 0; font-size: 14px; }
+.xat-approve.btn { cursor: pointer; font-family: inherit; color: var(--ink); }
