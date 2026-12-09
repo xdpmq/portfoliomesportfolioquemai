@@ -1,6 +1,6 @@
 // Xat de l'àrea de clients en una bombolla flotant (a baix a la dreta).
 // En clicar-la s'obre una finestra amb tots els xats (un per projecte) a l'esquerra, com WhatsApp o Discord,
-// i la conversa a la dreta. Missatges en temps real (Supabase Realtime), fitxers i aprovació d'entregues.
+// i la conversa a la dreta. Un xat per projecte, independent dels encàrrecs: text i fitxers en temps real.
 // Els no llegits es guarden a public.chat_reads, així que es mantenen entre dispositius.
 //
 // Obrir un xat des d'una altra part de la pàgina:
@@ -14,10 +14,8 @@ import { notify, setBadge, soundOn, setSound } from './avisos.js';
 const T = {
   es: {
     title: 'Mensajes', empty: 'Todavía no hay mensajes. Escribe el primero.', placeholder: 'Escribe un mensaje…',
-    send: 'Enviar', attach: 'Adjuntar', delivery: 'Es una entrega', order: 'Encargo', no_order: 'Sin encargo',
-    you: 'Tú', pau: 'Pau', client: 'Cliente', tag_delivery: 'Entrega', tag_reference: 'Referencia',
-    approve: 'Aprobar entrega', approved: 'Aprobada', pending: 'Pendiente de aprobación',
-    confirm: '¿Seguro que quieres aprobar esta entrega?', too_big: 'Este archivo pasa de 50 MB:',
+    send: 'Enviar', attach: 'Adjuntar archivos', remove: 'Quitar',
+    you: 'Tú', pau: 'Pau', client: 'Cliente', too_big: 'Este archivo pasa de 50 MB:',
     error: 'No se ha podido enviar. Inténtalo otra vez.', load_error: 'No se han podido cargar los mensajes.',
     pick: 'Elige un chat para ver sus mensajes.', uploading: 'Subiendo…', search: 'Buscar chat…',
     no_chats: 'Todavía no hay proyectos.', open: 'Abrir mensajes', close: 'Cerrar', back: 'Volver a los chats',
@@ -26,10 +24,8 @@ const T = {
   },
   en: {
     title: 'Messages', empty: 'No messages yet. Write the first one.', placeholder: 'Write a message…',
-    send: 'Send', attach: 'Attach', delivery: 'This is a delivery', order: 'Order', no_order: 'No order',
-    you: 'You', pau: 'Pau', client: 'Client', tag_delivery: 'Delivery', tag_reference: 'Reference',
-    approve: 'Approve delivery', approved: 'Approved', pending: 'Waiting for approval',
-    confirm: 'Approve this delivery?', too_big: 'This file is over 50 MB:',
+    send: 'Send', attach: 'Attach files', remove: 'Remove',
+    you: 'You', pau: 'Pau', client: 'Client', too_big: 'This file is over 50 MB:',
     error: 'Could not send. Please try again.', load_error: 'Could not load the messages.',
     pick: 'Pick a chat to see its messages.', uploading: 'Uploading…', search: 'Search chats…',
     no_chats: 'No projects yet.', open: 'Open messages', close: 'Close', back: 'Back to chats',
@@ -49,7 +45,7 @@ const S = {
   last: new Map(),       // projectId -> últim missatge
   unread: new Map(),     // projectId -> nombre
   reads: new Map(),      // projectId -> read_at
-  cur: null,             // { projectId, messages, orders, people: Map(user_id -> {name,is_admin}) }
+  cur: null,             // { projectId, messages, people: Map(user_id -> {name,is_admin}) }
   urls: new Map(),
 };
 let fab, pop, chatList, conv;
@@ -74,6 +70,8 @@ const svg = (d) => {
 const ICON_CHAT = '<path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
 const ICON_X = '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
 const ICON_BACK = '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+const ICON_CLIP = '<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+const ICON_SEND = '<path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
 const ICON_BELL = '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
 const ICON_MUTE = ICON_BELL + '<path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
 
@@ -230,23 +228,12 @@ function renderFile(f) {
   return h('a', { class: 'xat-file', href: url, target: '_blank', rel: 'noopener' }, '📎 ', f.name || 'fitxer', ' ', h('span', { class: 'muted' }, fmtSize(f.size)));
 }
 
+// El xat va per projecte i no depèn dels encàrrecs: cada missatge és text i/o fitxers.
 function renderMessage(m) {
-  const order = m.order_id && S.cur.orders.find((o) => o.id === m.order_id);
-  const tag = m.kind === 'delivery' ? t('tag_delivery') : m.kind === 'reference' ? t('tag_reference') : null;
-  let foot = null;
-  if (m.kind === 'delivery') {
-    if (m.approved_at) foot = h('p', { class: 'xat-ok' }, '✓ ', t('approved'), ' · ', fmtDate(m.approved_at));
-    else if (!S.admin) foot = h('button', { type: 'button', class: 'btn primary xat-approve', onclick: () => approve(m.id) }, t('approve'));
-    else foot = h('p', { class: 'muted' }, t('pending'));
-  }
-  return h('li', { class: `xat-msg ${m.author_id === S.me ? 'mine' : ''} ${m.kind}`, 'data-id': m.id },
-    h('div', { class: 'xat-meta' },
-      h('strong', null, who(m)), ' · ', fmtDate(m.created_at),
-      tag && h('span', { class: 'xat-tag' }, tag),
-      order && h('span', { class: 'xat-tag' }, order.title)),
+  return h('li', { class: `xat-msg ${m.author_id === S.me ? 'mine' : ''}`, 'data-id': m.id },
+    h('div', { class: 'xat-meta' }, h('strong', null, who(m)), ' · ', fmtDate(m.created_at)),
     m.body && h('p', { class: 'xat-body' }, m.body),
-    (m.files || []).length > 0 && h('div', { class: 'xat-files' }, m.files.map(renderFile)),
-    foot);
+    (m.files || []).length > 0 && h('div', { class: 'xat-files' }, m.files.map(renderFile)));
 }
 
 function scrollEnd() { const l = conv.querySelector('.xat-list'); if (l) l.scrollTop = l.scrollHeight; }
@@ -262,23 +249,29 @@ function renderList(forceEnd) {
 function renderConv() {
   const p = projectOf(S.cur.projectId) || { title: '' };
   const files = h('input', { type: 'file', multiple: true, hidden: true, onchange: () => showPicked() });
-  const picked = h('div', { class: 'xat-picked muted' });
-  const body = h('textarea', { rows: 2, maxlength: 4000, placeholder: t('placeholder'), 'aria-label': t('placeholder') });
+  const picked = h('div', { class: 'xat-picked' });
+  const body = h('textarea', { rows: 1, maxlength: 4000, placeholder: t('placeholder'), 'aria-label': t('placeholder') });
   const status = h('p', { class: 'xat-status muted', role: 'status' });
-  let adminBits = null;
-  if (S.admin) {
-    const sel = h('select', { name: 'order', 'aria-label': t('order') },
-      h('option', { value: '' }, t('no_order')),
-      S.cur.orders.filter((o) => o.status !== 'requested' && o.status !== 'rejected').map((o) => h('option', { value: o.id }, o.title)));
-    adminBits = h('div', { class: 'xat-admin' },
-      h('label', null, h('input', { type: 'checkbox', name: 'delivery' }), ' ', t('delivery')), sel);
+  // Llista de fitxers triats, cadascun amb una creu per treure'l abans d'enviar.
+  function showPicked() {
+    const list = [...files.files];
+    picked.replaceChildren(...list.map((f, i) => h('span', { class: 'xat-chip' }, f.name, ' ', h('span', { class: 'muted' }, fmtSize(f.size)),
+      h('button', { type: 'button', 'aria-label': `${t('remove')} ${f.name}`, onclick: () => {
+        const dt = new DataTransfer();
+        list.forEach((x, j) => { if (j !== i) dt.items.add(x); });
+        files.files = dt.files;
+        showPicked();
+      } }, '×'))));
   }
-  function showPicked() { picked.textContent = [...files.files].map((f) => `${f.name} (${fmtSize(f.size)})`).join(', '); }
-  const form = h('form', { class: 'xat-form', onsubmit: (e) => { e.preventDefault(); send(form, body, files, status, showPicked); } },
-    body, picked, adminBits,
-    h('div', { class: 'xat-form-row' },
-      h('button', { type: 'button', class: 'btn', onclick: () => files.click() }, t('attach')),
-      h('button', { type: 'submit', class: 'btn primary' }, t('send'))),
+  // El quadre creix amb el text fins a unes 6 línies.
+  const grow = () => { body.style.height = 'auto'; body.style.height = Math.min(body.scrollHeight, 140) + 'px'; };
+  body.addEventListener('input', grow);
+  const form = h('form', { class: 'xat-form', onsubmit: (e) => { e.preventDefault(); send(form, body, files, status, showPicked).then(grow); } },
+    picked,
+    h('div', { class: 'xat-box' },
+      h('button', { type: 'button', class: 'xat-in-btn', 'aria-label': t('attach'), title: t('attach'), onclick: () => files.click() }, svg(ICON_CLIP)),
+      body,
+      h('button', { type: 'submit', class: 'xat-in-btn xat-send', 'aria-label': t('send'), title: t('send') }, svg(ICON_SEND))),
     files, status);
   // Enter envia; Maj+Enter fa salt de línia.
   body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
@@ -296,18 +289,16 @@ function renderConv() {
 
 async function openChat(projectId) {
   if (!projectId) return;
-  S.cur = { projectId, messages: [], orders: [], people: new Map() };
+  S.cur = { projectId, messages: [], people: new Map() };
   pop.classList.add('in-conv');
   conv.replaceChildren(h('p', { class: 'muted xat-pick' }, '…'));
   renderChats();
-  const [msgs, orders, people] = await Promise.all([
+  const [msgs, people] = await Promise.all([
     sb.from('project_messages').select('*').eq('project_id', projectId).order('created_at', { ascending: false }).limit(200),
-    sb.from('orders').select('id, title, status').eq('project_id', projectId),
     sb.rpc('project_people', { p: projectId }),
   ]);
   if (!S.cur || S.cur.projectId !== projectId) return;
   if (msgs.error) { console.error(msgs.error); conv.replaceChildren(h('p', { class: 'muted xat-pick' }, t('load_error'))); return; }
-  S.cur.orders = orders.data || [];
   S.cur.people = new Map((people.data || []).map((x) => [x.user_id, x]));
   const ms = msgs.data.reverse();
   await signUrls(ms);
@@ -335,14 +326,11 @@ async function send(form, body, files, status, showPicked) {
       if (error) throw error;
       uploaded.push({ path, name: f.name, size: f.size, type: f.type });
     }
-    const delivery = S.admin && form.elements.delivery && form.elements.delivery.checked;
-    const orderId = (S.admin && form.elements.order && form.elements.order.value) || null;
     const { data, error } = await sb.from('project_messages')
-      .insert({ project_id: projectId, order_id: orderId, body: text, files: uploaded, kind: messageKind({ isAdmin: S.admin, delivery, files: uploaded }) })
+      .insert({ project_id: projectId, body: text, files: uploaded, kind: messageKind({ isAdmin: S.admin, delivery: false, files: uploaded }) })
       .select().single();
     if (error) throw error;
     body.value = ''; files.value = ''; showPicked(); status.textContent = '';
-    if (form.elements.delivery) form.elements.delivery.checked = false;
     await onMessage(data, true);
     body.focus();
   } catch (e) {
@@ -351,13 +339,6 @@ async function send(form, body, files, status, showPicked) {
   } finally {
     btn.disabled = false;
   }
-}
-
-async function approve(id) {
-  if (!confirm(t('confirm'))) return;
-  const { data, error } = await sb.rpc('approve_delivery', { message_id: id });
-  if (error) { console.error(error); alert(t('error')); return; }
-  await onMessage(data, true);
 }
 
 // Un missatge nou o canviat (enviat per mi o arribat en directe).

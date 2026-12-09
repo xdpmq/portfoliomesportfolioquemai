@@ -48,29 +48,31 @@
 .xat-list { list-style: none; margin: 0; padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .xat-msg { max-width: min(520px, 86%); padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: #1D1D1D; }
 .xat-msg.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #1A2350; }
-.xat-msg.delivery { box-shadow: inset 0 0 0 1px var(--accent); }
 .xat-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .xat-meta strong { color: var(--sub); font-weight: 500; }
-.xat-tag { padding: 1px 8px; border: 1px solid #4A4A4A; border-radius: 999px; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
 .xat-body { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: 15px; }
 .xat-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .xat-img img { width: 180px; height: 101px; object-fit: cover; border-radius: 8px; display: block; }
 .xat-file { display: inline-flex; gap: 4px; align-items: center; min-height: 40px; text-decoration: none; font-size: 14px; }
-.xat-ok { margin: 8px 0 0; color: var(--accent-soft); font-weight: 500; font-size: 14px; }
-.xat-approve { margin-top: 10px; }
 .xat-empty { align-self: center; margin: auto; padding: 32px 0; }
 
-.xat-form { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
-.xat-form textarea { width: 100%; box-sizing: border-box; resize: none; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--ink); background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 10px; }
-.xat-form textarea:focus { outline: 2px solid var(--accent-soft); outline-offset: -1px; }
-.xat-form-row { display: flex; justify-content: space-between; gap: 8px; }
-.xat-form .btn, .xat-approve.btn { cursor: pointer; color: var(--ink); background: transparent; font-family: inherit; min-height: 40px; padding: 0 16px; font-size: 13px; }
-.xat-form .btn.primary, .xat-approve.btn { background: var(--accent); border-color: var(--accent); }
-.xat-form .btn:disabled { opacity: .5; cursor: wait; }
-.xat-admin { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; color: var(--sub); }
-.xat-admin select { min-height: 36px; padding: 0 10px; font: inherit; color: var(--ink); background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 8px; }
-.xat-status:empty, .xat-picked:empty { display: none; }
-.xat-status, .xat-picked { margin: 0; font-size: 13px; }
+.xat-form { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+.xat-box { display: flex; align-items: flex-end; gap: 2px; padding: 4px; background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 22px; }
+.xat-box:focus-within { border-color: var(--accent-soft); }
+.xat-box textarea { flex: 1; min-width: 0; box-sizing: border-box; resize: none; max-height: 140px; padding: 9px 6px; font: inherit; font-size: 15px; line-height: 1.4; color: var(--ink); background: transparent; border: 0; outline: none; }
+.xat-in-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.xat-in-btn:hover { color: var(--ink); background: #262626; }
+.xat-in-btn svg { width: 22px; height: 22px; }
+.xat-send { background: var(--accent); color: var(--ink); }
+.xat-send:hover { background: var(--accent); filter: brightness(1.15); }
+.xat-send svg { width: 18px; height: 18px; margin-left: 2px; }
+.xat-send:disabled { opacity: .5; cursor: wait; }
+.xat-in-btn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
+.xat-picked { display: flex; flex-wrap: wrap; gap: 6px; }
+.xat-picked:empty, .xat-status:empty { display: none; }
+.xat-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 4px 4px 10px; border-radius: 999px; background: #222; font-size: 12px; color: var(--sub); }
+.xat-chip button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #333; color: var(--ink); cursor: pointer; line-height: 1; }
+.xat-status { margin: 0; font-size: 13px; }
 
 /* Mòbil: la finestra ocupa la pantalla i es veu la llista o la conversa */
 @media (max-width: 720px) {

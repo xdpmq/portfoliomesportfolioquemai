@@ -167,22 +167,17 @@ function visibleOrders() {
   });
 }
 
+// Barra lateral: solo proyectos (los clientes se asignan desde la ventana de cada proyecto).
 function sidebar() {
-  const count = (pred) => S.orders.filter((o) => isOpen(o) && pred(projOf(o))).length;
-  const late = (pred) => S.orders.filter((o) => isLate(o) && pred(projOf(o))).length;
-  const projects = S.projects.filter((p) => !S.client || hasClient(p, S.client));
-  const clientBtn = (id, name, pred) => `<button type="button" class="pj-side${S.client === id ? ' on' : ''}" data-client="${esc(id)}">
-      ${id ? `<span class="pj-ava">${esc(initials(name))}</span>` : ''}<span class="pj-grow">${esc(name)}</span>
-      ${late(pred) ? `<span class="pj-n late" title="${t('s_late')}">${late(pred)}</span>` : ''}<span class="pj-n">${count(pred)}</span></button>`;
+  const open = (p) => S.orders.filter((o) => o.project_id === p.id && isOpen(o)).length;
+  const late = (p) => S.orders.filter((o) => o.project_id === p.id && isLate(o)).length;
   return `<aside class="pj-aside">
-    ${S.admin ? `<p class="label">${t('clients')}</p>
-      ${clientBtn('', t('all'), () => true)}
-      ${S.clients.map((c) => clientBtn(c.id, c.name, (p) => hasClient(p, c.id))).join('')}
-      <button type="button" class="pj-dashed" data-act="new-client">${t('add_client')}</button>` : ''}
     <p class="label">${t('projects')}</p>
-    <button type="button" class="pj-side${!S.project ? ' on' : ''}" data-project=""><span class="pj-grow">${t('all_projects')}</span></button>
-    ${projects.map((p) => `<button type="button" class="pj-side${S.project === p.id ? ' on' : ''}" data-project="${esc(p.id)}">
-      ${pIcon(p, 'pj-picon sm')}<span class="pj-grow">${esc(p.title)}</span><span class="pj-n">${S.orders.filter((o) => o.project_id === p.id && isOpen(o)).length}</span></button>`).join('')
+    <button type="button" class="pj-side${!S.project ? ' on' : ''}" data-project=""><span class="pj-grow">${t('all_projects')}</span>
+      <span class="pj-n">${S.orders.filter(isOpen).length}</span></button>
+    ${S.projects.map((p) => `<button type="button" class="pj-side${S.project === p.id ? ' on' : ''}" data-project="${esc(p.id)}">
+      ${pIcon(p, 'pj-picon sm')}<span class="pj-grow">${esc(p.title)}</span>
+      ${late(p) ? `<span class="pj-n late" title="${t('s_late')}">${late(p)}</span>` : ''}<span class="pj-n">${open(p)}</span></button>`).join('')
       || `<p class="muted pj-empty">${t('no_projects')}</p>`}
     ${S.admin ? `<button type="button" class="pj-dashed" data-act="new-project">${t('add_project')}</button>` : ''}
   </aside>`;
@@ -212,7 +207,7 @@ function projectCards() {
       ${S.admin
         ? `<select class="pj-pill pj-${esc(p.status)}" data-pstatus="${esc(p.id)}" aria-label="${t('status')}">${opts(['active', 'paused', 'done'].map((s) => [s, t(s)]), p.status)}</select>`
         : `<span class="pj-pill pj-${esc(p.status)}">${t(p.status)}</span>`}
-      ${S.admin ? `<span class="pj-sub pj-grow">${esc(clientOf(p).name || t('no_clients'))}</span>` : ''}</div>
+</div>
       <div class="pj-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <span class="pj-sub">${done}/${mine.length} ${t('delivered').toLowerCase()}</span>
     </article>`;
@@ -233,15 +228,14 @@ function card(o) {
   return `<article class="${cls}" data-id="${esc(o.id)}" tabindex="0" role="button"${S.admin ? ' draggable="true"' : ''}${pStyle(p)}>
     <div class="pj-row">${ty ? `<span class="pj-type" style="--c:${typeColor(ty.id)}">${esc(ty.name)}</span>` : '<span></span>'}${flag}</div>
     <b class="pj-card-title">${esc(o.title)}</b>
-    <span class="pj-sub pj-card-proj">${p.title ? pIcon(p, 'pj-picon xs') : ''}${S.admin && clientOf(p).name ? esc(clientOf(p).name) + ' · ' : ''}${esc(p.title || '')}</span>
-    <div class="pj-row">${due}<span class="pj-meta">${nFiles ? `<span class="pj-att" title="${nFiles}">▣ ${nFiles}</span>` : ''}
-      ${S.admin ? `<span class="pj-ava" title="${esc(clientOf(p).name || '')}">${esc(initials(clientOf(p).name))}</span>` : ''}</span></div>
+    <span class="pj-sub pj-card-proj">${p.title ? pIcon(p, 'pj-picon xs') : ''}${esc(p.title || '')}</span>
+    <div class="pj-row">${due}<span class="pj-meta">${nFiles ? `<span class="pj-att" title="${nFiles}">▣ ${nFiles}</span>` : ''}</span></div>
   </article>`;
 }
 
 function column(col, list) {
   const items = sortColumn(list.filter((o) => columnOf(o) === col), col);
-  const key = (o) => (S.group === 'client' ? clientOf(projOf(o)).name : S.group === 'project' ? projOf(o).title : '') || '—';
+  const key = (o) => (S.group === 'project' ? projOf(o).title : '') || '—';
   let body = '';
   if (S.group) {
     const lanes = new Map();
@@ -266,7 +260,7 @@ function draw() {
         <div class="pj-tools">
           <input class="pj-search" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(S.query)}">
           <div class="pj-seg" role="group" aria-label="${t('group')}">
-            ${[['', 'g_none'], ...(S.admin ? [['client', 'g_client']] : []), ['project', 'g_project']]
+            ${[['', 'g_none'], ['project', 'g_project']]
               .map(([v, k]) => `<button type="button" data-group="${v}" aria-pressed="${S.group === v}">${t(k)}</button>`).join('')}
           </div>
           <button type="button" class="btn primary pj-cta" data-act="new-order">${t(S.admin ? 'new_order' : 'ask')}</button>
@@ -376,7 +370,7 @@ function drawModal() {
     const sel = m.project_id || S.project || projects[0]?.id;
     head = t(S.admin ? 'new_order' : 'ask').replace('+ ', '');
     body = projects.length ? `
-      <label>${t('project')}<select name="project_id" required>${opts(projects.map((p) => [p.id, (S.admin ? (clientOf(p).name || '?') + ' · ' : '') + p.title]), sel)}</select></label>
+      <label>${t('project')}<select name="project_id" required>${opts(projects.map((p) => [p.id, p.title]), sel)}</select></label>
       <label>${t('type')}${typeSelect(m.type_id)}</label>
       <label>${t('title')}<input name="title" required maxlength="120" value="${esc(m.title || '')}"></label>
       <label>${t('brief')}<textarea name="description" rows="5" placeholder="${t('brief_ph')}">${esc(m.description || '')}</textarea></label>
@@ -393,7 +387,7 @@ function drawModal() {
     const editable = S.admin || isOpen(o);
     const refs = filesOf(o, 'reference');
     const work = filesOf(o, 'work');
-    head = `${esc(S.admin ? (clientOf(p).name || '') + ' · ' : '')}${esc(p.title || '')}`;
+    head = esc(p.title || '');
     const note = o.status === 'requested' ? (S.admin ? '' : t('req_note'))
       : o.status === 'rejected' ? t('rej_note')
         : o.status === 'review' && !S.admin ? t('review_note') : '';
@@ -642,7 +636,6 @@ async function onModalSubmit(e) {
       const row = { name: v.name, email: v.email ? v.email.toLowerCase() : null, company: v.company || null };
       const c = await q(sb.from('clients').insert(row).select().single());
       S.clients = [...S.clients, c].sort((a, b) => a.name.localeCompare(b.name));
-      S.client = c.id;
       dlg.close();
     } else if (m.mode === 'project') {
       if (!(await saveProject(form, m))) return;
@@ -727,7 +720,7 @@ function onOrderEvent(e) {
   const p = projOf(o);
   notify({
     title: `${t('new_order_notif')} · ${p.title || ''}`,
-    body: o.title + (S.admin && clientOf(p).name ? ` — ${clientOf(p).name}` : ''),
+    body: o.title,
     icon: p.icon || initials(p.title), color: p.color,
     onclick: () => { setTimeout(() => byId(S.orders, o.id) && openModal({ mode: 'view', id: o.id }), 400); },
   });
