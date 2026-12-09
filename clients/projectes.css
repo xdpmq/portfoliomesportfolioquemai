@@ -198,3 +198,7 @@ select.pj-pill { min-height: 28px; padding: 2px 8px; border-radius: 999px; borde
   .pj-layout { grid-template-columns: 1fr; }
   .pj-aside .pj-sproj { flex-basis: 100%; }
 }
+/* Projecte a dalt de la targeta */
+.pj-card .pj-card-proj { display: flex; align-items: center; gap: 0; margin: -2px 0 2px; padding-bottom: 8px; border-bottom: 1px solid #2A2A2A; font-size: 12px; font-weight: 700; letter-spacing: .4px; color: var(--sub); }
+.pj-card .pj-card-proj > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-card .pj-picon.xs { width: 20px; height: 20px; font-size: 11px; margin-right: 8px; vertical-align: 0; }

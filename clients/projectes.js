@@ -236,9 +236,9 @@ function card(o) {
       : `<span class="pj-due muted">${t('no_due')}</span>`;
   const cls = ['pj-card', isLate(o) && 'late', o.status === 'delivered' && 'done', o.status === 'rejected' && 'off'].filter(Boolean).join(' ');
   return `<article class="${cls}" data-id="${esc(o.id)}" tabindex="0" role="button"${S.admin ? ' draggable="true"' : ''}${pStyle(p)}>
+    ${p.title ? `<span class="pj-card-proj">${pIcon(p, 'pj-picon xs')}<span>${esc(p.title)}</span></span>` : ''}
     <div class="pj-row">${ty ? `<span class="pj-type" style="--c:${typeColor(ty.id)}">${esc(ty.name)}</span>` : '<span></span>'}${flag}</div>
     <b class="pj-card-title">${esc(o.title)}</b>
-    <span class="pj-sub pj-card-proj">${p.title ? pIcon(p, 'pj-picon xs') : ''}${esc(p.title || '')}</span>
     <div class="pj-row">${due}<span class="pj-meta">${nFiles ? `<span class="pj-att" title="${nFiles}">▣ ${nFiles}</span>` : ''}</span></div>
   </article>`;
 }
