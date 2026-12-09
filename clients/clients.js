@@ -94,7 +94,6 @@ function texts() {
   document.documentElement.lang = lang;
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
-  $('lang').value = lang;
   if (current) paintArea();
   if (waiting) paintWaiting();
 }

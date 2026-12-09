@@ -158,7 +158,6 @@ function render(d) {
   if (page !== 'design') document.title = t(page === 'all' ? 'title_all' : 'title_home');
   document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
   document.querySelectorAll('.to-top').forEach((el) => el.setAttribute('aria-label', t('to_top')));
-  if ($('lang')) $('lang').value = lang;
 
   if (/^#[0-9a-f]{6}$/i.test(d.color_acento || '')) document.documentElement.style.setProperty('--accent', d.color_acento);
 
