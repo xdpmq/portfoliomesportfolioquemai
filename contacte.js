@@ -84,6 +84,8 @@ function multi(key, options, onChange) {
   const open = (on) => { pop.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) boxes[0].focus(); };
   btn.addEventListener('click', () => open(pop.hidden));
   pop.addEventListener('change', () => { paint(); onChange(values()); });
+  // Clicar el text d'una opció no ha de treure el focus del desplegable (si no, es tancaria abans del clic).
+  pop.addEventListener('mousedown', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
   pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); btn.focus(); } });
   document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) open(false); });
   wrap.addEventListener('focusout', (e) => { if (!wrap.contains(e.relatedTarget)) open(false); });
