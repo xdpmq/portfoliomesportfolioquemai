@@ -1,0 +1,20 @@
+[hidden] { display: none !important; }
+/* Área de clientes: reutiliza styles.css y solo añade lo propio. */
+.who { display: inline-flex; align-items: center; min-height: 44px; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.site-header nav { align-items: center; }
+.login-form { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+.login-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.login-row input { flex: 1 1 260px; min-height: 48px; padding: 0 16px; background: #181818; color: var(--ink); border: 1px solid #4A4A4A; font: inherit; font-size: 16px; }
+.login-row input:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; border-color: transparent; }
+.login-row .btn { cursor: pointer; font-family: inherit; }
+.login-row .btn:disabled { opacity: .6; cursor: progress; }
+.form-msg { margin: 0; min-height: 1.5em; font-size: 15px !important; color: var(--sub); }
+.form-msg.ok { color: var(--accent-soft); }
+.form-msg.err { color: #FF8F8F; }
+.area-hero { padding: 56px 0 32px; }
+.area-hero h1 { font-size: clamp(48px, 8vw, 112px); }
+.area-block:not(:empty) { padding: 48px 0; border-top: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .area-hero { padding: 32px 0 16px; }
+  .who { display: none; }
+}
