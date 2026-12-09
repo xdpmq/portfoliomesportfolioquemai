@@ -87,6 +87,8 @@ async function admin(root) {
     Object.assign(state, { clients, projects, orders });
     draw();
   };
+  // Al aceptar una solicitud de acceso (solicituds.js) aparece un cliente nuevo: se recargan los datos.
+  document.addEventListener('clients:changed', () => load());
 
   const draw = () => {
     const { clients, projects, orders, filter } = state;

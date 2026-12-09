@@ -1,0 +1,82 @@
+// Solicitudes de acceso de clientes nuevos (solo admin), en section#solicituds de /clients/.
+// Pau las acepta (se crea el cliente enlazado a la cuenta) o las rechaza. Las nuevas llegan en directo.
+import { sb } from './supabase.js';
+
+const T = {
+  es: {
+    title: 'Solicitudes', none: 'No hay solicitudes pendientes.', accept: 'Aceptar', reject: 'Rechazar',
+    confirm_reject: '¿Rechazar esta solicitud?', error: 'No se ha podido guardar. Prueba otra vez.',
+    accepted: 'Aceptada: ya aparece en tus clientes.',
+  },
+  en: {
+    title: 'Requests', none: 'No pending requests.', accept: 'Accept', reject: 'Reject',
+    confirm_reject: 'Reject this request?', error: 'Could not save. Try again.',
+    accepted: 'Accepted: it is now in your clients.',
+  },
+};
+let lang = 'es';
+try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'es'; } catch (e) {}
+const t = (k) => T[lang][k];
+
+const root = document.getElementById('solicituds');
+let list = [];
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false && k !== '') el.append(k instanceof Node ? k : String(k));
+  return el;
+}
+
+const fmt = (d) => new Date(d).toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function render(note) {
+  const pending = list.filter((r) => r.status === 'pending');
+  root.replaceChildren(...[
+    h('div', { class: 'block-head' }, h('h2', { class: 'display' }, t('title'), pending.length ? h('span', { class: 'sol-count' }, pending.length) : null)),
+    note ? h('p', { class: 'form-msg ok', role: 'status' }, note) : null,
+    pending.length
+      ? h('ul', { class: 'sol-list' }, pending.map((r) => h('li', { class: 'sol' },
+          h('div', null,
+            h('strong', null, r.name || r.email), ' · ', h('a', { href: 'mailto:' + r.email }, r.email),
+            r.company ? h('p', null, r.company) : null,
+            r.message ? h('p', null, r.message) : null,
+            h('p', { class: 'muted' }, fmt(r.created_at))),
+          h('div', { class: 'btns' },
+            h('button', { type: 'button', class: 'btn primary', onclick: (e) => decide(r.id, true, e.target) }, t('accept')),
+            h('button', { type: 'button', class: 'btn', onclick: (e) => decide(r.id, false, e.target) }, t('reject'))))))
+      : h('p', { class: 'muted' }, t('none')),
+  ].filter(Boolean));
+}
+
+async function decide(id, accept, btn) {
+  if (!accept && !confirm(t('confirm_reject'))) return;
+  btn.disabled = true;
+  const { data, error } = await sb.rpc('decide_signup', { request_id: id, accept });
+  if (error) { console.error(error); btn.disabled = false; alert(t('error')); return; }
+  list = list.map((r) => (r.id === id ? data : r));
+  render(accept ? t('accepted') : null);
+  // El tablero de proyectos vuelve a cargar los clientes.
+  if (accept) document.dispatchEvent(new CustomEvent('clients:changed'));
+}
+
+async function load() {
+  const { data, error } = await sb.from('signup_requests').select('*').eq('status', 'pending').order('created_at');
+  if (error) { console.error(error); return; }
+  list = data;
+  render();
+  sb.channel('solicituds')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'signup_requests' }, (p) => {
+      if (p.eventType === 'DELETE') list = list.filter((r) => r.id !== p.old.id);
+      else list = [...list.filter((r) => r.id !== p.new.id), p.new];
+      render();
+    })
+    .subscribe();
+}
+
+if (root) {
+  document.addEventListener('area:ready', (e) => { if (e.detail && e.detail.isAdmin) load(); });
+}

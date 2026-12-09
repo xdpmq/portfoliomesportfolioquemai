@@ -21,9 +21,33 @@ export async function isAdmin() {
   return !error && data === true;
 }
 
-// Envía el enlace mágico. Vuelve siempre a /clients/ en el mismo dominio desde el que se pidió.
-export function sendMagicLink(email) {
-  return sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/clients/' } });
+// Entrar con correo y contraseña.
+export function signIn(email, password) {
+  return sb.auth.signInWithPassword({ email, password });
+}
+
+// Registro de un cliente nuevo: crea la cuenta y, en la base de datos, una solicitud pendiente
+// que Pau acepta o rechaza. El enlace de confirmación del correo vuelve a /clients/.
+export function signUp({ email, password, name, company, message }) {
+  return sb.auth.signUp({
+    email, password,
+    options: { data: { name, company, message }, emailRedirectTo: location.origin + '/clients/' },
+  });
+}
+
+// Recuperar la contraseña: el correo trae un enlace que vuelve a /clients/ para poner una nueva.
+export function resetPassword(email) {
+  return sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/clients/' });
+}
+
+export function updatePassword(password) {
+  return sb.auth.updateUser({ password });
+}
+
+// 'admin', 'client', 'pending', 'rejected' o 'none' (public.my_status()).
+export async function myStatus() {
+  const { data, error } = await sb.rpc('my_status');
+  return error ? 'none' : data;
 }
 
 export function signOut() {

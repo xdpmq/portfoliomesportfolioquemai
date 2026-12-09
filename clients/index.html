@@ -23,19 +23,46 @@
 </nav>
 </header>
 
-<!-- Sin sesión: pedir el enlace mágico -->
+<!-- Sin sesión: entrar con correo y contraseña -->
 <main id="login" hidden>
 <section class="hero">
 <h1 class="display" data-t="h_login">Área de<br><span class="accent">clientes</span></h1>
-<p data-t="login_intro">Escribe tu email y te enviaremos un enlace para entrar. Sin contraseñas.</p>
+<p data-t="login_intro">Entra con tu correo y tu contraseña.</p>
 <form class="login-form" id="login-form" novalidate>
 <label class="label" for="email" data-t="email">Email</label>
-<div class="login-row">
 <input type="email" id="email" name="email" autocomplete="email" required placeholder="tu@email.com">
-<button type="submit" class="btn primary" id="send" data-t="send">Enviar enlace</button>
+<label class="label" for="password" data-t="password">Contraseña</label>
+<div class="login-row">
+<input type="password" id="password" name="password" autocomplete="current-password" required>
+<button type="submit" class="btn primary" id="send" data-t="enter">Entrar</button>
 </div>
 <p class="form-msg" id="login-msg" role="status" aria-live="polite"></p>
+<p class="login-links"><button type="button" class="link" id="forgot" data-t="forgot">¿Has olvidado la contraseña?</button>
+<a href="/clients/registre.html" data-t="to_signup">¿Cliente nuevo? Solicita acceso →</a></p>
 </form>
+</section>
+</main>
+
+<!-- Enlace de recuperación: poner una contraseña nueva -->
+<main id="recover" hidden>
+<section class="hero">
+<h1 class="display" data-t="h_recover">Nueva<br><span class="accent">contraseña</span></h1>
+<form class="login-form" id="recover-form" novalidate>
+<label class="label" for="new-password" data-t="new_password">Contraseña nueva (mínimo 8 caracteres)</label>
+<div class="login-row">
+<input type="password" id="new-password" autocomplete="new-password" minlength="8" required>
+<button type="submit" class="btn primary" data-t="save">Guardar</button>
+</div>
+<p class="form-msg" id="recover-msg" role="status" aria-live="polite"></p>
+</form>
+</section>
+</main>
+
+<!-- Con sesión pero sin acceso todavía: solicitud pendiente o rechazada -->
+<main id="waiting" hidden>
+<section class="hero">
+<h1 class="display" id="waiting-title"></h1>
+<p id="waiting-text"></p>
 </section>
 </main>
 
@@ -45,12 +72,14 @@
 <h1 class="display" id="hello"></h1>
 <p id="area-intro"></p>
 </section>
+<section class="area-block" id="solicituds"></section>
 <section class="area-block" id="projectes"></section>
 <section class="area-block" id="xat"></section>
 </main>
 </div>
 
 <script type="module" src="/clients/clients.js"></script>
+<script type="module" src="/clients/solicituds.js"></script>
 <script type="module" src="/clients/projectes.js"></script>
 <script type="module" src="/clients/xat.js"></script>
 </body>

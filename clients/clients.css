@@ -18,3 +18,24 @@
   .area-hero { padding: 32px 0 16px; }
   .who { display: none; }
 }
+
+/* Login con contraseña y registro */
+.login-form > input, .signup-form textarea { width: 100%; min-height: 48px; padding: 0 16px; background: #181818; color: var(--ink); border: 1px solid #4A4A4A; font: inherit; font-size: 16px; }
+.signup-form textarea { padding: 12px 16px; resize: vertical; }
+.login-form > input:focus, .signup-form textarea:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; border-color: transparent; }
+.login-form .label { margin-top: 8px; }
+.signup-form .btns { margin-top: 12px; }
+.signup-form .btn { cursor: pointer; font-family: inherit; }
+.signup-form .btn:disabled { opacity: .6; cursor: progress; }
+.login-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 15px !important; }
+.link { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline; cursor: pointer; }
+.link:hover, .login-links a:hover { color: var(--accent-soft); }
+
+/* Solicitudes de acceso (admin) */
+.sol-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sol { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 1px solid var(--line); background: #161616; }
+.sol p { margin: 4px 0 0; color: var(--sub); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sol .btns .btn { cursor: pointer; font-family: inherit; color: var(--ink); background: transparent; }
+.sol .btns .btn.primary { background: var(--accent); }
+.sol .btns .btn:disabled { opacity: .5; cursor: wait; }
+.sol-count { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; margin-left: 12px; border-radius: 999px; background: var(--accent); font-family: Inter, sans-serif; font-size: 14px; vertical-align: middle; }
