@@ -2,8 +2,8 @@
 // La clave publicable puede ir en el navegador: lo que cada usuario ve lo decide RLS en la base de datos.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 
-export const SUPABASE_URL = 'https://mybpxhhpuptovfudjdky.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_IKdBG3gfUHivDYLgs99sHA_5KXVeN1O';
+import { SUPABASE_URL, SUPABASE_KEY, ROLE_KEY } from './config.js';
+export { SUPABASE_URL, SUPABASE_KEY };
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -51,5 +51,15 @@ export async function myStatus() {
 }
 
 export function signOut() {
+  try { localStorage.removeItem(ROLE_KEY); } catch (e) {}
   return sb.auth.signOut();
+}
+
+// Desa si la sessió té accés a l'àrea, perquè el portfolio pugui mostrar l'avatar sense carregar Supabase.
+export function rememberRole(status) {
+  try {
+    if (status === 'admin' || status === 'client') localStorage.setItem(ROLE_KEY, status);
+    else localStorage.removeItem(ROLE_KEY);
+  } catch (e) {}
+  document.dispatchEvent(new CustomEvent('compte:canvi'));
 }

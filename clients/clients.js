@@ -1,12 +1,12 @@
 // Login con correo y contraseña y arranque del área de clientes.
 // Solo entran al área el admin y los clientes aceptados; el resto ve el estado de su solicitud.
-import { sb, signIn, resetPassword, updatePassword, myStatus, signOut } from './supabase.js';
+import { sb, signIn, resetPassword, updatePassword, myStatus, signOut, rememberRole } from './supabase.js';
 
 const T = {
   ca: {
     title: 'Àrea de clients · PMQRIEL', h_login: 'Àrea de<br><span class="accent">clients</span>',
     login_intro: 'Entra amb el teu correu i la teva contrasenya.',
-    email: 'Correu', password: 'Contrasenya', enter: 'Entrar', entering: 'Entrant…', logout: 'Sortir', admin: 'Admin',
+    email: 'Correu', password: 'Contrasenya', enter: 'Entrar', entering: 'Entrant…', logout: 'Tancar sessió', admin: 'Admin',
     forgot: 'Has oblidat la contrasenya?', to_signup: 'Client nou? Demana accés →',
     bad_email: 'Escriu un correu vàlid.', no_password: 'Escriu la teva contrasenya.',
     bad_login: 'El correu o la contrasenya no són correctes.',
@@ -31,7 +31,7 @@ const T = {
   es: {
     title: 'Área de clientes · PMQRIEL', h_login: 'Área de<br><span class="accent">clientes</span>',
     login_intro: 'Entra con tu correo y tu contraseña.',
-    email: 'Email', password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', logout: 'Salir', admin: 'Admin',
+    email: 'Email', password: 'Contraseña', enter: 'Entrar', entering: 'Entrando…', logout: 'Cerrar sesión', admin: 'Admin',
     forgot: '¿Has olvidado la contraseña?', to_signup: '¿Cliente nuevo? Solicita acceso →',
     bad_email: 'Escribe un email válido.', no_password: 'Escribe tu contraseña.',
     bad_login: 'El correo o la contraseña no son correctos.',
@@ -100,7 +100,6 @@ function texts() {
 
 function paintArea() {
   const { session, isAdmin: admin } = current;
-  $('who').textContent = session.user.email;
   $('admin-badge').hidden = !admin;
   const name = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email.split('@')[0];
   $('hello').innerHTML = admin ? t('hello_admin') : `${t('hello')}<br><span class="accent">${esc(name)}</span>`;
@@ -124,18 +123,18 @@ function screen(name) {
 
 async function show(session) {
   const logged = !!session;
-  $('who').hidden = $('logout').hidden = !logged;
   if (!logged) {
     current = waiting = null;
+    rememberRole(null);
     $('admin-badge').hidden = true;
     screen('login');
     return;
   }
-  $('who').textContent = session.user.email;
   if (recovering) { screen('recover'); return; }
   // Mismo usuario (p. ej. al refrescar el token): no se vuelve a montar el área.
   if (current && current.session.user.id === session.user.id) { current.session = session; return; }
   const status = await myStatus();
+  rememberRole(status); // l'avatar de la capçalera (compte.js)
   if (status !== 'admin' && status !== 'client') {
     current = null;
     waiting = status === 'pending' || status === 'rejected' ? status : 'none';

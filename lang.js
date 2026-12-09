@@ -29,7 +29,10 @@
   function set(code) {
     if (!CODES.includes(code)) return;
     try { g.localStorage.setItem('lang', code); } catch (e) {}
-    if (g.document) g.document.documentElement.lang = code;
+    if (g.document) {
+      g.document.documentElement.lang = code;
+      g.document.dispatchEvent(new CustomEvent('lang:canvi', { detail: code }));
+    }
   }
 
   const locale = (code) => (LANGS.find((l) => l.code === code) || LANGS[1]).locale;

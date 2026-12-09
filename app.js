@@ -153,11 +153,12 @@ const placeholders = (n) => Array.from({ length: n }, () => `<div class="card"><
 // Bombolla del xat a les pàgines del portfolio. No carrega Supabase: només mira si hi ha sessió desada
 // (la clau que fa servir supabase-js). Amb sessió obre el xat de l'àrea de clients; sense, porta a entrar.
 const SB_KEY = 'sb-mybpxhhpuptovfudjdky-auth-token';
+const ROLE_KEY = 'compte:rol'; // 'admin' o 'client' quan la sessió té accés (clients/config.js)
 function chatFab() {
   const el = document.getElementById('chat-fab');
   if (!el) return;
   let on = false;
-  try { on = !!JSON.parse(localStorage.getItem(SB_KEY) || 'null'); } catch (e) {}
+  try { on = !!JSON.parse(localStorage.getItem(SB_KEY) || 'null') && !!localStorage.getItem(ROLE_KEY); } catch (e) {}
   el.classList.toggle('off', !on);
   el.href = on ? '/clients/?xat' : '/clients/';
   el.setAttribute('aria-label', t(on ? 'chat_on' : 'chat_off'));
@@ -257,7 +258,8 @@ if (typeof document !== 'undefined') {
     const s = d.closest('section');
     if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView();
   }, true);
-  window.addEventListener('storage', (e) => { if (e.key === SB_KEY) chatFab(); });
+  window.addEventListener('storage', (e) => { if (e.key === SB_KEY || e.key === ROLE_KEY) chatFab(); });
+  document.addEventListener('compte:canvi', chatFab); // en entrar o sortir des de la finestra d'Accedir
   // Selector de idioma: vuelve a pintar la página en cuanto llegan los datos.
   let data = null;
   if (SL) SL.picker(document.getElementById('lang'), (v) => { lang = v; if (data) render(data); });

@@ -845,6 +845,9 @@ export async function mount(root, { isAdmin = false, userId = null } = {}) {
   document.addEventListener('clients:changed', reload);
   document.addEventListener('orders:changed', (e) => { if (e.detail?.from !== 'tablero') reload(); });
   await load();
+  // /clients/?encarrec=<id> (des del calendari setmanal) obre aquest encàrrec.
+  const want = new URLSearchParams(location.search).get('encarrec');
+  if (want && byId(S.orders, want)) openModal({ mode: 'view', id: want });
   sb.channel('tablero')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (e) => { onOrderEvent(e); reload(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, reload)
