@@ -7,6 +7,13 @@ import { sb, myStatus, rememberRole } from './supabase.js';
 export const lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 export const locale = globalThis.SiteLang ? SiteLang.locale(lang) : 'es-ES';
 
+// Els mòduls de la pàgina (xat, sol·licituds…) s'avaluen abans de DOMContentLoaded: esperant-lo,
+// tots ja escolten 'area:ready' quan s'envia.
+const domReady = new Promise((r) => {
+  if (document.readyState === 'complete') r();
+  else document.addEventListener('DOMContentLoaded', r, { once: true });
+});
+
 export async function start(titles) {
   document.documentElement.lang = lang;
   document.title = titles[lang] || titles.es;
@@ -18,6 +25,7 @@ export async function start(titles) {
   rememberRole(status);
   if (status !== 'admin' && status !== 'client') { location.replace('/clients/'); return null; }
   const ctx = { session, isAdmin: status === 'admin' };
+  await domReady;
   document.dispatchEvent(new CustomEvent('area:ready', { detail: ctx }));
   document.body.classList.add('ready');
   return ctx;

@@ -64,3 +64,6 @@
   .wk-day:not(.today):has(.wk-none) { padding: 10px; flex-direction: row; align-items: center; justify-content: space-between; }
   .wk-day:has(.wk-none) .wk-dh { gap: 10px; }
 }
+/* Sol·licituds d'accés (només admin) a sota del perfil */
+.pg-sol:not(:empty) { margin-top: -48px; padding-bottom: 96px; }
+.pg-sol h2.display { font-size: clamp(36px, 5vw, 56px); margin: 0 0 20px; }

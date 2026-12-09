@@ -18,9 +18,6 @@ const T = {
     link_error: 'L’enllaç ha caducat o ja s’ha fet servir. Demana’n un de nou.',
     h_recover: 'Contrasenya<br><span class="accent">nova</span>', new_password: 'Contrasenya nova (mínim 8 caràcters)',
     save: 'Desar', short_password: 'La contrasenya ha de tenir com a mínim 8 caràcters.',
-    hello: 'Hola', hello_admin: 'Tauler de<br><span class="accent">clients</span>',
-    intro: 'Aquí veuràs els teus projectes i podràs parlar amb mi.',
-    intro_admin: 'Sol·licituds, clients, projectes i missatges.',
     pending_title: 'Sol·licitud<br><span class="accent">enviada</span>',
     pending_text: 'En Pau ha d’acceptar la teva sol·licitud. Quan ho faci, entraràs aquí amb el teu correu i la teva contrasenya.',
     rejected_title: 'Sense<br><span class="accent">accés</span>',
@@ -43,9 +40,6 @@ const T = {
     link_error: 'El enlace ha caducado o ya se ha usado. Pide uno nuevo.',
     h_recover: 'Nueva<br><span class="accent">contraseña</span>', new_password: 'Contraseña nueva (mínimo 8 caracteres)',
     save: 'Guardar', short_password: 'La contraseña necesita al menos 8 caracteres.',
-    hello: 'Hola', hello_admin: 'Panel de<br><span class="accent">clientes</span>',
-    intro: 'Aquí verás tus proyectos y podrás hablar conmigo.',
-    intro_admin: 'Solicitudes, clientes, proyectos y mensajes.',
     pending_title: 'Solicitud<br><span class="accent">enviada</span>',
     pending_text: 'Pau tiene que aceptar tu solicitud. Cuando lo haga, entrarás aquí con tu correo y tu contraseña.',
     rejected_title: 'Sin<br><span class="accent">acceso</span>',
@@ -68,9 +62,6 @@ const T = {
     link_error: 'This link has expired or was already used. Ask for a new one.',
     h_recover: 'New<br><span class="accent">password</span>', new_password: 'New password (at least 8 characters)',
     save: 'Save', short_password: 'The password needs at least 8 characters.',
-    hello: 'Hi', hello_admin: 'Client<br><span class="accent">panel</span>',
-    intro: 'Here you can see your projects and talk to me.',
-    intro_admin: 'Requests, clients, projects and messages.',
     pending_title: 'Request<br><span class="accent">sent</span>',
     pending_text: 'Pau needs to accept your request. Once it is accepted, you will sign in here with your email and password.',
     rejected_title: 'No<br><span class="accent">access</span>',
@@ -83,7 +74,6 @@ const T = {
 let lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => T[lang][k];
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 let current = null;    // { session, isAdmin } cuando hay acceso al área
@@ -99,11 +89,7 @@ function texts() {
 }
 
 function paintArea() {
-  const { session, isAdmin: admin } = current;
-  $('admin-badge').hidden = !admin;
-  const name = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email.split('@')[0];
-  $('hello').innerHTML = admin ? t('hello_admin') : `${t('hello')}<br><span class="accent">${esc(name)}</span>`;
-  $('area-intro').textContent = t(admin ? 'intro_admin' : 'intro');
+  $('admin-badge').hidden = !current.isAdmin;
 }
 
 function paintWaiting() {

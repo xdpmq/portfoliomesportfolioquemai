@@ -7,7 +7,7 @@ import { start, lang, h, uid, cleanName, signIcons, projectIcon } from './pagina
 
 const T = {
   ca: {
-    title: 'Perfil · PMQRIEL', h: 'Per<span class="accent">fil</span>', intro: 'Les teves dades i els teus projectes.',
+    title: 'Perfil · PMQRIEL', h: 'Per<span class="accent">fil</span>', intro: 'Les teves dades i els teus projectes.', intro_admin: 'Les teves dades i les sol·licituds d’accés.',
     avatar: 'Avatar', upload: 'Pujar imatge', remove: 'Treure', avatar_hint: 'PNG, JPG, WEBP o GIF, fins a 5 MB.',
     data: 'Dades personals', name: 'Nom', email: 'Correu', email_hint: 'Per canviar el correu, escriu-me.', save: 'Desar',
     password: 'Contrasenya', new_password: 'Contrasenya nova (mínim 8 caràcters)', repeat: 'Repeteix la contrasenya', change_password: 'Canviar contrasenya',
@@ -21,7 +21,7 @@ const T = {
     need_sql: 'Falta aplicar l’actualització de la base de dades (perfil.sql).',
   },
   es: {
-    title: 'Perfil · PMQRIEL', h: 'Per<span class="accent">fil</span>', intro: 'Tus datos y tus proyectos.',
+    title: 'Perfil · PMQRIEL', h: 'Per<span class="accent">fil</span>', intro: 'Tus datos y tus proyectos.', intro_admin: 'Tus datos y las solicitudes de acceso.',
     avatar: 'Avatar', upload: 'Subir imagen', remove: 'Quitar', avatar_hint: 'PNG, JPG, WEBP o GIF, hasta 5 MB.',
     data: 'Datos personales', name: 'Nombre', email: 'Correo', email_hint: 'Para cambiar el correo, escríbeme.', save: 'Guardar',
     password: 'Contraseña', new_password: 'Contraseña nueva (mínimo 8 caracteres)', repeat: 'Repite la contraseña', change_password: 'Cambiar contraseña',
@@ -35,7 +35,7 @@ const T = {
     need_sql: 'Falta aplicar la actualización de la base de datos (perfil.sql).',
   },
   en: {
-    title: 'Profile · PMQRIEL', h: 'Pro<span class="accent">file</span>', intro: 'Your details and your projects.',
+    title: 'Profile · PMQRIEL', h: 'Pro<span class="accent">file</span>', intro: 'Your details and your projects.', intro_admin: 'Your details and the access requests.',
     avatar: 'Avatar', upload: 'Upload image', remove: 'Remove', avatar_hint: 'PNG, JPG, WEBP or GIF, up to 5 MB.',
     data: 'Personal details', name: 'Name', email: 'Email', email_hint: 'To change your email, write to me.', save: 'Save',
     password: 'Password', new_password: 'New password (at least 8 characters)', repeat: 'Repeat the password', change_password: 'Change password',
@@ -238,7 +238,7 @@ function projectRow(p, urls) {
   const ctx = await start({ ca: T.ca.title, es: T.es.title, en: T.en.title });
   if (!ctx) return;
   user = ctx.session.user;
-  const hero = h('section', { class: 'hero area-hero' }, h('h1', { class: 'display' }), h('p', null, t('intro')));
+  const hero = h('section', { class: 'hero area-hero' }, h('h1', { class: 'display' }), h('p', null, t(ctx.isAdmin ? 'intro_admin' : 'intro')));
   hero.firstChild.innerHTML = t('h');
   const grid = h('div', { class: 'pg-grid' }, avatarSection(), dataSection(ctx.isAdmin), passwordSection());
   root.replaceChildren(hero, grid);
