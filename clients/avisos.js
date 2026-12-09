@@ -45,7 +45,7 @@ export function ding() {
   });
 }
 
-// Comptador de no llegits al títol de la pestanya: "(3) Área de clientes · PMQRIEL".
+// Comptador de no llegits al títol de la pestanya: "(3) Área de clientes · pmq".
 export function setBadge(n) {
   document.title = (n > 0 ? `(${n > 99 ? '99+' : n}) ` : '') + baseTitle();
 }

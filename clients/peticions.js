@@ -60,6 +60,8 @@ function item(r) {
       h('strong', null, r.name), ' ', h('span', { class: 'muted' }, '· ' + fmt(r.created_at) + (r.lang ? ' · ' + r.lang.toUpperCase() : '')),
       h('p', { class: 'pt-tags' }, (r.services || []).map((s) => h('span', { class: 'sol-type' }, t(s)))),
       r.services_other ? h('p', null, r.services_other) : null,
+      r.posters_desc ? h('p', null, h('b', null, t('posters') + ': '), r.posters_desc) : null,
+      r.branding_desc ? h('p', null, h('b', null, t('branding') + ': '), r.branding_desc) : null,
       r.channel_name || r.channel_desc ? h('p', null, h('b', null, t('channel') + ': '), r.channel_name || '', r.channel_desc ? h('span', { class: 'pt-desc' }, r.channel_desc) : null) : null,
       freq.length ? h('p', null, h('b', null, t('frequency') + ': '), freq.join(', ')) : null,
       h('p', { class: 'pt-contacts' }, contacts)),

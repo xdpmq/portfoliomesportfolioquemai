@@ -6,19 +6,19 @@ import { start, lang, locale, h, signIcons, projectIcon } from './pagina.js';
 
 const T = {
   ca: {
-    title: 'Setmana · PMQRIEL', h: 'Set<span class="accent">mana</span>', intro: 'Les entregues d’aquesta setmana, dia a dia.',
+    title: 'Setmana · pmq', h: 'Set<span class="accent">mana</span>', intro: 'Les entregues d’aquesta setmana, dia a dia.',
     prev: 'Setmana anterior', next: 'Setmana següent', today: 'Avui', none: 'Res', error: 'No s’han pogut carregar els encàrrecs.',
     total: (n) => (n === 1 ? '1 entrega' : `${n} entregues`), late: 'Endarrerit',
     pending: 'Pendent', in_progress: 'En curs', review: 'En revisió', delivered: 'Entregat', requested: 'Sol·licitud', rejected: 'Rebutjat',
   },
   es: {
-    title: 'Semana · PMQRIEL', h: 'Se<span class="accent">mana</span>', intro: 'Las entregas de esta semana, día a día.',
+    title: 'Semana · pmq', h: 'Se<span class="accent">mana</span>', intro: 'Las entregas de esta semana, día a día.',
     prev: 'Semana anterior', next: 'Semana siguiente', today: 'Hoy', none: 'Nada', error: 'No se han podido cargar los encargos.',
     total: (n) => (n === 1 ? '1 entrega' : `${n} entregas`), late: 'Atrasado',
     pending: 'Pendiente', in_progress: 'En curso', review: 'En revisión', delivered: 'Entregado', requested: 'Solicitud', rejected: 'Rechazado',
   },
   en: {
-    title: 'Week · PMQRIEL', h: 'We<span class="accent">ek</span>', intro: 'This week’s deliveries, day by day.',
+    title: 'Week · pmq', h: 'We<span class="accent">ek</span>', intro: 'This week’s deliveries, day by day.',
     prev: 'Previous week', next: 'Next week', today: 'Today', none: 'Nothing', error: 'Could not load the orders.',
     total: (n) => (n === 1 ? '1 delivery' : `${n} deliveries`), late: 'Overdue',
     pending: 'Pending', in_progress: 'In progress', review: 'In review', delivered: 'Delivered', requested: 'Request', rejected: 'Rejected',

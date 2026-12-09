@@ -229,4 +229,11 @@ if (box) {
   document.addEventListener('compte:canvi', () => { paint(); startChat(); });
   document.addEventListener('lang:canvi', () => { paint(); if (dlg && dlg.open) dlg.paint(); });
   window.addEventListener('storage', (e) => { if (e.key === SESSION_KEY || e.key === ROLE_KEY) paint(); });
+  // Bombolla grisa (sense sessió): obre la finestra d'Accedir en lloc d'anar a l'àrea de clients.
+  document.addEventListener('click', (e) => {
+    const fab = e.target.closest && e.target.closest('#chat-fab.off');
+    if (!fab || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    openLogin();
+  });
 }

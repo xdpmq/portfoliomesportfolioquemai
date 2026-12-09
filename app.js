@@ -254,7 +254,7 @@ function render(d) {
   const links = [
     d.email && ['mail', `mailto:${d.email}`, d.email],
     r.twitter && ['twitter', r.twitter, 'X / Twitter'],
-    disc && ['discord', null, `Discord: @${disc}`],
+    disc && ['discord', null, `Discord: ${disc}`],
     r.behance && ['behance', r.behance, 'Behance'],
     r.instagram && ['instagram', r.instagram, 'Instagram'],
     r.youtube && ['youtube', r.youtube, 'YouTube'],
@@ -262,7 +262,7 @@ function render(d) {
     ? `<a class="foot-ico" href="${safeUrl(href)}"${k === 'mail' ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(label)}" title="${esc(label)}">${I[k] || ''}</a>`
     : `<button type="button" class="foot-ico" data-copy="${esc(disc)}" aria-label="${esc(label)} · ${t('copy')}" title="${esc(label)} · ${t('copy')}">${I[k] || ''}</button>`)).join('');
   set('site-foot', `<div class="wrap foot-in">
-    <a class="logo" href="/">PMQRIEL</a>
+    <a class="logo" href="/">pmq</a>
     <nav class="foot-icons" aria-label="${t('social')}">${links}</nav>
     <small>© ${new Date().getFullYear()} Pau Montejano Curiel</small></div>`);
 }
@@ -281,7 +281,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-copy]');
     if (!b) return;
-    const v = '@' + b.dataset.copy;
+    const v = b.dataset.copy;
     const done = () => { b.dataset.tip = t('copied') + v; setTimeout(() => { delete b.dataset.tip; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, done); else done();
   });

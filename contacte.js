@@ -9,6 +9,7 @@ const T = {
     name: 'Nom', services: 'Què necessites?', contact: 'On et contacto?', pick: 'Tria una o més opcions',
     thumbnails: 'Miniatures', posters: 'Cartelleria', branding: 'Branding', other: 'Altres',
     services_other: 'Explica’m què necessites',
+    posters_desc: 'Cartelleria · breu explicació del projecte', branding_desc: 'Branding · breu explicació del projecte',
     channel_name: 'Nom del canal', channel_desc: 'Breu explicació del canal', frequency: 'Freqüència de miniatures',
     daily: 'Diària', weekly: 'Setmanal', monthly: 'Mensual', once: 'Única', frequency_other: 'Quina freqüència?',
     mail: 'Correu', twitter: 'Twitter / X', discord: 'Discord',
@@ -23,6 +24,7 @@ const T = {
     name: 'Nombre', services: '¿Qué necesitas?', contact: '¿Dónde te contacto?', pick: 'Elige una o más opciones',
     thumbnails: 'Miniaturas', posters: 'Cartelería', branding: 'Branding', other: 'Otros',
     services_other: 'Cuéntame qué necesitas',
+    posters_desc: 'Cartelería · breve explicación del proyecto', branding_desc: 'Branding · breve explicación del proyecto',
     channel_name: 'Nombre del canal', channel_desc: 'Breve explicación del canal', frequency: 'Frecuencia de miniaturas',
     daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', once: 'Única', frequency_other: '¿Qué frecuencia?',
     mail: 'Correo', twitter: 'Twitter / X', discord: 'Discord',
@@ -37,6 +39,7 @@ const T = {
     name: 'Name', services: 'What do you need?', contact: 'Where can I reach you?', pick: 'Pick one or more',
     thumbnails: 'Thumbnails', posters: 'Posters', branding: 'Branding', other: 'Other',
     services_other: 'Tell me what you need',
+    posters_desc: 'Posters · short description of the project', branding_desc: 'Branding · short description of the project',
     channel_name: 'Channel name', channel_desc: 'Short description of the channel', frequency: 'Thumbnail frequency',
     daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', once: 'One-off', frequency_other: 'Which frequency?',
     mail: 'Email', twitter: 'Twitter / X', discord: 'Discord',
@@ -113,11 +116,20 @@ function build(box) {
   const freq = multi('frequency', ['daily', 'weekly', 'monthly', 'once', 'other'], (v) => { freqOtherF.hidden = !v.includes('other'); });
   const thumbs = h('div', { class: 'cf-group', hidden: true },
     field('channel_name', chName), field('channel_desc', chDesc), field('frequency', freq), freqOtherF);
+  // Cartelleria i branding: una caixa per a cada opció marcada, amb el seu títol petit a sobre.
+  const proj = {};
+  for (const k of ['posters', 'branding']) {
+    const area = h('textarea', { name: k + '_desc', rows: 3, maxlength: 1000 });
+    const f = field(k + '_desc', area, 'cf-sub');
+    f.hidden = true;
+    proj[k] = { area, f };
+  }
   const servOther = h('input', { name: 'services_other', maxlength: 500 });
   const servOtherF = field('services_other', servOther, 'cf-sub');
   servOtherF.hidden = true;
   const services = multi('services', ['thumbnails', 'posters', 'branding', 'other'], (v) => {
     thumbs.hidden = !v.includes('thumbnails');
+    for (const k in proj) proj[k].f.hidden = !v.includes(k);
     servOtherF.hidden = !v.includes('other');
   });
 
@@ -140,7 +152,7 @@ function build(box) {
   const form = h('form', { class: 'cf', novalidate: true },
     tx('intro', 'p', { class: 'cf-intro' }),
     field('name', name),
-    field('services', services), thumbs, servOtherF,
+    field('services', services), thumbs, proj.posters.f, proj.branding.f, servOtherF,
     field('contact', contact), h('div', { class: 'cf-nets' }, NETS.map((n) => rows[n])),
     trap,
     h('div', { class: 'btns' }, send), msg);
@@ -174,6 +186,8 @@ function build(box) {
       discord: opt(cv.includes('discord'), inputs.discord),
       lang: lang(),
     };
+    // Només s'envien si s'han omplert (així una petició sense cartelleria ni branding no depèn d'aquestes columnes).
+    for (const k in proj) { const v = opt(sv.includes(k), proj[k].area); if (v) row[k + '_desc'] = v; }
     send.disabled = true; send.textContent = t('sending'); say('');
     try {
       const { sb } = await import('/clients/supabase.js');
