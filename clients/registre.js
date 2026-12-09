@@ -12,7 +12,7 @@ const T = {
     no_name: 'Escribe tu nombre.', bad_email: 'Escribe un email válido.',
     short_password: 'La contraseña necesita al menos 8 caracteres.', diff_password: 'Las contraseñas no coinciden.',
     weak_password: 'Esa contraseña es demasiado fácil. Prueba con otra más larga.',
-    done: 'Solicitud enviada. Te hemos mandado un correo para confirmar tu dirección: ábrelo. Cuando Pau acepte la solicitud, podrás entrar con tu correo y tu contraseña.',
+    done: 'Solicitud enviada. Cuando Pau la acepte, podrás entrar en el área de clientes con tu correo y tu contraseña.',
     wait: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
     error: 'No se ha podido enviar. Prueba de nuevo en un momento.', switch: 'EN',
   },
@@ -24,7 +24,7 @@ const T = {
     no_name: 'Enter your name.', bad_email: 'Enter a valid email.',
     short_password: 'The password needs at least 8 characters.', diff_password: 'The passwords do not match.',
     weak_password: 'That password is too easy to guess. Try a longer one.',
-    done: 'Request sent. We have emailed you a link to confirm your address: open it. Once Pau accepts the request, you can sign in with your email and password.',
+    done: 'Request sent. Once Pau accepts it, you can sign in to the client area with your email and password.',
     wait: 'Too many attempts in a row. Wait a few minutes and try again.',
     error: 'Could not send. Try again in a moment.', switch: 'ES',
   },
@@ -66,7 +66,7 @@ $('signup-form').addEventListener('submit', async (e) => {
     msg(t(error.status === 429 ? 'wait' : error.code === 'weak_password' ? 'weak_password' : 'error'), 'err');
     return;
   }
-  // Si Supabase no pide confirmar el correo, devuelve una sesión: la cerramos, aún no tiene acceso.
+  // Sin confirmación de correo, Supabase devuelve una sesión: la cerramos, aún no tiene acceso.
   if (data && data.session) await signOut();
   $('signup-form').reset();
   $('signup-form').querySelectorAll('input, textarea, button').forEach((el) => { el.disabled = true; });
