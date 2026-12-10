@@ -1,8 +1,8 @@
 // Biblioteca (/clients/biblioteca.html): totes les imatges dels encàrrecs que ja són a "Entregat",
 // separades per projecte. Pau veu les de tothom; cada client, les dels projectes on és (ho decideix la RLS).
-// Les imatges es guarden 30 dies des de l'entrega; després la base de dades les treu
-// (supabase/migrations/20261210040000_biblioteca.sql) i en Pau les esborra del bucket en obrir l'àrea.
-import { sb, emptyStorageTrash } from './supabase.js';
+// Només hi surten les imatges del treball (kind = 'work'), no les referències.
+// Es veuen 30 dies des de l'entrega; després la RLS les amaga (supabase/migrations/20261210040000_biblioteca.sql).
+import { sb } from './supabase.js';
 import { start, lang, locale, h, signIcons, projectIcon } from './pagina.js';
 
 export const KEEP_DAYS = 30;
@@ -16,7 +16,7 @@ const T = {
     notice: 'Cada imatge es queda aquí 30 dies des que l’encàrrec passa a “Entregat”. Passats els 30 dies s’elimina de la web, però sempre me la pots tornar a demanar.',
     all: 'Tots', none: 'Encara no hi ha imatges d’encàrrecs entregats.', error: 'No s’han pogut carregar les imatges.',
     delivered: (d) => `Entregat el ${d}`, until: (d, n) => `Es guarda fins al ${d} · ${n === 1 ? 'queda 1 dia' : `queden ${n} dies`}`,
-    today: 'S’elimina avui', download: 'Descarregar', open: 'Obrir', ref: 'Referència',
+    today: 'S’elimina avui', download: 'Descarregar', open: 'Obrir',
     count: (n) => (n === 1 ? '1 imatge' : `${n} imatges`),
   },
   es: {
@@ -26,7 +26,7 @@ const T = {
     notice: 'Cada imagen se queda aquí 30 días desde que el encargo pasa a “Entregado”. Pasados los 30 días se elimina de la web, pero siempre me la puedes volver a pedir.',
     all: 'Todos', none: 'Todavía no hay imágenes de encargos entregados.', error: 'No se han podido cargar las imágenes.',
     delivered: (d) => `Entregado el ${d}`, until: (d, n) => `Se guarda hasta el ${d} · ${n === 1 ? 'queda 1 día' : `quedan ${n} días`}`,
-    today: 'Se elimina hoy', download: 'Descargar', open: 'Abrir', ref: 'Referencia',
+    today: 'Se elimina hoy', download: 'Descargar', open: 'Abrir',
     count: (n) => (n === 1 ? '1 imagen' : `${n} imágenes`),
   },
   en: {
@@ -36,7 +36,7 @@ const T = {
     notice: 'Each image stays here for 30 days after its order moves to “Delivered”. After 30 days it is deleted from the site, but you can always ask me for it again.',
     all: 'All', none: 'There are no images from delivered orders yet.', error: 'Could not load the images.',
     delivered: (d) => `Delivered on ${d}`, until: (d, n) => `Kept until ${d} · ${n === 1 ? '1 day left' : `${n} days left`}`,
-    today: 'Deleted today', download: 'Download', open: 'Open', ref: 'Reference',
+    today: 'Deleted today', download: 'Download', open: 'Open',
     count: (n) => (n === 1 ? '1 image' : `${n} images`),
   },
 };
@@ -62,7 +62,7 @@ async function load() {
   const ids = S.orders.map((o) => o.id);
   const files = [];
   for (let i = 0; i < ids.length; i += 100) {
-    const r = await sb.from('order_files').select('id,order_id,path,name,kind,created_at').in('order_id', ids.slice(i, i + 100)).order('created_at');
+    const r = await sb.from('order_files').select('id,order_id,path,name,kind,created_at').eq('kind', 'work').in('order_id', ids.slice(i, i + 100)).order('created_at');
     if (r.error) { console.error(r.error); S.error = true; break; }
     files.push(...r.data);
   }
@@ -89,15 +89,13 @@ function tile(f) {
   if (!view) return null;
   return h('figure', { class: 'bb-tile' },
     h('a', { href: view, target: '_blank', rel: 'noopener', title: t('open') }, h('img', { src: view, alt: f.name || '', loading: 'lazy' })),
-    f.kind === 'reference' ? h('span', { class: 'bb-tag' }, t('ref')) : null,
     h('figcaption', null,
       h('span', { class: 'bb-name' }, f.name || ''),
       S.down.get(f.path) ? h('a', { class: 'pj-btn bb-dl', href: S.down.get(f.path), 'aria-label': `${t('download')} ${f.name || ''}` }, '↓') : null));
 }
 
 function orderBlock(o) {
-  // Primer el treball d'en Pau, després les referències.
-  const files = S.files.filter((f) => f.order_id === o.id).sort((a, b) => (a.kind === 'work' ? 0 : 1) - (b.kind === 'work' ? 0 : 1));
+  const files = S.files.filter((f) => f.order_id === o.id);
   const tiles = files.map(tile).filter(Boolean);
   if (!tiles.length) return null;
   const n = daysLeft(o.delivered_at);
@@ -144,7 +142,6 @@ if (root) {
     const ctx = await start({ ca: T.ca.title, es: T.es.title, en: T.en.title });
     if (!ctx) return;
     await load();
-    if (ctx.isAdmin) emptyStorageTrash().catch((e) => console.warn(e));
     let timer;
     const again = () => { clearTimeout(timer); timer = setTimeout(() => load().catch(console.error), 300); };
     sb.channel('biblioteca')
