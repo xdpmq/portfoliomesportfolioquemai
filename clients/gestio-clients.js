@@ -115,6 +115,8 @@ function row(c) {
     h('summary', { class: 'cl-sum' },
       h('span', { class: 'acc-ava cl-ava' + (url ? ' img' : ''), 'aria-hidden': 'true' }, url ? h('img', { src: url, alt: '' }) : initials(c.name)),
       h('strong', null, c.name),
+      // Etiquetes amb els projectes on és, a la dreta del nom.
+      h('span', { class: 'cl-tags' }, mine.map((p) => h('span', { class: 'cl-tag', style: p.color ? `--pc:${p.color}` : null, title: p.title }, p.title))),
       h('span', { class: 'cl-chev', 'aria-hidden': 'true' }, '▾')),
     h('div', { class: 'cl-in' },
     h('div', { class: 'cl-body' },

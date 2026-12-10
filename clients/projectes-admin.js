@@ -22,6 +22,16 @@ const T = {
     active: 'Active', paused: 'Paused', done: 'Done',
   },
 };
+// Icones dels botons (llapis i paperera), SVG en línia amb el color del text.
+const ICON = {
+  edit: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  del: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+};
+const iconBtn = (kind, label, cls, onclick) => {
+  const b = h('button', { type: 'button', class: `pa-ibtn ${cls}`, 'aria-label': label, title: label, onclick });
+  b.innerHTML = ICON[kind];
+  return b;
+};
 const lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const t = (k) => (T[lang] || T.es)[k] ?? k;
 const root = document.getElementById('projectes-admin');
@@ -54,13 +64,13 @@ function row(p) {
         h('strong', null, p.title),
         h('span', { class: `pj-pill pj-${p.status}` }, t(p.status))),
       h('p', { class: names.length ? '' : 'muted' }, names.length ? names.join(', ') : t('no_clients'))),
-    h('div', { class: 'btns pa-btns' },
-      h('button', { type: 'button', class: 'btn', onclick: () => openProjectWindow({ id: p.id }, root).catch(oops) }, t('edit')),
-      h('button', { type: 'button', class: 'btn cl-del', onclick: async (e) => {
+    h('div', { class: 'pa-btns' },
+      iconBtn('edit', `${t('edit')} ${p.title}`, '', () => openProjectWindow({ id: p.id }, root).catch(oops)),
+      iconBtn('del', `${t('del')} ${p.title}`, 'bad', async (e) => {
         const b = e.currentTarget;
         b.disabled = true;
         try { await deleteProjectById(p.id, root); } catch (err) { oops(err); } finally { b.disabled = false; }
-      } }, t('del'))));
+      })));
 }
 
 function render() {

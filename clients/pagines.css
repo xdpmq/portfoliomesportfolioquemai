@@ -236,3 +236,15 @@
 }
 #projectes-admin .pj-toast { margin-bottom: 16px; }
 .pa-icon.pg-picon { width: 44px; height: 44px; border-radius: 12px; font-size: 16px; }
+.pa-ibtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; border: 1px solid #4A4A4A; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+.pa-ibtn:hover { background: #222; border-color: var(--accent-soft); color: var(--accent-soft); }
+.pa-ibtn.bad { border-color: rgba(229, 72, 77, .6); color: #FF8F8F; }
+.pa-ibtn.bad:hover { background: rgba(229, 72, 77, .14); border-color: #E5484D; color: #FF8F8F; }
+.pa-ibtn:disabled { opacity: .5; cursor: wait; }
+.pa-ibtn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+@media (max-width: 640px) { .pa-btns { width: auto; } .sol.pa-li { flex-wrap: nowrap; } .pa-body { flex-basis: auto; } }
+
+/* Etiquetes de projectes al costat del nom del client (gestio-clients.js) */
+.cl-sum strong { flex: 0 0 auto; max-width: 60%; }
+.cl-tags { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-tag { --pc: var(--accent); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--ink); background: color-mix(in srgb, var(--pc) 22%, #1A1A1A); border: 1px solid color-mix(in srgb, var(--pc) 55%, #2E2E2E); }
