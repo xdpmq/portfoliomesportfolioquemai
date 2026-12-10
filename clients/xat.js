@@ -14,6 +14,7 @@
 import { sb } from './supabase.js';
 import { MAX_FILE, filePath, isImage, fmtSize, upsertMessage, messageKind } from './xat-utils.js';
 import { notify, setBadge, soundOn, setSound } from './avisos.js';
+import './push.js'; // manté al dia la subscripció a les notificacions push d'aquest dispositiu
 import { acceptRequest, inviteUrl, copyText } from './invitacions.js';
 
 const T = {

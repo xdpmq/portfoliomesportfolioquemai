@@ -4,6 +4,7 @@ import { sb } from './supabase.js';
 import { AVATARS } from './config.js';
 import { avatar } from './compte.js';
 import { volume, setVolume, ding, VOL_MAX } from './avisos.js';
+import * as push from './push.js';
 import { start, lang, h, uid, cleanName, signIcons, projectIcon } from './pagina.js';
 
 const T = {
@@ -20,6 +21,15 @@ const T = {
     diff_password: 'Les contrasenyes no coincideixen.', weak_password: 'Aquesta contrasenya és massa fàcil. Prova’n una de més llarga.',
     password_saved: 'Contrasenya canviada.', same_password: 'La contrasenya nova ha de ser diferent de l’actual.',
     sound: 'Volum de les notificacions',
+    push: 'Notificacions al mòbil', push_intro: 'Rep els missatges, els encàrrecs nous i els canvis d’estat en aquest dispositiu, encara que l’app estigui tancada.',
+    push_on: 'Activar en aquest dispositiu', push_off: 'Desactivar', push_test: 'Enviar-ne una de prova', install: 'Instal·lar l’app',
+    st_on: 'Activades en aquest dispositiu.', st_off: 'Desactivades en aquest dispositiu.', st_wait: 'Un moment…',
+    st_denied: 'Les notificacions estan bloquejades per a aquesta web. Torna-les a permetre a la configuració del navegador (a l’iPhone: Configuració → Notificacions → pmq).',
+    st_ios: 'A l’iPhone i a l’iPad, primer afegeix la web a la pantalla d’inici: toca Compartir i després «Afegir a la pantalla d’inici». Obre pmq des de la icona i activa-les aquí.',
+    st_unsupported: 'Aquest navegador no admet notificacions push.', st_nokey: 'Les notificacions encara no estan configurades al servidor.',
+    test_sent: 'Enviada. Hauria d’arribar d’aquí a uns segons.', test_none: 'No hi ha cap dispositiu amb les notificacions activades.',
+    key_h: 'Clau del servidor (només tu)', key_intro: 'Genera la clau i desa-la a Supabase com a secret VAPID_PRIVATE_KEY (Edge Functions → Secrets). Fes-ho un sol cop: si la canvies, cada dispositiu les haurà de tornar a activar.',
+    key_btn: 'Generar la clau', copy: 'Copiar', copied: 'Copiada', key_ok: 'Clau configurada ✓',
     need_sql: 'Falta aplicar l’actualització de la base de dades (perfil.sql).',
   },
   es: {
@@ -35,6 +45,15 @@ const T = {
     diff_password: 'Las contraseñas no coinciden.', weak_password: 'Esa contraseña es demasiado fácil. Prueba con otra más larga.',
     password_saved: 'Contraseña cambiada.', same_password: 'La contraseña nueva tiene que ser distinta de la actual.',
     sound: 'Volumen de las notificaciones',
+    push: 'Notificaciones en el móvil', push_intro: 'Recibe los mensajes, los encargos nuevos y los cambios de estado en este dispositivo, aunque la app esté cerrada.',
+    push_on: 'Activar en este dispositivo', push_off: 'Desactivar', push_test: 'Enviar una de prueba', install: 'Instalar la app',
+    st_on: 'Activadas en este dispositivo.', st_off: 'Desactivadas en este dispositivo.', st_wait: 'Un momento…',
+    st_denied: 'Las notificaciones están bloqueadas para esta web. Vuelve a permitirlas en la configuración del navegador (en el iPhone: Ajustes → Notificaciones → pmq).',
+    st_ios: 'En el iPhone y el iPad, primero añade la web a la pantalla de inicio: toca Compartir y después «Añadir a pantalla de inicio». Abre pmq desde el icono y actívalas aquí.',
+    st_unsupported: 'Este navegador no admite notificaciones push.', st_nokey: 'Las notificaciones todavía no están configuradas en el servidor.',
+    test_sent: 'Enviada. Debería llegar en unos segundos.', test_none: 'No hay ningún dispositivo con las notificaciones activadas.',
+    key_h: 'Clave del servidor (solo tú)', key_intro: 'Genera la clave y guárdala en Supabase como secreto VAPID_PRIVATE_KEY (Edge Functions → Secrets). Hazlo una sola vez: si la cambias, cada dispositivo tendrá que volver a activarlas.',
+    key_btn: 'Generar la clave', copy: 'Copiar', copied: 'Copiada', key_ok: 'Clave configurada ✓',
     need_sql: 'Falta aplicar la actualización de la base de datos (perfil.sql).',
   },
   en: {
@@ -50,6 +69,15 @@ const T = {
     diff_password: 'The passwords do not match.', weak_password: 'That password is too easy to guess. Try a longer one.',
     password_saved: 'Password changed.', same_password: 'The new password must be different from the current one.',
     sound: 'Notification volume',
+    push: 'Phone notifications', push_intro: 'Get messages, new orders and status changes on this device, even when the app is closed.',
+    push_on: 'Turn on for this device', push_off: 'Turn off', push_test: 'Send a test one', install: 'Install the app',
+    st_on: 'On for this device.', st_off: 'Off for this device.', st_wait: 'One moment…',
+    st_denied: 'Notifications are blocked for this website. Allow them again in your browser settings (on iPhone: Settings → Notifications → pmq).',
+    st_ios: 'On iPhone and iPad, first add the website to your Home Screen: tap Share, then “Add to Home Screen”. Open pmq from the icon and turn them on here.',
+    st_unsupported: 'This browser does not support push notifications.', st_nokey: 'Notifications are not set up on the server yet.',
+    test_sent: 'Sent. It should arrive in a few seconds.', test_none: 'No device has notifications turned on.',
+    key_h: 'Server key (only you)', key_intro: 'Generate the key and save it in Supabase as the VAPID_PRIVATE_KEY secret (Edge Functions → Secrets). Do it only once: if you change it, every device will need to turn them on again.',
+    key_btn: 'Generate the key', copy: 'Copy', copied: 'Copied', key_ok: 'Key set ✓',
     need_sql: 'The database update (perfil.sql) has not been applied yet.',
   },
 };
@@ -188,6 +216,67 @@ function soundSection() {
     msg);
 }
 
+// ---------- Notificacions push (app instal·lada) ----------
+// "Instal·lar l'app" a Android i a l'ordinador (a l'iPhone es fa des de Compartir → Afegir a la pantalla d'inici).
+let installEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; document.dispatchEvent(new CustomEvent('push:install')); });
+
+function pushSection(isAdmin) {
+  const msg = msgEl();
+  const state = h('p', { class: 'muted' });
+  const onBtn = h('button', { type: 'button', class: 'btn primary', hidden: true }, t('push_on'));
+  const offBtn = h('button', { type: 'button', class: 'btn', hidden: true }, t('push_off'));
+  const testBtn = h('button', { type: 'button', class: 'btn', hidden: true }, t('push_test'));
+  const installBtn = h('button', { type: 'button', class: 'btn', hidden: !installEvt }, t('install'));
+  let hasKey = null;
+  async function paint() {
+    let st;
+    try { st = await push.status(); } catch (e) { st = 'unsupported'; }
+    const key = { on: 'st_on', off: 'st_off', denied: 'st_denied', 'ios-install': 'st_ios', unsupported: 'st_unsupported' }[st];
+    state.textContent = t(st === 'off' && hasKey === false ? 'st_nokey' : key);
+    onBtn.hidden = st !== 'off' || hasKey === false;
+    offBtn.hidden = testBtn.hidden = st !== 'on';
+  }
+  const busy = async (fn) => {
+    [onBtn, offBtn, testBtn].forEach((b) => { b.disabled = true; });
+    say(msg, t('st_wait'));
+    try { await fn(); } catch (e) {
+      console.error(e);
+      say(msg, t(e && e.code === 'no-key' ? 'st_nokey' : 'error'), 'err');
+    } finally { [onBtn, offBtn, testBtn].forEach((b) => { b.disabled = false; }); await paint(); }
+  };
+  onBtn.addEventListener('click', () => busy(async () => { const r = await push.enable(); say(msg, r === 'on' ? '' : t(r === 'denied' ? 'st_denied' : 'st_off')); }));
+  offBtn.addEventListener('click', () => busy(async () => { await push.disable(); say(msg, ''); }));
+  testBtn.addEventListener('click', () => busy(async () => { const n = await push.test(); say(msg, t(n ? 'test_sent' : 'test_none'), n ? 'ok' : 'err'); }));
+  installBtn.addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; installBtn.hidden = true; });
+  document.addEventListener('push:install', () => { installBtn.hidden = false; });
+
+  const card = h('section', { class: 'pg-card' },
+    h('h2', { class: 'pg-h' }, t('push')),
+    h('p', { class: 'muted pg-intro' }, t('push_intro')),
+    state,
+    h('div', { class: 'pg-btns' }, onBtn, offBtn, testBtn, installBtn),
+    msg);
+
+  // L'admin, mentre el servidor no té clau, la pot generar aquí mateix.
+  const keyBox = h('div', { class: 'pg-push-key', hidden: true });
+  if (isAdmin) card.append(keyBox);
+  push.vapidKey().then((k) => { hasKey = !!k; }).catch(() => { hasKey = false; }).then(() => {
+    paint();
+    if (!isAdmin) return;
+    if (hasKey) { keyBox.hidden = false; keyBox.replaceChildren(h('small', { class: 'muted' }, t('key_ok'))); return; }
+    const out = h('textarea', { readonly: true, rows: 4, hidden: true, 'aria-label': 'VAPID_PRIVATE_KEY', onfocus: (e) => e.target.select() });
+    const copy = h('button', { type: 'button', class: 'pj-btn', hidden: true }, t('copy'));
+    const gen = h('button', { type: 'button', class: 'pj-btn' }, t('key_btn'));
+    gen.addEventListener('click', async () => { out.value = await push.newVapidKey(); out.hidden = copy.hidden = false; gen.hidden = true; out.focus(); });
+    copy.addEventListener('click', () => { navigator.clipboard.writeText(out.value).then(() => { copy.textContent = t('copied'); }).catch(() => out.select()); });
+    keyBox.hidden = false;
+    keyBox.replaceChildren(h('b', null, t('key_h')), h('small', { class: 'muted' }, t('key_intro')), out, h('div', { class: 'pg-btns' }, gen, copy));
+  });
+  paint();
+  return card;
+}
+
 // ---------- Projectes (clients) ----------
 async function projectsSection() {
   const sec = h('section', { class: 'pg-card pg-wide' }, h('h2', { class: 'pg-h' }, t('projects')), h('p', { class: 'muted pg-intro' }, t('projects_intro')));
@@ -268,7 +357,7 @@ function projectRow(p, urls) {
   user = ctx.session.user;
   const hero = h('section', { class: 'hero area-hero' }, h('h1', { class: 'display' }), h('p', null, t(ctx.isAdmin ? 'intro_admin' : 'intro')));
   hero.firstChild.innerHTML = t('h');
-  const grid = h('div', { class: 'pg-grid' }, avatarSection(), dataSection(ctx.isAdmin), passwordSection(), soundSection());
+  const grid = h('div', { class: 'pg-grid' }, avatarSection(), dataSection(ctx.isAdmin), passwordSection(), soundSection(), pushSection(ctx.isAdmin));
   root.replaceChildren(hero, grid);
   if (!ctx.isAdmin) grid.append(await projectsSection());
 })().catch((e) => { console.error(e); document.body.classList.add('ready'); });

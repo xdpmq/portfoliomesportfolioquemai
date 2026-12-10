@@ -324,3 +324,8 @@ if (box) {
     openLogin();
   });
 }
+
+// App instal·lable (manifest.webmanifest) i notificacions push: el service worker es registra a totes les pàgines.
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((e) => console.warn(e)));
+}

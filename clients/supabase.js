@@ -51,8 +51,17 @@ export async function myStatus() {
   return error ? 'none' : data;
 }
 
-export function signOut() {
+export async function signOut() {
   try { localStorage.removeItem(ROLE_KEY); } catch (e) {}
+  // Aquest dispositiu deixa de rebre les notificacions push del compte (clients/push.js).
+  try {
+    const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration('/'));
+    const sub = reg && reg.pushManager && (await reg.pushManager.getSubscription());
+    if (sub) {
+      await sb.rpc('delete_push_subscription', { p_endpoint: sub.endpoint });
+      await sub.unsubscribe();
+    }
+  } catch (e) {}
   return sb.auth.signOut();
 }
 
