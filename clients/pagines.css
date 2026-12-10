@@ -220,3 +220,19 @@
 .cl-in .cl-btns { align-self: flex-end; }
 @media (max-width: 640px) { .cl-in { padding-left: 20px; } }
 .cl-in .cl-body { flex: none; }
+
+/* Llista de projectes de l'admin (projectes-admin.js) */
+.pa-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sol.pa-li { align-items: center; flex-wrap: nowrap; }
+.pa-icon { flex: none; }
+.pa-body { flex: 1 1 auto; min-width: 0; }
+.pa-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pa-top strong { font-size: 18px; overflow-wrap: anywhere; }
+.pa-btns { display: flex; gap: 8px; flex: none; }
+@media (max-width: 640px) {
+  .sol.pa-li { flex-wrap: wrap; }
+  .pa-body { flex-basis: calc(100% - 64px); }
+  .pa-btns { width: 100%; }
+}
+#projectes-admin .pj-toast { margin-bottom: 16px; }
+.pa-icon.pg-picon { width: 44px; height: 44px; border-radius: 12px; font-size: 16px; }
