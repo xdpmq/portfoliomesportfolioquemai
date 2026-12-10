@@ -1,8 +1,9 @@
 // Biblioteca (/clients/biblioteca.html): totes les imatges dels encàrrecs que ja són a "Entregat",
 // separades per projecte. Pau veu les de tothom; cada client, les dels projectes on és (ho decideix la RLS).
 // Només hi surten les imatges del treball (kind = 'work'), no les referències.
-// Es veuen 30 dies des de l'entrega; després la RLS les amaga (supabase/migrations/20261210040000_biblioteca.sql).
-import { sb } from './supabase.js';
+// Es guarden 30 dies des de l'entrega; després la base de dades les treu (supabase/migrations/20261210040000_biblioteca.sql)
+// i en Pau les esborra del bucket en obrir l'àrea. Les miniatures del portfolio (images/, content/) no es toquen mai.
+import { sb, emptyStorageTrash } from './supabase.js';
 import { start, lang, locale, h, signIcons, projectIcon } from './pagina.js';
 
 export const KEEP_DAYS = 30;
@@ -142,6 +143,7 @@ if (root) {
     const ctx = await start({ ca: T.ca.title, es: T.es.title, en: T.en.title });
     if (!ctx) return;
     await load();
+    if (ctx.isAdmin) emptyStorageTrash().catch((e) => console.warn(e));
     let timer;
     const again = () => { clearTimeout(timer); timer = setTimeout(() => load().catch(console.error), 300); };
     sb.channel('biblioteca')

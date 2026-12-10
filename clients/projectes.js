@@ -6,7 +6,7 @@
 // - Un proyecto puede tener varios clientes (public.project_clients), una imagen y un color.
 // - Aviso con sonido cuando otra persona crea un encargo (clients/avisos.js).
 // Se monta cuando /clients/index.html lanza 'area:ready' ({ session, isAdmin }).
-import { sb } from './supabase.js';
+import { sb, emptyStorageTrash } from './supabase.js';
 import { notify } from './avisos.js';
 
 export const COLS = ['pending', 'in_progress', 'review', 'delivered'];
@@ -842,6 +842,7 @@ export async function mount(root, { isAdmin = false, userId = null } = {}) {
   document.addEventListener('clients:changed', reload);
   document.addEventListener('orders:changed', (e) => { if (e.detail?.from !== 'tablero') reload(); });
   await load();
+  if (isAdmin) emptyStorageTrash().catch((e) => console.warn(e));
   // /clients/?encarrec=<id> (des del calendari setmanal) obre aquest encàrrec.
   const want = new URLSearchParams(location.search).get('encarrec');
   if (want && byId(S.orders, want)) openModal({ mode: 'view', id: want });
