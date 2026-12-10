@@ -20,7 +20,7 @@ export async function start(titles) {
   if (globalThis.SiteLang) SiteLang.picker(document.getElementById('lang'), () => location.reload());
   const { data } = await sb.auth.getSession();
   const session = data.session;
-  if (!session) { location.replace('/clients/'); return null; }
+  if (!session) { rememberRole(null); location.replace(`/?accedir&tornar=${encodeURIComponent(location.pathname + location.search)}`); return null; }
   const status = await myStatus();
   rememberRole(status);
   if (status !== 'admin' && status !== 'client') { location.replace('/clients/'); return null; }

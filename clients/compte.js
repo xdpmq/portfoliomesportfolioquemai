@@ -18,6 +18,7 @@ const T = {
     rejected: 'La teva sol·licitud no s’ha acceptat. Si creus que és un error, escriu-me a través de la web.',
     none: 'Aquest compte encara no té accés a l’àrea de clients.',
     home: 'Inici', profile: 'Perfil', orders: 'Encàrrecs', week: 'Setmana', library: 'Biblioteca', logout: 'Tancar sessió', menu: 'El meu compte',
+    link_error: 'L’enllaç ha caducat o ja s’ha fet servir. Entra o demana’n un de nou.',
   },
   es: {
     login: 'Acceder', intro: 'Entra con tu correo y tu contraseña.', email: 'Correo', password: 'Contraseña',
@@ -31,6 +32,7 @@ const T = {
     rejected: 'Tu solicitud no ha sido aceptada. Si crees que es un error, escríbeme a través de la web.',
     none: 'Esta cuenta todavía no tiene acceso al área de clientes.',
     home: 'Inicio', profile: 'Perfil', orders: 'Encargos', week: 'Semana', library: 'Biblioteca', logout: 'Cerrar sesión', menu: 'Mi cuenta',
+    link_error: 'El enlace ha caducado o ya se ha usado. Entra o pide uno nuevo.',
   },
   en: {
     login: 'Log in', intro: 'Sign in with your email and password.', email: 'Email', password: 'Password',
@@ -44,6 +46,7 @@ const T = {
     rejected: 'Your request was not accepted. If you think this is a mistake, get in touch through the website.',
     none: 'This account does not have access to the client area yet.',
     home: 'Home', profile: 'Profile', orders: 'Orders', week: 'Week', library: 'Library', logout: 'Sign out', menu: 'My account',
+    link_error: 'This link has expired or was already used. Sign in or ask for a new one.',
   },
 };
 const lang = () => (globalThis.SiteLang ? SiteLang.get() : 'es');
@@ -80,6 +83,19 @@ export function avatar(u, cls = 'acc-ava') {
     url ? h('img', { src: url, alt: '' }) : initials(displayName(u)));
 }
 
+// ---------- /?accedir: obre la finestra d'Accedir en carregar la pàgina ----------
+// /?accedir&tornar=/clients/... torna a aquella pàgina de l'àrea després d'entrar.
+// Només s'accepten camins de l'àrea de clients (res de fora de la web).
+export const safeNext = (v) => (typeof v === 'string' && /^\/clients\/[\w\-.\/?=&%]*$/.test(v) && !v.includes('//') ? v : '');
+const params = new URLSearchParams(location.search);
+const askLogin = params.has('accedir');
+const linkExpired = params.get('accedir') === 'caducat';
+const next = safeNext(params.get('tornar') || '');
+if (askLogin) {
+  params.delete('accedir'); params.delete('tornar');
+  history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
+}
+
 // ---------- Finestra per iniciar sessió ----------
 let dlg;
 function loginDialog() {
@@ -112,7 +128,8 @@ function loginDialog() {
       pass.value = '';
       rememberRole(status); // torna a pintar la capçalera (event compte:canvi)
       dlg.close();
-      // A la pàgina d'entrar de l'àrea, ja s'encarrega clients.js de mostrar el tauler.
+      // Si s'hi havia arribat des d'una pàgina de l'àrea (/?accedir&tornar=...), s'hi torna.
+      if (next) location.href = next;
     } catch (err) {
       console.error(err);
       say(t('error'), 'err');
@@ -136,6 +153,7 @@ function loginDialog() {
   form.append(lEmail, email, lPass, pass, send, msg, h('p', { class: 'login-links' }, forgot, signup));
   dlg = h('dialog', { class: 'acc-dlg', 'aria-labelledby': 'acc-title' }, close, title, intro, form);
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // clic fora
+  dlg.say = say;
   dlg.paint = () => {
     title.textContent = t('login'); intro.textContent = t('intro');
     lEmail.textContent = t('email'); lPass.textContent = t('password');
@@ -165,7 +183,7 @@ function paint() {
   if (!u) {
     // A la pàgina d'entrar de l'àrea ja hi ha el formulari: no cal el botó.
     if (page === 'clients') { box.replaceChildren(); return; }
-    box.replaceChildren(h('a', { class: 'btn primary nav-login', href: '/clients/', onclick: (e) => { e.preventDefault(); openLogin(); } }, t('login')));
+    box.replaceChildren(h('a', { class: 'btn primary nav-login', href: '/?accedir', onclick: (e) => { e.preventDefault(); openLogin(); } }, t('login')));
     return;
   }
   const here = location.pathname.replace(/index\.html$/, '');
@@ -231,6 +249,10 @@ if (box) {
   document.addEventListener('compte:canvi', () => { paint(); startChat(); });
   document.addEventListener('lang:canvi', () => { paint(); if (dlg && dlg.open) dlg.paint(); });
   window.addEventListener('storage', (e) => { if (e.key === SESSION_KEY || e.key === ROLE_KEY) paint(); });
+  if (askLogin) {
+    if (currentUser()) { if (next) location.replace(next); }
+    else { openLogin(); if (linkExpired) dlg.say(t('link_error'), 'err'); }
+  }
   // Bombolla grisa (sense sessió): obre la finestra d'Accedir en lloc d'anar a l'àrea de clients.
   document.addEventListener('click', (e) => {
     const fab = e.target.closest && e.target.closest('#chat-fab.off');

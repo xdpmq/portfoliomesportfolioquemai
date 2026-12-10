@@ -17,7 +17,7 @@ const T = {
     notice: 'Cada imatge es queda aquí 30 dies des que l’encàrrec passa a “Entregat”. Passats els 30 dies s’elimina de la web, però sempre me la pots tornar a demanar.',
     all: 'Tots', none: 'Encara no hi ha imatges d’encàrrecs entregats.', error: 'No s’han pogut carregar les imatges.',
     delivered: (d) => `Entregat el ${d}`, until: (d, n) => `Es guarda fins al ${d} · ${n === 1 ? 'queda 1 dia' : `queden ${n} dies`}`,
-    today: 'S’elimina avui', download: 'Descarregar', open: 'Obrir',
+    today: 'S’elimina avui', download: 'Descarregar', open: 'Veure més gran', close: 'Tancar', prev: 'Anterior', next: 'Següent',
     count: (n) => (n === 1 ? '1 imatge' : `${n} imatges`),
   },
   es: {
@@ -27,7 +27,7 @@ const T = {
     notice: 'Cada imagen se queda aquí 30 días desde que el encargo pasa a “Entregado”. Pasados los 30 días se elimina de la web, pero siempre me la puedes volver a pedir.',
     all: 'Todos', none: 'Todavía no hay imágenes de encargos entregados.', error: 'No se han podido cargar las imágenes.',
     delivered: (d) => `Entregado el ${d}`, until: (d, n) => `Se guarda hasta el ${d} · ${n === 1 ? 'queda 1 día' : `quedan ${n} días`}`,
-    today: 'Se elimina hoy', download: 'Descargar', open: 'Abrir',
+    today: 'Se elimina hoy', download: 'Descargar', open: 'Ver más grande', close: 'Cerrar', prev: 'Anterior', next: 'Siguiente',
     count: (n) => (n === 1 ? '1 imagen' : `${n} imágenes`),
   },
   en: {
@@ -37,7 +37,7 @@ const T = {
     notice: 'Each image stays here for 30 days after its order moves to “Delivered”. After 30 days it is deleted from the site, but you can always ask me for it again.',
     all: 'All', none: 'There are no images from delivered orders yet.', error: 'Could not load the images.',
     delivered: (d) => `Delivered on ${d}`, until: (d, n) => `Kept until ${d} · ${n === 1 ? '1 day left' : `${n} days left`}`,
-    today: 'Deleted today', download: 'Download', open: 'Open',
+    today: 'Deleted today', download: 'Download', open: 'View larger', close: 'Close', prev: 'Previous', next: 'Next',
     count: (n) => (n === 1 ? '1 image' : `${n} images`),
   },
 };
@@ -88,11 +88,61 @@ const fmt = (d) => new Date(d).toLocaleDateString(locale, { day: 'numeric', mont
 function tile(f) {
   const view = S.view.get(f.path);
   if (!view) return null;
-  return h('figure', { class: 'bb-tile' },
-    h('a', { href: view, target: '_blank', rel: 'noopener', title: t('open') }, h('img', { src: view, alt: f.name || '', loading: 'lazy' })),
+  return h('figure', { class: 'bb-tile', 'data-id': f.id },
+    h('button', { type: 'button', class: 'bb-open', title: t('open'), 'aria-label': `${t('open')}: ${f.name || ''}`, onclick: () => openViewer(f) },
+      h('img', { src: view, alt: f.name || '', loading: 'lazy' })),
     h('figcaption', null,
       h('span', { class: 'bb-name' }, f.name || ''),
       S.down.get(f.path) ? h('a', { class: 'pj-btn bb-dl', href: S.down.get(f.path), 'aria-label': `${t('download')} ${f.name || ''}` }, '↓') : null));
+}
+
+// ---------- Visor: la imatge més gran, en una finestra dins de la mateixa pàgina ----------
+let viewer;
+function shown() {
+  // Les imatges en l'ordre en què surten a la pàgina (amb el filtre de projecte aplicat).
+  const ids = [...root.querySelectorAll('.bb-tile')].map((el) => el.dataset.id);
+  return ids.map((id) => S.files.find((f) => f.id === id)).filter(Boolean);
+}
+function openViewer(f) {
+  if (!viewer) {
+    viewer = h('dialog', { class: 'bb-viewer', 'aria-label': t('open') });
+    viewer.addEventListener('click', (e) => {
+      if (e.target === viewer || e.target.classList.contains('bb-stage')) viewer.close();
+    });
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+    viewer.addEventListener('close', () => { document.body.style.overflow = ''; });
+    document.body.append(viewer);
+  }
+  viewer.current = f;
+  paintViewer();
+  if (!viewer.open) { viewer.showModal(); document.body.style.overflow = 'hidden'; }
+}
+function step(n) {
+  const list = shown();
+  if (list.length < 2) return;
+  const i = list.findIndex((x) => x.id === viewer.current.id);
+  viewer.current = list[(i + n + list.length) % list.length];
+  paintViewer();
+}
+function paintViewer() {
+  const f = viewer.current;
+  const o = S.orders.find((x) => x.id === f.order_id) || {};
+  const p = S.projects.get(o.project_id) || {};
+  const many = shown().length > 1;
+  const dl = S.down.get(f.path);
+  viewer.replaceChildren(
+    h('div', { class: 'bb-stage' },
+      many ? h('button', { type: 'button', class: 'bb-nav prev', 'aria-label': t('prev'), onclick: () => step(-1) }, '‹') : null,
+      h('img', { src: S.view.get(f.path), alt: f.name || '' }),
+      many ? h('button', { type: 'button', class: 'bb-nav next', 'aria-label': t('next'), onclick: () => step(1) }, '›') : null),
+    h('div', { class: 'bb-vbar' },
+      h('span', { class: 'bb-vinfo' }, h('b', null, f.name || ''), h('span', { class: 'muted' }, [p.title, o.title].filter(Boolean).join(' · '))),
+      dl ? h('a', { class: 'pj-btn', href: dl }, '↓ ' + t('download')) : null,
+      h('button', { type: 'button', class: 'pj-btn bb-x', 'aria-label': t('close'), onclick: () => viewer.close() }, '×')));
+  viewer.querySelector('.bb-x').focus();
 }
 
 function orderBlock(o) {
