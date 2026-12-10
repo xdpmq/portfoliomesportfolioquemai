@@ -1,12 +1,13 @@
-// Peticions de clients nous enviades des del formulari de Contacte de la portada (només admin),
-// a section#peticions del perfil. Pau les marca com a fetes (arxivades) o les esborra. Les noves arriben en directe.
+// Sol·licituds de client enviades des del formulari de Contacte de la portada (només admin),
+// a section#peticions del perfil. Pau les accepta (enllaç per crear el compte), les marca com a fetes o les esborra.
+// Les noves arriben en directe; l'avís amb so el fa el xat de Notificacions (xat.js).
 import { sb } from './supabase.js';
-import { notify } from './avisos.js';
+import { acceptRequest, inviteUrl, copyText } from './invitacions.js';
 
 const T = {
   ca: {
-    title: 'Peticions de la web', none: 'No hi ha peticions noves.', done: 'Fet', del: 'Esborrar',
-    confirm_del: 'Vols esborrar aquesta petició?', error: 'No s’ha pogut desar. Torna-ho a provar.', new_one: 'Petició nova des de la web',
+    title: 'Sol·licituds de client', none: 'No hi ha sol·licituds noves.', done: 'Fet', del: 'Esborrar',
+    confirm_del: 'Vols esborrar aquesta sol·licitud?', error: 'No s’ha pogut desar. Torna-ho a provar.',
     show_done: 'Veure les fetes', hide_done: 'Amagar les fetes', reopen: 'Tornar a obrir',
     thumbnails: 'Miniatures', posters: 'Cartelleria', branding: 'Branding', other: 'Altres',
     daily: 'Diària', weekly: 'Setmanal', monthly: 'Mensual', once: 'Única',
@@ -14,8 +15,8 @@ const T = {
     accept: 'Acceptar', invite: 'Enllaç per crear el compte', copy: 'Copiar', copied: 'Copiat!', used: 'Compte creat',
   },
   es: {
-    title: 'Peticiones de la web', none: 'No hay peticiones nuevas.', done: 'Hecho', del: 'Borrar',
-    confirm_del: '¿Borrar esta petición?', error: 'No se ha podido guardar. Prueba otra vez.', new_one: 'Petición nueva desde la web',
+    title: 'Solicitudes de cliente', none: 'No hay solicitudes nuevas.', done: 'Hecho', del: 'Borrar',
+    confirm_del: '¿Borrar esta solicitud?', error: 'No se ha podido guardar. Prueba otra vez.',
     show_done: 'Ver las hechas', hide_done: 'Ocultar las hechas', reopen: 'Volver a abrir',
     thumbnails: 'Miniaturas', posters: 'Cartelería', branding: 'Branding', other: 'Otros',
     daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', once: 'Única',
@@ -23,8 +24,8 @@ const T = {
     accept: 'Aceptar', invite: 'Enlace para crear la cuenta', copy: 'Copiar', copied: '¡Copiado!', used: 'Cuenta creada',
   },
   en: {
-    title: 'Website requests', none: 'No new requests.', done: 'Done', del: 'Delete',
-    confirm_del: 'Delete this request?', error: 'Could not save. Try again.', new_one: 'New request from the website',
+    title: 'Client requests', none: 'No new requests.', done: 'Done', del: 'Delete',
+    confirm_del: 'Delete this request?', error: 'Could not save. Try again.',
     show_done: 'Show done', hide_done: 'Hide done', reopen: 'Reopen',
     thumbnails: 'Thumbnails', posters: 'Posters', branding: 'Branding', other: 'Other',
     daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', once: 'One-off',
@@ -37,7 +38,6 @@ const t = (k) => (T[lang] || T.es)[k] ?? k;
 const root = document.getElementById('peticions');
 let list = [];
 let invites = {}; // request_id → invitació (public.invites)
-const inviteUrl = (token) => `${location.origin}/clients/registre.html?i=${token}`;
 let showDone = false;
 
 function h(tag, attrs, ...kids) {
@@ -94,8 +94,7 @@ function inviteBox(inv) {
   if (inv.used_at) return h('p', { class: 'pt-invite' }, h('b', null, t('used')));
   const url = inviteUrl(inv.token);
   const copy = h('button', { type: 'button', class: 'btn', onclick: () => {
-    const ok = () => { copy.textContent = t('copied'); setTimeout(() => { copy.textContent = t('copy'); }, 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, () => field.select()); else field.select();
+    copyText(url, field, () => { copy.textContent = t('copied'); setTimeout(() => { copy.textContent = t('copy'); }, 1600); });
   } }, t('copy'));
   const field = h('input', { type: 'text', readonly: '', value: url, 'aria-label': t('invite'), onfocus: (e) => e.target.select() });
   return h('div', { class: 'pt-invite' }, h('b', null, t('invite')), h('div', { class: 'pt-invite-row' }, field, copy));
@@ -104,10 +103,7 @@ function inviteBox(inv) {
 // Acceptar: crea la invitació (amb el nom i el correu de la petició) i la dona per feta.
 async function accept(r, btn) {
   btn.disabled = true;
-  const { data, error } = await sb.from('invites').insert({ request_id: r.id, name: r.name || '', email: r.email || null }).select().single();
-  if (error) { console.error(error); btn.disabled = false; alert(t('error')); return; }
-  invites[r.id] = data;
-  if (r.status !== 'done') await sb.from('contact_requests').update({ status: 'done' }).eq('id', r.id);
+  try { invites[r.id] = await acceptRequest(r); } catch (error) { console.error(error); btn.disabled = false; alert(t('error')); return; }
   list = list.map((x) => (x.id === r.id ? { ...x, status: 'done' } : x));
   showDone = true;
   render();
@@ -138,11 +134,17 @@ async function load() {
   if (inv.error) console.error(inv.error);
   invites = Object.fromEntries((inv.data || []).filter((i) => i.request_id).map((i) => [i.request_id, i]));
   render();
+  // Acceptada des del xat de Notificacions: es mostra l'enllaç també aquí.
+  document.addEventListener('peticions:canvi', (e) => {
+    const d = e.detail || {};
+    if (!d.requestId || !d.invite) return;
+    invites[d.requestId] = d.invite;
+    list = list.map((x) => (x.id === d.requestId ? { ...x, status: 'done' } : x));
+    showDone = true;
+    render();
+  });
   sb.channel('peticions')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_requests' }, (p) => {
-      if (p.eventType === 'INSERT') {
-        notify({ title: t('new_one'), body: `${p.new.name || ''} · ${(p.new.services || []).map(t).join(', ')}`, icon: '✉', onclick: () => root.scrollIntoView({ behavior: 'smooth' }) });
-      }
       if (p.eventType === 'DELETE') list = list.filter((r) => r.id !== p.old.id);
       else list = [p.new, ...list.filter((r) => r.id !== p.new.id)].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
       render();

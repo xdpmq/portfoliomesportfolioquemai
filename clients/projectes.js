@@ -7,7 +7,6 @@
 // - Aviso con sonido cuando otra persona crea un encargo (clients/avisos.js).
 // Se monta cuando /clients/index.html lanza 'area:ready' ({ session, isAdmin }).
 import { sb, emptyStorageTrash } from './supabase.js';
-import { notify } from './avisos.js';
 
 export const COLS = ['pending', 'in_progress', 'review', 'delivered'];
 const BUCKET = 'project-files';
@@ -826,17 +825,24 @@ function bind(root) {
   });
 }
 
-// Aviso con sonido cuando otra persona crea un encargo.
-function onOrderEvent(e) {
-  if (e.eventType !== 'INSERT' || !e.new || e.new.created_by === S.uid) return;
-  const o = e.new;
-  const p = projOf(o);
-  notify({
-    title: `${t('new_order_notif')} · ${p.title || ''}`,
-    body: o.title,
-    icon: initials(p.title), color: p.color,
-    onclick: () => { setTimeout(() => byId(S.orders, o.id) && openModal({ mode: 'view', id: o.id }), 400); },
-  });
+// Els avisos amb so dels encàrrecs nous i dels canvis d'estat els fa el xat de Notificacions (xat.js),
+// que en clicar-los envia 'encarrec:obrir'. Si l'encàrrec encara no s'ha carregat, es torna a carregar.
+async function openOrderById(id) {
+  if (!id) return;
+  if (!byId(S.orders, id)) await load();
+  if (byId(S.orders, id)) openModal({ mode: 'view', id });
+}
+
+// /clients/?nou&data=AAAA-MM-DD&hora=HH:MM (des del calendari setmanal): encàrrec nou amb la data i l'hora posades.
+export function newFromUrl(params, now = today()) {
+  if (!params.has('nou')) return null;
+  const d = params.get('data') || '';
+  const hr = params.get('hora') || '';
+  const m = { mode: 'new' };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) m.due_date = d;
+  if (/^\d{2}:\d{2}$/.test(hr)) m.due_time = hr;
+  if (params.get('projecte')) m.project_id = params.get('projecte');
+  return m;
 }
 
 export async function mount(root, { isAdmin = false, userId = null } = {}) {
@@ -850,11 +856,20 @@ export async function mount(root, { isAdmin = false, userId = null } = {}) {
   document.addEventListener('orders:changed', (e) => { if (e.detail?.from !== 'tablero') reload(); });
   await load();
   if (isAdmin) emptyStorageTrash().catch((e) => console.warn(e));
-  // /clients/?encarrec=<id> (des del calendari setmanal) obre aquest encàrrec.
-  const want = new URLSearchParams(location.search).get('encarrec');
+  // /clients/?encarrec=<id> (des del calendari setmanal o de les notificacions) obre aquest encàrrec.
+  const params = new URLSearchParams(location.search);
+  const want = params.get('encarrec');
   if (want && byId(S.orders, want)) openModal({ mode: 'view', id: want });
+  const fresh = newFromUrl(params);
+  if (fresh) {
+    openModal(fresh);
+    // Es treu de l'adreça perquè en tornar a carregar no s'obri un altre cop.
+    ['nou', 'data', 'hora', 'projecte'].forEach((k) => params.delete(k));
+    history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
+  }
+  document.addEventListener('encarrec:obrir', (e) => openOrderById(e.detail && e.detail.id).catch(fail));
   sb.channel('tablero')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (e) => { onOrderEvent(e); reload(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, reload)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, reload)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'project_clients' }, reload)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'order_files' }, reload)
