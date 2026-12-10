@@ -64,3 +64,15 @@ export function rememberRole(status) {
   } catch (e) {}
   document.dispatchEvent(new CustomEvent('compte:canvi'));
 }
+
+// Només l'admin: esborra del bucket les imatges caducades que la base de dades ha deixat a
+// public.storage_trash (Storage no deixa esborrar fitxers des de SQL). Si la taula encara no hi és, no fa res.
+export async function emptyStorageTrash() {
+  const { data, error } = await sb.from('storage_trash').select('path').limit(500);
+  if (error || !data || !data.length) return 0;
+  const paths = data.map((r) => r.path);
+  const rm = await sb.storage.from('project-files').remove(paths);
+  if (rm.error) { console.warn(rm.error); return 0; }
+  await sb.from('storage_trash').delete().in('path', paths);
+  return paths.length;
+}

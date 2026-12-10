@@ -164,9 +164,6 @@ select.pj-pill { min-height: 28px; padding: 2px 8px; border-radius: 999px; borde
 .pj-field { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); border: 0; padding: 0; margin: 0; min-width: 0; }
 .pj-field legend { padding: 0; margin-bottom: 8px; }
 .pj-icons, .pj-colors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.pj-icon-pick { width: 38px; height: 38px; border: 1px solid #333; border-radius: 8px; background: #1A1A1A; font-size: 18px; }
-.pj-icon-pick.on, .pj-icon-pick:hover { border-color: var(--accent-soft); background: #222; }
-.pj-icon-input { width: 150px; }
 .pj-color-pick { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; background: var(--pc); box-shadow: inset 0 0 0 2px #151515; }
 .pj-color-pick.on { border-color: var(--ink); }
 .pj-colors input[type="color"] { width: 44px; height: 34px; padding: 2px; }

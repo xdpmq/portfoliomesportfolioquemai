@@ -3,10 +3,10 @@
 // - Columnas por estado. Pau arrastra las tarjetas de una columna a otra.
 // - Clic en una tarjeta: ventana con título, tipo y briefing editables, referencias e imágenes del trabajo.
 // - "Pedir encargo" (cliente) entra directamente en Pendiente. Solo se aprueban los registros de clientes nuevos.
-// - Un proyecto puede tener varios clientes (public.project_clients), un icono y un color.
+// - Un proyecto puede tener varios clientes (public.project_clients), una imagen y un color.
 // - Aviso con sonido cuando otra persona crea un encargo (clients/avisos.js).
 // Se monta cuando /clients/index.html lanza 'area:ready' ({ session, isAdmin }).
-import { sb } from './supabase.js';
+import { sb, emptyStorageTrash } from './supabase.js';
 import { notify } from './avisos.js';
 
 export const COLS = ['pending', 'in_progress', 'review', 'delivered'];
@@ -37,9 +37,10 @@ const L = {
     saved: 'Desat.', sent: 'Sol·licitud enviada. En Pau la veurà al seu tauler.', err: 'No s’ha pogut desar: ',
     too_big: 'Passa de 50 MB:', need_project: 'Primer cal un projecte.', created_by_you: 'Creat per tu',
     order_sent: 'Encàrrec creat. Ja és a Pendent.', edit_project: 'Editar projecte', icon: 'Icona', color: 'Color',
-    icon_ph: 'Emoji o 1-2 lletres', clients_of: 'Clients del projecte', pick_client: 'Tria com a mínim un client.',
+    clients_of: 'Clients del projecte', pick_client: 'Tria com a mínim un client.',
     new_order_notif: 'Encàrrec nou', chat: 'Xat', no_clients: 'Sense clients', edit: 'Editar',
     upload_icon: 'Pujar imatge', remove_icon: 'Treure imatge',
+    expiry_note: (d) => `Les imatges d’aquest encàrrec es guarden a la Biblioteca fins al ${d}. Després s’eliminen, però sempre me les pots tornar a demanar.`,
   },
   es: {
     pending: 'Pendiente', in_progress: 'En curso', review: 'En revisión', delivered: 'Entregado',
@@ -64,9 +65,10 @@ const L = {
     saved: 'Guardado.', sent: 'Solicitud enviada. Pau la verá en su tablero.', err: 'No se ha podido guardar: ',
     too_big: 'Pasa de 50 MB:', need_project: 'Primero hace falta un proyecto.', created_by_you: 'Creado por ti',
     order_sent: 'Encargo creado. Ya está en Pendiente.', edit_project: 'Editar proyecto', icon: 'Icono', color: 'Color',
-    icon_ph: 'Emoji o 1-2 letras', clients_of: 'Clientes del proyecto', pick_client: 'Elige al menos un cliente.',
+    clients_of: 'Clientes del proyecto', pick_client: 'Elige al menos un cliente.',
     new_order_notif: 'Encargo nuevo', chat: 'Chat', no_clients: 'Sin clientes', edit: 'Editar',
     upload_icon: 'Subir imagen', remove_icon: 'Quitar imagen',
+    expiry_note: (d) => `Las imágenes de este encargo se guardan en la Biblioteca hasta el ${d}. Después se eliminan, pero siempre me las puedes volver a pedir.`,
   },
   en: {
     pending: 'Pending', in_progress: 'In progress', review: 'In review', delivered: 'Delivered',
@@ -91,9 +93,10 @@ const L = {
     saved: 'Saved.', sent: 'Request sent. Pau will see it on the board.', err: 'Could not save: ',
     too_big: 'Over 50 MB:', need_project: 'You need a project first.', created_by_you: 'Created by you',
     order_sent: 'Order created. It is now in Pending.', edit_project: 'Edit project', icon: 'Icon', color: 'Colour',
-    icon_ph: 'Emoji or 1-2 letters', clients_of: 'Project clients', pick_client: 'Pick at least one client.',
+    clients_of: 'Project clients', pick_client: 'Pick at least one client.',
     new_order_notif: 'New order', chat: 'Chat', no_clients: 'No clients', edit: 'Edit',
     upload_icon: 'Upload image', remove_icon: 'Remove image',
+    expiry_note: (d) => `This order’s images are kept in the Library until ${d}. After that they are deleted, but you can always ask me for them again.`,
   },
 };
 // L'idioma el decideix /lang.js (SiteLang): ca, es o en.
@@ -137,12 +140,14 @@ const clientsOf = (p) => S.links.filter((l) => l.project_id === p.id).map((l) =>
 const clientOf = (p) => ({ name: clientsOf(p).map((c) => c.name).join(', ') });
 const hasClient = (p, id) => S.links.some((l) => l.project_id === p.id && l.client_id === id);
 export const PROJECT_COLORS = ['#1231C2', '#8FA2FF', '#E5484D', '#FF9F43', '#F2CF5B', '#2FBF71', '#14B8A6', '#D49BFF', '#FF7BB0', '#9E9E9E'];
-export const PROJECT_ICONS = ['🎮', '🎬', '📺', '🎨', '🎵', '📸', '⚽', '🏆', '🚀', '⭐', '🔥', '💡'];
 const pStyle = (p) => (p && p.color ? ` style="--pc:${esc(p.color)}"` : '');
-// Icona d'un projecte: imatge (icon_path, URL signada) o emoji/lletres.
+// Icona d'un projecte: imatge (icon_path, URL signada) o, si no en té, les inicials sobre el seu color.
 const iconUrl = (p) => (p && p.icon_path ? S.urls.get(p.icon_path) : '') || '';
 const pIcon = (p, cls = 'pj-picon', url = iconUrl(p)) => `<span class="${cls}${url ? ' img' : ''}"${pStyle(p)}>${url
-  ? `<img src="${esc(url)}" alt="">` : esc(p.icon || initials(p.title))}</span>`;
+  ? `<img src="${esc(url)}" alt="">` : esc(initials(p.title))}</span>`;
+// Les imatges d'un encàrrec entregat es guarden 30 dies (supabase/migrations/20261210040000_biblioteca.sql).
+export const KEEP_DAYS = 30;
+export const expiryOf = (o) => new Date(new Date(o.delivered_at).getTime() + KEEP_DAYS * 864e5).toISOString();
 const typeOf = (o) => byId(S.types, o.type_id);
 const filesOf = (o, kind) => S.files.filter((f) => f.order_id === o.id && (!kind || f.kind === kind));
 
@@ -378,7 +383,7 @@ function dialog() {
   dlg.addEventListener('close', () => { for (const u of S.modal?.previews || []) URL.revokeObjectURL(u.url); S.modal = null; });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); else onModalClick(e).catch(fail); });
   dlg.addEventListener('change', (e) => onModalChange(e).catch(fail));
-  dlg.addEventListener('input', (e) => { if (S.modal?.mode === 'project' && ['title', 'icon', 'color'].includes(e.target.name)) paintProjectPreview(); });
+  dlg.addEventListener('input', (e) => { if (S.modal?.mode === 'project' && ['title', 'color'].includes(e.target.name)) paintProjectPreview(); });
   dlg.addEventListener('submit', (e) => { e.preventDefault(); onModalSubmit(e).catch(fail); });
   return dlg;
 }
@@ -435,7 +440,8 @@ function drawModal() {
     head = esc(p.title || '');
     const note = o.status === 'requested' ? (S.admin ? '' : t('req_note'))
       : o.status === 'rejected' ? t('rej_note')
-        : o.status === 'review' && !S.admin ? t('review_note') : '';
+        : o.status === 'review' && !S.admin ? t('review_note')
+          : o.status === 'delivered' && o.delivered_at && filesOf(o).length ? t('expiry_note')(fmtDate(expiryOf(o))) : '';
     body = `
       ${note ? `<p class="pj-modal-msg">${note}</p>` : ''}
       <label>${t('title')}<input name="title" required maxlength="120" value="${esc(o.title)}"${editable ? '' : ' readonly'}></label>
@@ -472,11 +478,9 @@ function drawModal() {
     const chosen = d.clients || (m.id ? clientsOf(p).map((c) => c.id) : (S.client ? [S.client] : []));
     head = m.id ? t('edit_project') : t('add_project').replace('+ ', '');
     const img = projectImg(m, p);
-    body = `<div class="pj-proj-preview"${pStyle({ color })}>${pIcon({ icon: val('icon'), title: val('title') || '?', color }, 'pj-picon lg', img)}<b>${esc(val('title') || '…')}</b></div>
+    body = `<div class="pj-proj-preview"${pStyle({ color })}>${pIcon({ title: val('title') || '?', color }, 'pj-picon lg', img)}<b>${esc(val('title') || '…')}</b></div>
       <label>${t('title')}<input name="title" required maxlength="80" value="${esc(val('title'))}"></label>
       <div class="pj-field"><span>${t('icon')}</span>
-        <div class="pj-icons">${PROJECT_ICONS.map((i) => `<button type="button" class="pj-icon-pick${val('icon') === i ? ' on' : ''}" data-icon="${i}">${i}</button>`).join('')}
-          <input name="icon" maxlength="8" class="pj-icon-input" placeholder="${t('icon_ph')}" aria-label="${t('icon')}" value="${esc(val('icon'))}"></div>
         <div class="pj-icons"><label class="pj-file pj-btn">🖼 ${t('upload_icon')}<input type="file" accept="image/*" data-icon-file hidden></label>
           ${img ? `<button type="button" class="pj-link" data-act="icon-clear">${t('remove_icon')}</button>` : ''}</div></div>
       <div class="pj-field"><span>${t('color')}</span>
@@ -511,11 +515,7 @@ async function onModalClick(e) {
   const m = S.modal;
   const act = b.dataset.act;
   if (act === 'close') return dlg.close();
-  if (b.dataset.icon || b.dataset.color) {
-    // Triar un emoji treu la imatge.
-    if (b.dataset.icon && (m.img || iconUrl(byId(S.projects, m.id)))) { keepProjectDraft(); clearImg(m); m.draft.icon = b.dataset.icon; return drawModal(); }
-    return pickProjectLook(b);
-  }
+  if (b.dataset.color) return pickProjectLook(b);
   if (act === 'icon-clear') { keepProjectDraft(); clearImg(m); return drawModal(); }
   if (b.dataset.rm) {
     if (m.mode === 'new') {
@@ -565,10 +565,9 @@ async function onModalClick(e) {
 }
 
 // Guarda lo escrito en la ventana antes de repintarla (al añadir una etiqueta o una imagen).
-// Ventana de proyecto: el icono y el color se ven al momento en la vista previa.
+// Ventana de proyecto: la imagen y el color se ven al momento en la vista previa.
 function pickProjectLook(b) {
   const form = dlg.querySelector('form');
-  if (b.dataset.icon) form.elements.icon.value = b.dataset.icon;
   if (b.dataset.color) form.elements.color.value = b.dataset.color;
   paintProjectPreview();
 }
@@ -583,7 +582,6 @@ function paintProjectPreview() {
   const form = dlg.querySelector('form');
   const prev = form.querySelector('.pj-proj-preview');
   if (!prev) return;
-  const icon = form.elements.icon.value.trim();
   const color = form.elements.color.value;
   const title = form.elements.title.value.trim();
   prev.style.setProperty('--pc', color);
@@ -592,9 +590,8 @@ function paintProjectPreview() {
   const img = projectImg(S.modal, byId(S.projects, S.modal.id) || {});
   ic.classList.toggle('img', !!img);
   if (img) { const el = document.createElement('img'); el.src = img; el.alt = ''; ic.replaceChildren(el); }
-  else ic.textContent = icon || initials(title || '?');
+  else ic.textContent = initials(title || '?');
   prev.querySelector('b').textContent = title || '…';
-  form.querySelectorAll('.pj-icon-pick').forEach((x) => x.classList.toggle('on', x.dataset.icon === icon));
   form.querySelectorAll('.pj-color-pick').forEach((x) => x.classList.toggle('on', x.dataset.color.toLowerCase() === color.toLowerCase()));
 }
 
@@ -602,7 +599,7 @@ async function saveProject(form, m) {
   const v = formValues(form);
   const chosen = new FormData(form).getAll('clients').map(String);
   if (!chosen.length && S.clients.length) { toast(t('pick_client'), true); return false; }
-  const row = { title: v.title, description: v.description || null, icon: v.icon || null, color: v.color || null };
+  const row = { title: v.title, description: v.description || null, icon: null, color: v.color || null };
   let p;
   if (m.id) {
     // (la imatge es desa després, quan ja sabem l'id del projecte)
@@ -830,7 +827,7 @@ function onOrderEvent(e) {
   notify({
     title: `${t('new_order_notif')} · ${p.title || ''}`,
     body: o.title,
-    icon: p.icon || initials(p.title), color: p.color,
+    icon: initials(p.title), color: p.color,
     onclick: () => { setTimeout(() => byId(S.orders, o.id) && openModal({ mode: 'view', id: o.id }), 400); },
   });
 }
@@ -845,6 +842,7 @@ export async function mount(root, { isAdmin = false, userId = null } = {}) {
   document.addEventListener('clients:changed', reload);
   document.addEventListener('orders:changed', (e) => { if (e.detail?.from !== 'tablero') reload(); });
   await load();
+  if (isAdmin) emptyStorageTrash().catch((e) => console.warn(e));
   // /clients/?encarrec=<id> (des del calendari setmanal) obre aquest encàrrec.
   const want = new URLSearchParams(location.search).get('encarrec');
   if (want && byId(S.orders, want)) openModal({ mode: 'view', id: want });

@@ -1,5 +1,5 @@
 // Pàgina de perfil (/clients/perfil.html): avatar, nom, contrasenya i, per als clients,
-// els seus projectes actius amb el nom i la icona editables. Necessita supabase/migrations/20261210000000_perfil.sql.
+// els seus projectes actius amb el nom i la imatge editables. Necessita supabase/migrations/20261210000000_perfil.sql.
 import { sb } from './supabase.js';
 import { AVATARS } from './config.js';
 import { avatar } from './compte.js';
@@ -11,8 +11,8 @@ const T = {
     avatar: 'Avatar', upload: 'Pujar imatge', remove: 'Treure', avatar_hint: 'PNG, JPG, WEBP o GIF, fins a 5 MB.',
     data: 'Dades personals', name: 'Nom', email: 'Correu', email_hint: 'Per canviar el correu, escriu-me.', save: 'Desar',
     password: 'Contrasenya', new_password: 'Contrasenya nova (mínim 8 caràcters)', repeat: 'Repeteix la contrasenya', change_password: 'Canviar contrasenya',
-    projects: 'Els meus projectes', projects_intro: 'Projectes actius on participes. Pots canviar-ne el nom i la icona.',
-    no_projects: 'Encara no tens cap projecte actiu.', project_name: 'Nom del projecte', icon: 'Icona (emoji o 1-2 lletres)',
+    projects: 'Els meus projectes', projects_intro: 'Projectes actius on participes. Pots canviar-ne el nom i la imatge.',
+    no_projects: 'Encara no tens cap projecte actiu.', project_name: 'Nom del projecte',
     icon_img: 'Imatge de la icona', chat: 'Obrir el xat',
     saved: 'Desat.', saving: 'Desant…', error: 'No s’ha pogut desar. Torna-ho a provar.', too_big: 'La imatge passa de 5 MB.',
     not_image: 'Tria una imatge.', no_name: 'Escriu un nom.', short_password: 'La contrasenya ha de tenir com a mínim 8 caràcters.',
@@ -25,8 +25,8 @@ const T = {
     avatar: 'Avatar', upload: 'Subir imagen', remove: 'Quitar', avatar_hint: 'PNG, JPG, WEBP o GIF, hasta 5 MB.',
     data: 'Datos personales', name: 'Nombre', email: 'Correo', email_hint: 'Para cambiar el correo, escríbeme.', save: 'Guardar',
     password: 'Contraseña', new_password: 'Contraseña nueva (mínimo 8 caracteres)', repeat: 'Repite la contraseña', change_password: 'Cambiar contraseña',
-    projects: 'Mis proyectos', projects_intro: 'Proyectos activos en los que participas. Puedes cambiar su nombre y su icono.',
-    no_projects: 'Todavía no tienes ningún proyecto activo.', project_name: 'Nombre del proyecto', icon: 'Icono (emoji o 1-2 letras)',
+    projects: 'Mis proyectos', projects_intro: 'Proyectos activos en los que participas. Puedes cambiar su nombre y su imagen.',
+    no_projects: 'Todavía no tienes ningún proyecto activo.', project_name: 'Nombre del proyecto',
     icon_img: 'Imagen del icono', chat: 'Abrir el chat',
     saved: 'Guardado.', saving: 'Guardando…', error: 'No se ha podido guardar. Prueba otra vez.', too_big: 'La imagen pasa de 5 MB.',
     not_image: 'Elige una imagen.', no_name: 'Escribe un nombre.', short_password: 'La contraseña necesita al menos 8 caracteres.',
@@ -39,8 +39,8 @@ const T = {
     avatar: 'Avatar', upload: 'Upload image', remove: 'Remove', avatar_hint: 'PNG, JPG, WEBP or GIF, up to 5 MB.',
     data: 'Personal details', name: 'Name', email: 'Email', email_hint: 'To change your email, write to me.', save: 'Save',
     password: 'Password', new_password: 'New password (at least 8 characters)', repeat: 'Repeat the password', change_password: 'Change password',
-    projects: 'My projects', projects_intro: 'Active projects you are part of. You can change their name and icon.',
-    no_projects: 'You have no active projects yet.', project_name: 'Project name', icon: 'Icon (emoji or 1-2 letters)',
+    projects: 'My projects', projects_intro: 'Active projects you are part of. You can change their name and image.',
+    no_projects: 'You have no active projects yet.', project_name: 'Project name',
     icon_img: 'Icon image', chat: 'Open the chat',
     saved: 'Saved.', saving: 'Saving…', error: 'Could not save. Please try again.', too_big: 'The image is over 5 MB.',
     not_image: 'Pick an image.', no_name: 'Enter a name.', short_password: 'The password needs at least 8 characters.',
@@ -173,18 +173,16 @@ function projectRow(p, urls) {
   let img = null;           // { file, url } imatge nova triada
   let clearImg = false;     // treure la imatge actual
   const title = h('input', { name: 'title', maxlength: 120, value: p.title || '', 'aria-label': t('project_name') });
-  const icon = h('input', { name: 'icon', maxlength: 8, value: p.icon || '', class: 'pg-icon-in', 'aria-label': t('icon') });
   const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
   const preview = h('span', { class: 'pg-pv' });
   const removeImg = h('button', { type: 'button', class: 'pj-btn' }, t('remove'));
   const paintPv = () => {
-    const cur = { ...p, title: title.value, icon: icon.value.trim(), icon_path: clearImg ? null : p.icon_path };
+    const cur = { ...p, title: title.value, icon_path: clearImg ? null : p.icon_path };
     const u = new Map(urls);
     if (img) { cur.icon_path = '__new'; u.set('__new', img.url); }
     preview.replaceChildren(projectIcon(cur, u, 'pg-picon big'));
     removeImg.hidden = !(img || (!clearImg && p.icon_path));
   };
-  icon.addEventListener('input', paintPv);
   title.addEventListener('input', paintPv);
   file.addEventListener('change', () => {
     const f = file.files[0];
@@ -209,7 +207,7 @@ function projectRow(p, urls) {
         if (up.error) throw up.error;
       }
       const { data, error } = await sb.rpc('update_my_project', {
-        p: p.id, new_title: title.value.trim(), new_icon: icon.value.trim(), new_icon_path: path, set_icon_path: !!img || clearImg,
+        p: p.id, new_title: title.value.trim(), new_icon: '', new_icon_path: path, set_icon_path: !!img || clearImg,
       });
       if (error) throw error;
       if (path) { const m = await signIcons([data]); m.forEach((v, k) => urls.set(k, v)); }
@@ -223,7 +221,6 @@ function projectRow(p, urls) {
     h('div', { class: 'pg-col pg-grow' },
       field(t('project_name'), title),
       h('div', { class: 'pg-icon-row' },
-        field(t('icon'), icon),
         h('div', { class: 'pg-field' }, h('span', { class: 'label' }, t('icon_img')),
           h('div', { class: 'pg-btns' }, h('button', { type: 'button', class: 'pj-btn', onclick: () => file.click() }, t('upload')), removeImg, file))),
       h('div', { class: 'pg-btns' },
