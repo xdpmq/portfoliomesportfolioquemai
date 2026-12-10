@@ -10,6 +10,7 @@ const T = {
     thumbnails: 'Miniatures', posters: 'Cartelleria', branding: 'Branding', other: 'Altres',
     services_other: 'Explica’m què necessites',
     posters_desc: 'Cartelleria · breu explicació del projecte', branding_desc: 'Branding · breu explicació del projecte',
+    ph_posters_desc: 'Cartelleria · breu explicació del projecte...', ph_branding_desc: 'Branding · breu explicació del projecte...',
     channel_name: 'Nom del canal', channel_desc: 'Breu explicació del canal', ph_channel_desc: 'Breu explicació del canal...', frequency: 'Freqüència de miniatures',
     daily: 'Diària', weekly: 'Setmanal', monthly: 'Mensual', once: 'Única', frequency_other: 'Quina freqüència?',
     mail: 'Correu', twitter: 'Twitter / X', discord: 'Discord',
@@ -25,6 +26,7 @@ const T = {
     thumbnails: 'Miniaturas', posters: 'Cartelería', branding: 'Branding', other: 'Otros',
     services_other: 'Cuéntame qué necesitas',
     posters_desc: 'Cartelería · breve explicación del proyecto', branding_desc: 'Branding · breve explicación del proyecto',
+    ph_posters_desc: 'Cartelería · breve explicación del proyecto...', ph_branding_desc: 'Branding · breve explicación del proyecto...',
     channel_name: 'Nombre del canal', channel_desc: 'Breve explicación del canal', ph_channel_desc: 'Breve explicación del canal...', frequency: 'Frecuencia de miniaturas',
     daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual', once: 'Única', frequency_other: '¿Qué frecuencia?',
     mail: 'Correo', twitter: 'Twitter / X', discord: 'Discord',
@@ -40,6 +42,7 @@ const T = {
     thumbnails: 'Thumbnails', posters: 'Posters', branding: 'Branding', other: 'Other',
     services_other: 'Tell me what you need',
     posters_desc: 'Posters · short description of the project', branding_desc: 'Branding · short description of the project',
+    ph_posters_desc: 'Posters · short description of the project...', ph_branding_desc: 'Branding · short description of the project...',
     channel_name: 'Channel name', channel_desc: 'Short description of the channel', ph_channel_desc: 'Short description of the channel...', frequency: 'Thumbnail frequency',
     daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', once: 'One-off', frequency_other: 'Which frequency?',
     mail: 'Email', twitter: 'Twitter / X', discord: 'Discord',
@@ -127,8 +130,8 @@ function build(box) {
   // Cartelleria i branding: una caixa per a cada opció marcada, amb el seu títol petit a sobre.
   const proj = {};
   for (const k of ['posters', 'branding']) {
-    const area = h('textarea', { name: k + '_desc', rows: 3, maxlength: 1000 });
-    const f = field(k + '_desc', area, 'cf-sub');
+    const area = h('textarea', { name: k + '_desc', rows: 3, maxlength: 1000, 'data-ph': 'ph_' + k + '_desc', placeholder: t('ph_' + k + '_desc') });
+    const f = field(k + '_desc', area, 'cf-sub cf-ph');
     f.hidden = true;
     proj[k] = { area, f };
   }
