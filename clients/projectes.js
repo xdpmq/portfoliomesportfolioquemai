@@ -424,8 +424,9 @@ function drawModal() {
       <label>${t('type')}${typeSelect(m.type_id)}</label>
       <label>${t('title')}<input name="title" required maxlength="120" value="${esc(m.title || '')}"></label>
       <label>${t('brief')}<textarea name="description" rows="5" placeholder="${t('brief_ph')}">${esc(m.description || '')}</textarea></label>
-      ${S.admin ? `<div class="pj-admin-fields"><label>${t('due')}<input type="date" name="due_date"></label>
-        <label>${t('status')}<select name="status">${opts(COLS.map((c) => [c, t(c)]), 'pending')}</select></label></div>` : ''}
+      ${S.admin ? `<div class="pj-admin-fields"><label>${t('due')}<input type="date" name="due_date" value="${esc(m.due_date || '')}"></label>
+        <label>${t('status')}<select name="status">${opts(COLS.map((c) => [c, t(c)]), 'pending')}</select></label></div>`
+        : `<label>${t('due')}<input type="date" name="due_date" min="${today()}" value="${esc(m.due_date || '')}"></label>`}
       <div class="pj-imgs"><p class="label">${t('refs')}</p>${thumbs(m.previews, () => true)}${fileInput('reference', t('add_refs'))}</div>`
       : `<p class="muted">${t('need_project')}</p>`;
     foot = `<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button>
@@ -651,7 +652,7 @@ function keepDraft() {
   const form = dlg.querySelector('form');
   if (!form) return;
   const v = formValues(form);
-  if (S.modal.mode === 'new') Object.assign(S.modal, { project_id: v.project_id, title: v.title, description: v.description, type_id: v.type_id === '__new' ? '' : v.type_id });
+  if (S.modal.mode === 'new') Object.assign(S.modal, { project_id: v.project_id, title: v.title, description: v.description, due_date: v.due_date, type_id: v.type_id === '__new' ? '' : v.type_id });
   if (S.modal.mode === 'view') S.modal.draft = v;
 }
 
@@ -715,7 +716,8 @@ async function onModalSubmit(e) {
         project_id: v.project_id, title: v.title, description: v.description || null, type_id: v.type_id || null,
         status: S.admin ? (v.status || 'pending') : 'pending',
       };
-      if (S.admin && v.due_date) row.due_date = v.due_date;
+      // El client també pot posar la data d'entrega en crear-lo (després només la canvia en Pau).
+      if (v.due_date) row.due_date = v.due_date;
       const o = await q(sb.from('orders').insert(row).select().single());
       S.orders = [...S.orders, o];
       if (m.previews.length) await uploadFiles(o, m.previews.map((x) => x.file), 'reference');
