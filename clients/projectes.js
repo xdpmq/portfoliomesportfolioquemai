@@ -25,7 +25,7 @@ const L = {
     empty: 'Res per aquí', no_projects: 'Encara no hi ha projectes.', late: 'Endarrerit', no_due: 'Sense data',
     title: 'Títol', type: 'Tipus d’encàrrec', no_type: 'Sense tipus', new_type: '+ Crear etiqueta nova…', type_name: 'Nom de l’etiqueta',
     add: 'Afegir', brief: 'Briefing', brief_ph: 'Què necessites, mides, textos, colors, idees…', project: 'Projecte', client: 'Client',
-    due: 'Data d’entrega', status: 'Estat', refs: 'Imatges de referència', add_refs: 'Afegir referències',
+    due: 'Data d’entrega', due_time: 'Hora', need_due: 'Posa la data i l’hora d’entrega.', status: 'Estat', refs: 'Imatges de referència', add_refs: 'Afegir referències',
     work: 'Imatges del treball', add_work: 'Adjuntar imatges', no_files: 'Encara cap.', remove: 'Treure',
     save: 'Desar canvis', create: 'Crear encàrrec', send: 'Enviar sol·licitud', cancel: 'Cancel·lar', close: 'Tancar',
     accept: 'Acceptar sol·licitud', reject: 'Rebutjar', confirm_reject: 'Vols rebutjar aquesta sol·licitud?',
@@ -53,7 +53,7 @@ const L = {
     empty: 'Nada por aquí', no_projects: 'Todavía no hay proyectos.', late: 'Atrasado', no_due: 'Sin fecha',
     title: 'Título', type: 'Tipo de encargo', no_type: 'Sin tipo', new_type: '+ Crear etiqueta nueva…', type_name: 'Nombre de la etiqueta',
     add: 'Añadir', brief: 'Briefing', brief_ph: 'Qué necesitas, medidas, textos, colores, ideas…', project: 'Proyecto', client: 'Cliente',
-    due: 'Fecha de entrega', status: 'Estado', refs: 'Imágenes de referencia', add_refs: 'Añadir referencias',
+    due: 'Fecha de entrega', due_time: 'Hora', need_due: 'Pon la fecha y la hora de entrega.', status: 'Estado', refs: 'Imágenes de referencia', add_refs: 'Añadir referencias',
     work: 'Imágenes del trabajo', add_work: 'Adjuntar imágenes', no_files: 'Ninguna todavía.', remove: 'Quitar',
     save: 'Guardar cambios', create: 'Crear encargo', send: 'Enviar solicitud', cancel: 'Cancelar', close: 'Cerrar',
     accept: 'Aceptar solicitud', reject: 'Rechazar', confirm_reject: '¿Rechazar esta solicitud?',
@@ -81,7 +81,7 @@ const L = {
     empty: 'Nothing here', no_projects: 'No projects yet.', late: 'Overdue', no_due: 'No date',
     title: 'Title', type: 'Order type', no_type: 'No type', new_type: '+ Create a new tag…', type_name: 'Tag name',
     add: 'Add', brief: 'Brief', brief_ph: 'What you need, sizes, copy, colours, ideas…', project: 'Project', client: 'Client',
-    due: 'Due date', status: 'Status', refs: 'Reference images', add_refs: 'Add references',
+    due: 'Due date', due_time: 'Time', need_due: 'Add the delivery date and time.', status: 'Status', refs: 'Reference images', add_refs: 'Add references',
     work: 'Work images', add_work: 'Attach images', no_files: 'None yet.', remove: 'Remove',
     save: 'Save changes', create: 'Create order', send: 'Send request', cancel: 'Cancel', close: 'Close',
     accept: 'Accept request', reject: 'Reject', confirm_reject: 'Reject this request?',
@@ -115,9 +115,11 @@ export function sortColumn(list, col) {
   const rank = (o) => (o.status === 'requested' ? 0 : o.status === 'rejected' ? 2 : 1);
   return [...list].sort(col === 'delivered'
     ? (a, b) => String(b.delivered_at || '').localeCompare(String(a.delivered_at || ''))
-    : (a, b) => rank(a) - rank(b) || (a.due_date || '9999').localeCompare(b.due_date || '9999')
+    : (a, b) => rank(a) - rank(b) || (a.due_date || '9999').localeCompare(b.due_date || '9999') || (a.due_time || '99').localeCompare(b.due_time || '99')
       || String(a.created_at || '').localeCompare(String(b.created_at || '')));
 }
+// Hora 'HH:MM:SS' de Postgres → 'HH:MM'.
+export const hhmm = (s) => String(s || '').slice(0, 5);
 const fmtDate = (d) => (d ? new Date(d.length === 10 ? d + 'T12:00:00' : d)
   .toLocaleDateString(SiteLang.locale(lang), { day: 'numeric', month: 'short' }) : '');
 const initials = (s) => String(s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -172,7 +174,7 @@ async function load() {
     q(sb.from('clients').select('id,name,email,company,user_id').order('name')),
     q(sb.from('projects').select('id,client_id,title,description,status,icon,icon_path,color,created_at').order('created_at', { ascending: false })),
     q(sb.from('project_clients').select('project_id,client_id')),
-    q(sb.from('orders').select('id,project_id,type_id,title,description,status,due_date,delivered_at,created_at,created_by')),
+    q(sb.from('orders').select('*')),
     q(sb.from('order_types').select('id,name,created_by').order('name')),
     q(sb.from('order_files').select('id,order_id,path,name,kind,uploaded_by,created_at').order('created_at')),
   ]);
@@ -276,7 +278,7 @@ function card(o) {
     : o.status === 'rejected' ? `<span class="pj-flag off">${t('rejected')}</span>` : '';
   const due = o.status === 'delivered'
     ? `<span class="pj-due is-done">✓ ${fmtDate(o.delivered_at)}</span>`
-    : o.due_date ? `<span class="pj-due${isLate(o) ? ' is-late' : ''}">${isLate(o) ? t('late') + ' · ' : ''}${fmtDate(o.due_date)}</span>`
+    : o.due_date ? `<span class="pj-due${isLate(o) ? ' is-late' : ''}">${isLate(o) ? t('late') + ' · ' : ''}${fmtDate(o.due_date)}${o.due_time ? ' · ' + hhmm(o.due_time) : ''}</span>`
       : `<span class="pj-due muted">${t('no_due')}</span>`;
   const cls = ['pj-card', isLate(o) && 'late', o.status === 'delivered' && 'done', o.status === 'rejected' && 'off'].filter(Boolean).join(' ');
   return `<article class="${cls}" data-id="${esc(o.id)}" tabindex="0" role="button"${S.admin ? ' draggable="true"' : ''}${pStyle(p)}>
@@ -424,9 +426,9 @@ function drawModal() {
       <label>${t('type')}${typeSelect(m.type_id)}</label>
       <label>${t('title')}<input name="title" required maxlength="120" value="${esc(m.title || '')}"></label>
       <label>${t('brief')}<textarea name="description" rows="5" placeholder="${t('brief_ph')}">${esc(m.description || '')}</textarea></label>
-      ${S.admin ? `<div class="pj-admin-fields"><label>${t('due')}<input type="date" name="due_date" value="${esc(m.due_date || '')}"></label>
-        <label>${t('status')}<select name="status">${opts(COLS.map((c) => [c, t(c)]), 'pending')}</select></label></div>`
-        : `<label>${t('due')}<input type="date" name="due_date" min="${today()}" value="${esc(m.due_date || '')}"></label>`}
+      <div class="pj-admin-fields"><label>${t('due')}<input type="date" name="due_date"${S.admin ? '' : ` min="${today()}" required`} value="${esc(m.due_date || '')}"></label>
+        <label>${t('due_time')}<input type="time" name="due_time"${S.admin ? '' : ' required'} value="${esc(hhmm(m.due_time))}"></label></div>
+      ${S.admin ? `<label>${t('status')}<select name="status">${opts(COLS.map((c) => [c, t(c)]), 'pending')}</select></label>` : ''}
       <div class="pj-imgs"><p class="label">${t('refs')}</p>${thumbs(m.previews, () => true)}${fileInput('reference', t('add_refs'))}</div>`
       : `<p class="muted">${t('need_project')}</p>`;
     foot = `<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button>
@@ -449,8 +451,9 @@ function drawModal() {
       <label>${t('type')}${editable ? typeSelect(o.type_id) : `<input readonly value="${esc(typeOf(o)?.name || t('no_type'))}">`}</label>
       <label>${t('brief')}<textarea name="description" rows="6" placeholder="${t('brief_ph')}"${editable ? '' : ' readonly'}>${esc(o.description || '')}</textarea></label>
       ${S.admin ? `<div class="pj-admin-fields"><label>${t('due')}<input type="date" name="due_date" value="${esc(o.due_date || '')}"></label>
-        <label>${t('status')}<select name="status">${opts([...(o.status === 'requested' ? ['requested'] : []), ...COLS, ...(o.status === 'rejected' ? ['rejected'] : [])].map((c) => [c, t(c)]), o.status)}</select></label></div>`
-        : `<p class="pj-sub">${t('status')}: <b>${t(o.status)}</b>${o.due_date ? ` · ${t('due')}: <b>${fmtDate(o.due_date)}</b>` : ''}</p>`}
+        <label>${t('due_time')}<input type="time" name="due_time" value="${esc(hhmm(o.due_time))}"></label></div>
+        <div class="pj-admin-fields"><label>${t('status')}<select name="status">${opts([...(o.status === 'requested' ? ['requested'] : []), ...COLS, ...(o.status === 'rejected' ? ['rejected'] : [])].map((c) => [c, t(c)]), o.status)}</select></label></div>`
+        : `<p class="pj-sub">${t('status')}: <b>${t(o.status)}</b>${o.due_date ? ` · ${t('due')}: <b>${fmtDate(o.due_date)}${o.due_time ? ' · ' + hhmm(o.due_time) : ''}</b>` : ''}</p>`}
       ${editable ? `<div class="pj-row pj-save"><span></span><button class="btn primary">${t('save')}</button></div>` : ''}
       <div class="pj-imgs"><p class="label">${t('refs')}</p>
         ${thumbs(refs, (f) => S.admin || f.uploaded_by === S.uid)}
@@ -652,7 +655,7 @@ function keepDraft() {
   const form = dlg.querySelector('form');
   if (!form) return;
   const v = formValues(form);
-  if (S.modal.mode === 'new') Object.assign(S.modal, { project_id: v.project_id, title: v.title, description: v.description, due_date: v.due_date, type_id: v.type_id === '__new' ? '' : v.type_id });
+  if (S.modal.mode === 'new') Object.assign(S.modal, { project_id: v.project_id, title: v.title, description: v.description, due_date: v.due_date, due_time: v.due_time, type_id: v.type_id === '__new' ? '' : v.type_id });
   if (S.modal.mode === 'view') S.modal.draft = v;
 }
 
@@ -716,8 +719,10 @@ async function onModalSubmit(e) {
         project_id: v.project_id, title: v.title, description: v.description || null, type_id: v.type_id || null,
         status: S.admin ? (v.status || 'pending') : 'pending',
       };
-      // El client també pot posar la data d'entrega en crear-lo (després només la canvia en Pau).
+      // El client ha de posar data i hora d'entrega en crear-lo (després només les canvia en Pau).
+      if (!S.admin && (!v.due_date || !v.due_time)) { toast(t('need_due'), true); return; }
       if (v.due_date) row.due_date = v.due_date;
+      if (v.due_time) row.due_time = v.due_time;
       const o = await q(sb.from('orders').insert(row).select().single());
       S.orders = [...S.orders, o];
       if (m.previews.length) await uploadFiles(o, m.previews.map((x) => x.file), 'reference');
@@ -726,7 +731,7 @@ async function onModalSubmit(e) {
       document.dispatchEvent(new CustomEvent('orders:changed', { detail: { from: 'tablero' } }));
     } else if (m.mode === 'view') {
       const patch = { title: v.title, description: v.description || null, type_id: v.type_id || null };
-      if (S.admin) { patch.due_date = v.due_date || null; patch.status = v.status; }
+      if (S.admin) { patch.due_date = v.due_date || null; patch.due_time = v.due_time || null; patch.status = v.status; }
       await patchOrder(m.id, patch);
       m.draft = null;
       toast(t('saved'));

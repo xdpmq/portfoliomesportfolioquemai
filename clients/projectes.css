@@ -142,7 +142,7 @@ select.pj-pill { min-height: 28px; padding: 2px 8px; border-radius: 999px; borde
   .pj-col { scroll-snap-align: start; }
   .pj-search { width: 100%; }
   .pj-tools { width: 100%; }
-  .pj-admin-fields { grid-template-columns: 1fr; }
+
 }
 
 /* Proyectos con icono y color */

@@ -40,12 +40,13 @@ if (/^\d{4}-\d{2}-\d{2}$/.test(fromUrl || '')) S.start = monday(parse(fromUrl));
 async function load() {
   const a = iso(S.start); const b = iso(addDays(S.start, 6));
   const [orders, projects] = await Promise.all([
-    sb.from('orders').select('id,project_id,title,status,due_date').gte('due_date', a).lte('due_date', b).order('due_date'),
+    sb.from('orders').select('*').gte('due_date', a).lte('due_date', b).order('due_date'),
     sb.from('projects').select('id,title,icon,icon_path,color'),
   ]);
   S.error = !!(orders.error || projects.error);
   if (S.error) console.error(orders.error || projects.error);
-  S.orders = (orders.data || []).filter((o) => o.status !== 'rejected');
+  S.orders = (orders.data || []).filter((o) => o.status !== 'rejected')
+    .sort((x, y) => x.due_date.localeCompare(y.due_date) || (x.due_time || '99').localeCompare(y.due_time || '99'));
   S.projects = new Map((projects.data || []).map((p) => [p.id, p]));
   S.urls = await signIcons([...new Set(S.orders.map((o) => o.project_id))].map((id) => S.projects.get(id)).filter(Boolean));
   draw();
@@ -63,6 +64,7 @@ function card(o) {
   return h('li', null, h('a', { class: 'wk-card' + (o.status === 'delivered' ? ' done' : ''), href: `/clients/?encarrec=${encodeURIComponent(o.id)}`, style: p.color ? `--pc:${p.color}` : null },
     h('span', { class: 'wk-proj' }, projectIcon(p, S.urls, 'pg-picon sm'), h('span', null, p.title || '')),
     h('b', null, o.title),
+    o.due_time ? h('span', { class: 'wk-time' }, String(o.due_time).slice(0, 5)) : null,
     h('span', { class: 'wk-st st-' + o.status + (late ? ' late' : '') }, late ? t('late') : t(o.status) || o.status)));
 }
 

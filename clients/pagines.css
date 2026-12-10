@@ -137,3 +137,4 @@
   .bb-vbar { padding: 0 12px 12px; }
   .bb-nav.prev { left: 20px; } .bb-nav.next { right: 20px; }
 }
+.wk-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
