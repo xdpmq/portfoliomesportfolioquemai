@@ -116,7 +116,11 @@ const field = (key, control, extra) => h('div', { class: 'cf-field' + (extra ? '
 function build(box) {
   const msg = h('p', { class: 'form-msg', role: 'status', 'aria-live': 'polite' });
   const name = h('input', { name: 'name', maxlength: 120, autocomplete: 'name', required: true });
-  const trap = h('input', { name: 'web', tabindex: '-1', autocomplete: 'off', class: 'cf-trap', 'aria-hidden': 'true' }); // camp trampa per a bots
+  // Camp trampa per a bots. Abans es deia "web" i només estava fora de la pantalla: l'autocompletar del navegador
+  // l'omplia, i la sol·licitud es donava per enviada sense desar-se. Ara no es pinta (display:none), té un nom
+  // que el navegador no reconeix, i només compta si ningú ha tocat el formulari amb el ratolí o el teclat.
+  const trap = h('input', { name: 'cf_hp_x', tabindex: '-1', autocomplete: 'off', class: 'cf-trap', 'aria-hidden': 'true' });
+  let touched = false;
 
   // Miniatures: canal i freqüència
   const chName = h('input', { name: 'channel_name', maxlength: 120 });
@@ -168,9 +172,12 @@ function build(box) {
     trap,
     h('div', { class: 'btns' }, send), msg);
 
+  const touch = (e) => { if (e.isTrusted) touched = true; };
+  form.addEventListener('pointerdown', touch);
+  form.addEventListener('keydown', touch);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (trap.value) { say(t('done'), 'ok'); return; }
+    if (trap.value && !touched) { say(t('done'), 'ok'); return; }
     const sv = services.values();
     const cv = contact.values();
     if (!name.value.trim()) { say(t('no_name'), 'err'); name.focus(); return; }
