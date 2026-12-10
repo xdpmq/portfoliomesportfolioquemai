@@ -248,3 +248,14 @@
 .cl-sum strong { flex: 0 0 auto; max-width: 60%; }
 .cl-tags { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .cl-tag { --pc: var(--accent); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--ink); background: color-mix(in srgb, var(--pc) 22%, #1A1A1A); border: 1px solid color-mix(in srgb, var(--pc) 55%, #2E2E2E); }
+
+/* Volum de les notificacions */
+.pg-vol { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+.pg-vol input[type=range] { flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; padding: 0; border: 0; }
+.pg-vol input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / var(--p, 50%) 100%, #333; }
+.pg-vol input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #333; }
+.pg-vol input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+.pg-vol input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--ink); border: 0; }
+.pg-vol input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); border: 0; }
+.pg-vol input[type=range]:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.pg-vol-val { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
