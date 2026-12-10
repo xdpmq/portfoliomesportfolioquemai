@@ -1,5 +1,5 @@
 /* Xat en bombolla flotant (clients/xat.js) i avisos (clients/avisos.js). Fa servir les variables de /styles.css. */
-.xat-fab { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--accent); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: transform .2s; }
+.xat-fab { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: transform .2s; }
 .xat-fab:hover { transform: scale(1.06); }
 .xat-fab:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
 .xat-fab svg { width: 28px; height: 28px; }
@@ -7,7 +7,7 @@
 .xat-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #E5484D; color: #fff; font: 700 12px/22px 'Cascadia Code', ui-monospace, monospace; text-align: center; box-shadow: 0 0 0 3px var(--bg); }
 .xat-badge[hidden] { display: none; }
 
-.xat-pop { position: fixed; right: 24px; bottom: 96px; z-index: 61; width: min(860px, calc(100vw - 48px)); height: min(620px, calc(100vh - 128px)); display: grid; grid-template-columns: 280px minmax(0, 1fr); background: #141414; border: 1px solid #2E2E2E; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); transform-origin: bottom right; animation: xat-in .18s ease-out; font-family: 'Cascadia Code', ui-monospace, monospace; color: var(--ink); }
+.xat-pop { position: fixed; right: 24px; bottom: 96px; z-index: 61; width: min(860px, calc(100vw - 48px)); height: min(620px, calc(100vh - 128px)); display: grid; grid-template-columns: 280px minmax(0, 1fr); background: var(--g14); border: 1px solid var(--g2e); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); transform-origin: bottom right; animation: xat-in .18s ease-out; font-family: 'Cascadia Code', ui-monospace, monospace; color: var(--ink); }
 .xat-pop[hidden] { display: none; }
 @keyframes xat-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .xat-pop { animation: none; } .xat-fab { transition: none; } }
@@ -15,16 +15,16 @@
 .xat-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); min-height: 60px; box-sizing: border-box; }
 .xat-h { flex: 1; font-family: Oswald, Impact, sans-serif; font-weight: 600; letter-spacing: -0.01em; font-size: 22px; }
 .xat-icon-btn { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--sub); cursor: pointer; }
-.xat-icon-btn:hover { background: #222; color: var(--ink); }
+.xat-icon-btn:hover { background: var(--g22); color: var(--ink); }
 .xat-icon-btn svg { width: 20px; height: 20px; }
 
-.xat-chats { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: #111; }
-.xat-search { margin: 10px 12px; min-height: 38px; padding: 0 12px; background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 8px; color: var(--ink); font: inherit; font-size: 14px; }
+.xat-chats { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--g11); }
+.xat-search { margin: 10px 12px; min-height: 38px; padding: 0 12px; background: var(--g1a); border: 1px solid var(--g2e); border-radius: 8px; color: var(--ink); font: inherit; font-size: 14px; }
 .xat-search:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; }
 .xat-chats-list { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; flex: 1; }
 .xat-chat { width: 100%; display: flex; gap: 10px; align-items: center; padding: 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.xat-chat:hover { background: #1A1A1A; }
-.xat-chat.on { background: #1E1E1E; }
+.xat-chat:hover { background: var(--g1a); }
+.xat-chat.on { background: var(--g1e); }
 .xat-chat-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .xat-chat-top, .xat-chat-last { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .xat-chat-top b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -33,9 +33,9 @@
 .xat-chat-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xat-chat-last > span:first-child { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xat-chat.new .xat-chat-last > span:first-child { color: var(--sub); }
-.xat-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--ink); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
+.xat-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
 .xat-none { padding: 16px; font-size: 14px; }
-.xat-ava { --c: var(--accent); width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, #161616); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1; overflow: hidden; }
+.xat-ava { --c: var(--accent); width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, var(--g16)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1; overflow: hidden; }
 
 .xat-conv { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .xat-conv-head { box-shadow: inset 0 -2px 0 var(--c, transparent); }
@@ -46,8 +46,8 @@
 .xat-pick { margin: auto; padding: 24px; text-align: center; }
 
 .xat-list { list-style: none; margin: 0; padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-.xat-msg { max-width: min(520px, 86%); padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: #1D1D1D; }
-.xat-msg.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #1A2350; }
+.xat-msg { max-width: min(520px, 86%); padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--g1d); }
+.xat-msg.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--tint-mine); }
 .xat-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .xat-meta strong { color: var(--sub); font-weight: 500; }
 .xat-body { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: 15px; }
@@ -57,21 +57,21 @@
 .xat-empty { align-self: center; margin: auto; padding: 32px 0; }
 
 .xat-form { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
-.xat-box { display: flex; align-items: flex-end; gap: 2px; padding: 4px; background: #1A1A1A; border: 1px solid #2E2E2E; border-radius: 22px; }
+.xat-box { display: flex; align-items: flex-end; gap: 2px; padding: 4px; background: var(--g1a); border: 1px solid var(--g2e); border-radius: 22px; }
 .xat-box:focus-within { border-color: var(--accent-soft); }
 .xat-box textarea { flex: 1; min-width: 0; box-sizing: border-box; resize: none; max-height: 140px; padding: 9px 6px; font: inherit; font-size: 15px; line-height: 1.4; color: var(--ink); background: transparent; border: 0; outline: none; }
 .xat-in-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
-.xat-in-btn:hover { color: var(--ink); background: #262626; }
+.xat-in-btn:hover { color: var(--ink); background: var(--g26); }
 .xat-in-btn svg { width: 22px; height: 22px; }
-.xat-send { background: var(--accent); color: var(--ink); }
+.xat-send { background: var(--accent); color: var(--on-accent); }
 .xat-send:hover { background: var(--accent); filter: brightness(1.15); }
 .xat-send svg { width: 18px; height: 18px; margin-left: 2px; }
 .xat-send:disabled { opacity: .5; cursor: wait; }
 .xat-in-btn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
 .xat-picked { display: flex; flex-wrap: wrap; gap: 6px; }
 .xat-picked:empty, .xat-status:empty { display: none; }
-.xat-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 4px 4px 10px; border-radius: 999px; background: #222; font-size: 12px; color: var(--sub); }
-.xat-chip button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #333; color: var(--ink); cursor: pointer; line-height: 1; }
+.xat-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--g22); font-size: 12px; color: var(--sub); }
+.xat-chip button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--g33); color: var(--ink); cursor: pointer; line-height: 1; }
 .xat-status { margin: 0; font-size: 13px; }
 
 /* Mòbil: la finestra ocupa la pantalla i es veu la llista o la conversa */
@@ -87,11 +87,11 @@
 
 /* Avisos */
 .av-box { position: fixed; left: 24px; bottom: 24px; z-index: 70; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 48px)); pointer-events: none; }
-.av { --c: var(--accent); pointer-events: auto; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid #2E2E2E; border-left: 4px solid var(--c); border-radius: 12px; background: #181818; color: var(--ink); font: inherit; text-align: left; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); animation: av-in .2s ease-out; transition: opacity .25s, transform .25s; }
+.av { --c: var(--accent); pointer-events: auto; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--g2e); border-left: 4px solid var(--c); border-radius: 12px; background: var(--g18); color: var(--ink); font: inherit; text-align: left; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); animation: av-in .2s ease-out; transition: opacity .25s, transform .25s; }
 button.av { cursor: pointer; }
-button.av:hover { background: #1F1F1F; }
+button.av:hover { background: var(--g1f); }
 .av.out { opacity: 0; transform: translateX(-12px); }
-.av-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, #161616); font-size: 16px; font-weight: 700; }
+.av-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, var(--g16)); font-size: 16px; font-weight: 700; }
 .av-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .av-txt b { font-size: 14px; }
 .av-txt span { font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
@@ -100,12 +100,12 @@ button.av:hover { background: #1F1F1F; }
 .xat-ava.img img, .av-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Xat de Notificacions (només lectura) */
-.xat-ava-notif { --c: #F2CF5B; color: #F2CF5B; font-size: 18px; }
+.xat-ava-notif { --c: var(--yellow-ink); color: var(--yellow-ink); font-size: 18px; }
 .xat-ava-notif svg { width: 22px; height: 22px; }
 .xat-chat-notif { margin-bottom: 4px; box-shadow: 0 1px 0 var(--line); border-radius: 10px 10px 0 0; }
 .xat-notifs { gap: 12px; }
-.xat-note { display: flex; gap: 12px; align-items: flex-start; max-width: min(560px, 100%); padding: 12px 14px; border-radius: 14px; background: #1A1A1A; border: 1px solid #262626; }
-.xat-note.unread { border-color: color-mix(in srgb, var(--accent-soft) 55%, transparent); background: #1A1D2A; }
+.xat-note { display: flex; gap: 12px; align-items: flex-start; max-width: min(560px, 100%); padding: 12px 14px; border-radius: 14px; background: var(--g1a); border: 1px solid var(--g26); }
+.xat-note.unread { border-color: color-mix(in srgb, var(--accent-soft) 55%, transparent); background: var(--tint-unread); }
 .xat-note .xat-ava { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
 .xat-note-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .xat-note-txt p { margin: 0; }
@@ -113,19 +113,19 @@ button.av:hover { background: #1F1F1F; }
 .xat-note-p { font-size: 14px; overflow-wrap: anywhere; }
 .xat-note-st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .xat-note-st span { padding: 2px 8px; border-radius: 4px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; background: rgba(143, 162, 255, .14); color: var(--accent-soft); }
-.xat-note-st .st-delivered { background: rgba(47, 191, 113, .16); color: #6FD39A; }
-.xat-note-st .st-review { background: rgba(242, 207, 91, .16); color: #F2CF5B; }
-.xat-note-st .st-rejected { background: rgba(229, 72, 77, .18); color: #FF8F8F; }
+.xat-note-st .st-delivered { background: rgba(47, 191, 113, .16); color: var(--green-ink); }
+.xat-note-st .st-review { background: rgba(242, 207, 91, .16); color: var(--yellow-ink); }
+.xat-note-st .st-rejected { background: rgba(229, 72, 77, .18); color: var(--red-ink); }
 .xat-note-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.xat-note-tags span { padding: 2px 8px; border-radius: 4px; font-size: 12px; background: #262626; color: var(--sub); }
+.xat-note-tags span { padding: 2px 8px; border-radius: 4px; font-size: 12px; background: var(--g26); color: var(--sub); }
 .xat-note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.xat-note-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid #3A3A3A; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
-.xat-note-btn:hover { background: #242424; color: var(--ink); }
-.xat-note-btn.primary { border-color: var(--accent); background: var(--accent); }
-.xat-note-btn.primary:hover { filter: brightness(1.15); background: var(--accent); }
+.xat-note-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--g3a); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+.xat-note-btn:hover { background: var(--g24); color: var(--ink); }
+.xat-note-btn.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.xat-note-btn.primary:hover { filter: brightness(1.15); background: var(--accent); color: var(--on-accent); }
 .xat-note-btn:disabled { opacity: .6; cursor: wait; }
-.xat-note-ok { color: #6FD39A; font-size: 14px; font-weight: 500; }
+.xat-note-ok { color: var(--green-ink); font-size: 14px; font-weight: 500; }
 .xat-note-invite { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; font-size: 13px; }
 .xat-note-row { display: flex; gap: 6px; }
-.xat-note-row input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid #3A3A3A; border-radius: 8px; background: #111; color: var(--ink); font: inherit; font-size: 13px; }
+.xat-note-row input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--g3a); border-radius: 8px; background: var(--g11); color: var(--ink); font: inherit; font-size: 13px; }
 .xat-readonly { margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 13px; text-align: center; }
