@@ -4,16 +4,16 @@
 .xat-fab:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
 .xat-fab svg { width: 28px; height: 28px; }
 .xat-fab.on svg path { d: path("M6 6l12 12M18 6L6 18"); }
-.xat-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #E5484D; color: #fff; font: 700 12px/22px Inter, sans-serif; text-align: center; box-shadow: 0 0 0 3px var(--bg); }
+.xat-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #E5484D; color: #fff; font: 700 12px/22px 'Cascadia Code', ui-monospace, monospace; text-align: center; box-shadow: 0 0 0 3px var(--bg); }
 .xat-badge[hidden] { display: none; }
 
-.xat-pop { position: fixed; right: 24px; bottom: 96px; z-index: 61; width: min(860px, calc(100vw - 48px)); height: min(620px, calc(100vh - 128px)); display: grid; grid-template-columns: 280px minmax(0, 1fr); background: #141414; border: 1px solid #2E2E2E; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); transform-origin: bottom right; animation: xat-in .18s ease-out; font-family: Inter, system-ui, sans-serif; color: var(--ink); }
+.xat-pop { position: fixed; right: 24px; bottom: 96px; z-index: 61; width: min(860px, calc(100vw - 48px)); height: min(620px, calc(100vh - 128px)); display: grid; grid-template-columns: 280px minmax(0, 1fr); background: #141414; border: 1px solid #2E2E2E; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); transform-origin: bottom right; animation: xat-in .18s ease-out; font-family: 'Cascadia Code', ui-monospace, monospace; color: var(--ink); }
 .xat-pop[hidden] { display: none; }
 @keyframes xat-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .xat-pop { animation: none; } .xat-fab { transition: none; } }
 
 .xat-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); min-height: 60px; box-sizing: border-box; }
-.xat-h { flex: 1; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 22px; letter-spacing: .5px; text-transform: uppercase; }
+.xat-h { flex: 1; font-family: Oswald, Impact, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .5px; text-transform: uppercase; }
 .xat-icon-btn { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--sub); cursor: pointer; }
 .xat-icon-btn:hover { background: #222; color: var(--ink); }
 .xat-icon-btn svg { width: 20px; height: 20px; }

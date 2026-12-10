@@ -1,12 +1,17 @@
+/* Cascadia Code (SIL OFL 1.1, Microsoft), allotjada a /fonts */
+@font-face { font-family: 'Cascadia Code'; font-style: normal; font-weight: 200 700; font-display: swap; src: url(/fonts/cascadia-code-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Cascadia Code'; font-style: normal; font-weight: 200 700; font-display: swap; src: url(/fonts/cascadia-code-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Cascadia Code'; font-style: italic; font-weight: 200 700; font-display: swap; src: url(/fonts/cascadia-code-latin-ext-wght-italic.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Cascadia Code'; font-style: italic; font-weight: 200 700; font-display: swap; src: url(/fonts/cascadia-code-latin-wght-italic.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 :root { --bg: #101010; --ink: #F3EFE5; --accent: #1231C2; --accent-soft: #8FA2FF; --line: #2A2A2A; --muted: #9E9E9E; --sub: #C8C8C8; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Cascadia Code', ui-monospace, monospace; }
 a { color: var(--ink); }
 a:hover { color: var(--accent-soft); }
 img { display: block; max-width: 100%; }
 .wrap { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
-.display { font-family: Anton, sans-serif; font-weight: 400; text-transform: uppercase; line-height: 0.95; margin: 0; }
+.display { font-family: Oswald, sans-serif; font-weight: 600; text-transform: uppercase; line-height: 0.95; margin: 0; }
 .accent { color: var(--accent); }
 .label { font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.5px; }
 .muted { color: var(--muted); }
@@ -39,8 +44,8 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .client { position: relative; flex: 0 0 auto; width: 200px; height: 140px; padding: 24px 28px 36px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
 .client img, .client .noimg { width: 100%; max-width: 120px; height: 64px; object-fit: contain; filter: grayscale(1) brightness(1.3); opacity: .55; transition: filter .25s, opacity .25s, transform .25s; }
 .client:hover img, .client:focus-visible img { filter: none; opacity: 1; transform: scale(1.08); }
-.client .noimg { background: #1F1F1F; display: flex; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 22px; color: var(--muted); }
-.client span.name { position: absolute; left: 8px; right: 8px; bottom: 10px; font-family: Anton, sans-serif; font-size: 15px; text-transform: uppercase; line-height: 1.1; opacity: 0; transition: opacity .2s; }
+.client .noimg { background: #1F1F1F; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; color: var(--muted); }
+.client span.name { position: absolute; left: 8px; right: 8px; bottom: 10px; font-family: Oswald, sans-serif; font-weight: 600; font-size: 15px; text-transform: uppercase; line-height: 1.1; opacity: 0; transition: opacity .2s; }
 .client:hover span.name, .client:focus-visible span.name { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .clients { -webkit-mask-image: none; mask-image: none; }
@@ -57,7 +62,7 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .card:hover .img { outline: 2px solid var(--accent-soft); }
 .card .meta { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; align-items: baseline; }
 .card .meta b { font-weight: 700; }
-.card .project { font-family: Anton, sans-serif; font-size: 24px; text-transform: uppercase; }
+.card .project { font-family: Oswald, sans-serif; font-weight: 600; font-size: 24px; text-transform: uppercase; }
 .tag { font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-soft); white-space: nowrap; }
 
 .contact { padding: 96px 0 96px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
@@ -155,7 +160,7 @@ img.img { padding: 0; }
 .acc-btn { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
 .acc-btn:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
 .acc-btn[aria-expanded="true"] .acc-ava { box-shadow: 0 0 0 2px var(--accent-soft); }
-.acc-ava { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: var(--ink); font: 700 15px/1 Inter, sans-serif; letter-spacing: .5px; text-transform: uppercase; transition: box-shadow .15s; }
+.acc-ava { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent); color: var(--ink); font: 700 15px/1 'Cascadia Code', ui-monospace, monospace; letter-spacing: .5px; text-transform: uppercase; transition: box-shadow .15s; }
 .acc-ava.big { width: 40px; height: 40px; font-size: 14px; }
 .acc-ava img { width: 100%; height: 100%; object-fit: cover; }
 .acc-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; min-width: 240px; margin: 0; padding: 6px; list-style: none; background: #181818; border: 1px solid #4A4A4A; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); text-transform: none; letter-spacing: 0; }
@@ -164,7 +169,7 @@ img.img { padding: 0; }
 .acc-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .acc-who b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-who small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.site-header nav .acc-menu a, .acc-menu button { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 15px Inter, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+.site-header nav .acc-menu a, .acc-menu button { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 15px 'Cascadia Code', ui-monospace, monospace; text-align: left; text-decoration: none; cursor: pointer; }
 .site-header nav .acc-menu a:hover, .acc-menu a:focus-visible, .acc-menu button:hover, .acc-menu button:focus-visible { background: #242424; color: var(--accent-soft); outline: none; }
 .acc-menu a[aria-current="page"] { color: var(--accent-soft); font-weight: 700; }
 .acc-btn { position: relative; }
@@ -174,7 +179,7 @@ img.img { padding: 0; }
 .acc-menu .acc-out, .acc-menu .acc-out .acc-ico { color: #FF6B6B; }
 .acc-menu .acc-out:hover, .acc-menu .acc-out:focus-visible { color: #FF8F8F; background: rgba(229, 72, 77, .14); }
 .acc-menu .acc-out:hover .acc-ico, .acc-menu .acc-out:focus-visible .acc-ico { color: inherit; }
-.acc-req { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #E5484D; color: #fff; font: 700 11px/20px Inter, sans-serif; letter-spacing: 0; text-align: center; }
+.acc-req { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #E5484D; color: #fff; font: 700 11px/20px 'Cascadia Code', ui-monospace, monospace; letter-spacing: 0; text-align: center; }
 .acc-req-dot { position: absolute; top: -2px; right: -4px; margin: 0; box-shadow: 0 0 0 2px var(--bg); }
 .acc-req[hidden] { display: none; }
 .acc-menu .acc-out { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
@@ -206,7 +211,7 @@ img.img { padding: 0; }
 .foot-ico { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: var(--ink); cursor: pointer; transition: background .15s, transform .15s; }
 .foot-ico:hover, .foot-ico:focus-visible { background: var(--ink); color: var(--accent); transform: translateY(-2px); outline: none; }
 .foot-ico svg { width: 22px; height: 22px; }
-.foot-ico[data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 6px 10px; border-radius: 6px; background: #101010; color: var(--ink); font: 500 13px Inter, sans-serif; }
+.foot-ico[data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 6px 10px; border-radius: 6px; background: #101010; color: var(--ink); font: 500 13px 'Cascadia Code', ui-monospace, monospace; }
 
 /* Formulari de sol·licitud (contacte.js) */
 .cf { display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
