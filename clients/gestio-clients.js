@@ -6,12 +6,13 @@
 import { sb } from './supabase.js';
 import { h, signIcons, projectIcon, initials } from './pagina.js';
 import { avatarUrl } from './config.js';
+import { openProjectWindow } from './projectes.js';
 
 const T = {
   ca: {
     title: 'Clients', none: 'Encara no hi ha cap client.', search: 'Cercar client…', no_match: 'Cap client coincideix amb la cerca.',
     account: 'Té compte', no_account: 'Sense compte', projects: 'Projectes', no_projects: 'Sense projectes assignats.',
-    assign: 'Assignar projecte…', add: 'Assignar', unassign: 'Treure de', del: 'Eliminar client',
+    assign: 'Assignar projecte…', create: '+ Crear un projecte', add: 'Assignar', unassign: 'Treure de', del: 'Eliminar client',
     confirm_del: (n) => `Vols eliminar ${n}? Es traurà de tots els seus projectes i ja no podrà entrar a l’àrea de clients. Els projectes i els encàrrecs no s’esborren.`,
     confirm_un: (c, p) => `Vols treure ${c} del projecte «${p}»? Ja no el veurà.`,
     error: 'No s’ha pogut desar. Torna-ho a provar.', need_sql: 'Falta aplicar l’actualització de la base de dades (notificacions.sql).',
@@ -20,7 +21,7 @@ const T = {
   es: {
     title: 'Clientes', none: 'Todavía no hay ningún cliente.', search: 'Buscar cliente…', no_match: 'Ningún cliente coincide con la búsqueda.',
     account: 'Tiene cuenta', no_account: 'Sin cuenta', projects: 'Proyectos', no_projects: 'Sin proyectos asignados.',
-    assign: 'Asignar proyecto…', add: 'Asignar', unassign: 'Quitar de', del: 'Eliminar cliente',
+    assign: 'Asignar proyecto…', create: '+ Crear un proyecto', add: 'Asignar', unassign: 'Quitar de', del: 'Eliminar cliente',
     confirm_del: (n) => `¿Eliminar a ${n}? Se quitará de todos sus proyectos y ya no podrá entrar en el área de clientes. Los proyectos y los encargos no se borran.`,
     confirm_un: (c, p) => `¿Quitar a ${c} del proyecto «${p}»? Ya no lo verá.`,
     error: 'No se ha podido guardar. Prueba otra vez.', need_sql: 'Falta aplicar la actualización de la base de datos (notificacions.sql).',
@@ -29,7 +30,7 @@ const T = {
   en: {
     title: 'Clients', none: 'No clients yet.', search: 'Search clients…', no_match: 'No client matches the search.',
     account: 'Has an account', no_account: 'No account', projects: 'Projects', no_projects: 'No projects assigned.',
-    assign: 'Assign project…', add: 'Assign', unassign: 'Remove from', del: 'Delete client',
+    assign: 'Assign project…', create: '+ Create a project', add: 'Assign', unassign: 'Remove from', del: 'Delete client',
     confirm_del: (n) => `Delete ${n}? They will be removed from all their projects and will no longer be able to sign in. Projects and orders are kept.`,
     confirm_un: (c, p) => `Remove ${c} from the project “${p}”? They will no longer see it.`,
     error: 'Could not save. Please try again.', need_sql: 'The database update (notificacions.sql) has not been applied yet.',
@@ -98,13 +99,24 @@ function row(c) {
   const mine = projectsOf(c);
   const others = S.projects.filter((p) => !mine.includes(p));
   const pick = h('select', { class: 'cl-pick', 'aria-label': `${t('assign')} ${c.name}` },
-    h('option', { value: '' }, t('assign')), others.map((p) => h('option', { value: p.id }, p.title)));
-  pick.addEventListener('change', () => assign(c, pick.value));
+    h('option', { value: '' }, t('assign')), others.map((p) => h('option', { value: p.id }, p.title)),
+    h('option', { value: '__new' }, t('create')));
+  pick.addEventListener('change', () => {
+    // "+ Crear un projecte": la mateixa finestra del tauler d'encàrrecs, amb aquest client ja marcat.
+    if (pick.value === '__new') {
+      pick.value = '';
+      openProjectWindow({ clients: [c.id] }, document.getElementById('projectes-admin')).catch((e) => { console.error(e); say(t('error'), true); });
+      return;
+    }
+    assign(c, pick.value);
+  });
   const url = avatarUrl(S.avatars.get(c.id));
   const det = h('details', { class: 'cl', open: S.open.has(c.id) },
     h('summary', { class: 'cl-sum' },
       h('span', { class: 'acc-ava cl-ava' + (url ? ' img' : ''), 'aria-hidden': 'true' }, url ? h('img', { src: url, alt: '' }) : initials(c.name)),
       h('strong', null, c.name),
+      // Etiquetes amb els projectes on és, a la dreta del nom.
+      h('span', { class: 'cl-tags' }, mine.map((p) => h('span', { class: 'cl-tag', style: p.color ? `--pc:${p.color}` : null, title: p.title }, p.title))),
       h('span', { class: 'cl-chev', 'aria-hidden': 'true' }, '▾')),
     h('div', { class: 'cl-in' },
     h('div', { class: 'cl-body' },
@@ -120,7 +132,7 @@ function row(c) {
               projectIcon(p, S.urls, 'pg-picon sm'), h('span', null, p.title),
               h('button', { type: 'button', 'aria-label': `${t('unassign')} ${p.title}`, title: `${t('unassign')} ${p.title}`, onclick: () => unassign(c, p) }, '×'))))
           : h('p', { class: 'muted' }, t('no_projects')),
-        others.length ? pick : null)),
+        pick)),
     h('div', { class: 'btns cl-btns' },
       h('button', { type: 'button', class: 'btn cl-del', onclick: (e) => remove(c, e.currentTarget) }, t('del')))));
   // Es recorda quins estan oberts perquè no es tanquin en tornar a pintar.
@@ -154,6 +166,7 @@ const reload = () => { clearTimeout(timer); timer = setTimeout(() => load().catc
 if (root) document.addEventListener('area:ready', (e) => {
   if (!(e.detail && e.detail.isAdmin)) return;
   load().catch(console.error);
+  document.addEventListener('projects:changed', reload);
   sb.channel('gestio-clients')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, reload)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, reload)

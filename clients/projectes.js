@@ -36,7 +36,9 @@ const L = {
     saved: 'Desat.', sent: 'Sol·licitud enviada. En Pau la veurà al seu tauler.', err: 'No s’ha pogut desar: ',
     too_big: 'Passa de 50 MB:', need_project: 'Primer cal un projecte.', created_by_you: 'Creat per tu',
     order_sent: 'Encàrrec creat. Ja és a Pendent.', edit_project: 'Editar projecte', icon: 'Icona', color: 'Color',
-    clients_of: 'Clients del projecte', pick_client: 'Tria com a mínim un client.',
+    clients_of: 'Clients del projecte', clients_optional: 'opcional', del_project: 'Eliminar projecte',
+    confirm_del_project: (n) => `Vols eliminar el projecte «${n}»? S’esborraran també tots els seus encàrrecs, el xat i les imatges. No es pot desfer.`,
+    project_deleted: 'Projecte eliminat.',
     new_order_notif: 'Encàrrec nou', chat: 'Xat', no_clients: 'Sense clients', edit: 'Editar',
     upload_icon: 'Pujar imatge', remove_icon: 'Treure imatge',
     expiry_note: (d) => `Les imatges d’aquest encàrrec es guarden a la Biblioteca fins al ${d}. Després s’eliminen, però sempre me les pots tornar a demanar.`,
@@ -64,7 +66,9 @@ const L = {
     saved: 'Guardado.', sent: 'Solicitud enviada. Pau la verá en su tablero.', err: 'No se ha podido guardar: ',
     too_big: 'Pasa de 50 MB:', need_project: 'Primero hace falta un proyecto.', created_by_you: 'Creado por ti',
     order_sent: 'Encargo creado. Ya está en Pendiente.', edit_project: 'Editar proyecto', icon: 'Icono', color: 'Color',
-    clients_of: 'Clientes del proyecto', pick_client: 'Elige al menos un cliente.',
+    clients_of: 'Clientes del proyecto', clients_optional: 'opcional', del_project: 'Eliminar proyecto',
+    confirm_del_project: (n) => `¿Eliminar el proyecto «${n}»? Se borrarán también todos sus encargos, el chat y las imágenes. No se puede deshacer.`,
+    project_deleted: 'Proyecto eliminado.',
     new_order_notif: 'Encargo nuevo', chat: 'Chat', no_clients: 'Sin clientes', edit: 'Editar',
     upload_icon: 'Subir imagen', remove_icon: 'Quitar imagen',
     expiry_note: (d) => `Las imágenes de este encargo se guardan en la Biblioteca hasta el ${d}. Después se eliminan, pero siempre me las puedes volver a pedir.`,
@@ -92,7 +96,9 @@ const L = {
     saved: 'Saved.', sent: 'Request sent. Pau will see it on the board.', err: 'Could not save: ',
     too_big: 'Over 50 MB:', need_project: 'You need a project first.', created_by_you: 'Created by you',
     order_sent: 'Order created. It is now in Pending.', edit_project: 'Edit project', icon: 'Icon', color: 'Colour',
-    clients_of: 'Project clients', pick_client: 'Pick at least one client.',
+    clients_of: 'Project clients', clients_optional: 'optional', del_project: 'Delete project',
+    confirm_del_project: (n) => `Delete the project “${n}”? All its orders, chat and images will be deleted too. This cannot be undone.`,
+    project_deleted: 'Project deleted.',
     new_order_notif: 'New order', chat: 'Chat', no_clients: 'No clients', edit: 'Edit',
     upload_icon: 'Upload image', remove_icon: 'Remove image',
     expiry_note: (d) => `This order’s images are kept in the Library until ${d}. After that they are deleted, but you can always ask me for them again.`,
@@ -160,10 +166,10 @@ async function q(query) {
 
 function toast(text, bad = false) {
   S.msg = { text, bad };
-  const el = S.root.querySelector('.pj-toast');
+  const el = S.root?.querySelector('.pj-toast');
   if (el) { el.textContent = text; el.className = 'pj-toast' + (bad ? ' bad' : ''); el.hidden = false; }
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { S.msg = null; const e = S.root.querySelector('.pj-toast'); if (e) e.hidden = true; }, 4000);
+  toast.timer = setTimeout(() => { S.msg = null; const e = S.root?.querySelector('.pj-toast'); if (e) e.hidden = true; }, 4000);
 }
 const fail = (e) => { console.error(e); toast(t('err') + (e.message || e), true); };
 
@@ -306,6 +312,7 @@ function column(col, list) {
 }
 
 function draw() {
+  if (!S.board) return; // a /clients/perfil.html només hi ha la finestra de projecte, sense tauler
   const list = visibleOrders();
   const focus = document.activeElement?.classList?.contains('pj-search') ? document.activeElement.selectionStart : null;
   S.root.innerHTML = `<div class="pj-layout">
@@ -478,7 +485,7 @@ function drawModal() {
     const d = m.draft || {};
     const val = (k) => d[k] ?? p[k] ?? '';
     const color = val('color') || PROJECT_COLORS[0];
-    const chosen = d.clients || (m.id ? clientsOf(p).map((c) => c.id) : (S.client ? [S.client] : []));
+    const chosen = d.clients || (m.id ? clientsOf(p).map((c) => c.id) : m.clients || (S.client ? [S.client] : []));
     head = m.id ? t('edit_project') : t('add_project').replace('+ ', '');
     const img = projectImg(m, p);
     body = `<div class="pj-proj-preview"${pStyle({ color })}>${pIcon({ title: val('title') || '?', color }, 'pj-picon lg', img)}<b>${esc(val('title') || '…')}</b></div>
@@ -489,12 +496,12 @@ function drawModal() {
       <div class="pj-field"><span>${t('color')}</span>
         <div class="pj-colors">${PROJECT_COLORS.map((c) => `<button type="button" class="pj-color-pick${color.toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-color="${c}" style="--pc:${c}" aria-label="${c}"></button>`).join('')}
           <input type="color" name="color" value="${esc(color)}" aria-label="${t('color')}"></div></div>
-      <fieldset class="pj-field pj-clients-pick"><legend>${t('clients_of')}</legend>
+      <fieldset class="pj-field pj-clients-pick"><legend>${t('clients_of')} <span class="muted">(${t('clients_optional')})</span></legend>
         ${S.clients.map((c) => `<label class="pj-check"><input type="checkbox" name="clients" value="${esc(c.id)}"${chosen.includes(c.id) ? ' checked' : ''}> ${esc(c.name)}</label>`).join('') || `<p class="muted">${t('no_clients')}</p>`}
       </fieldset>
       <label>${t('desc')}<textarea name="description" rows="3">${esc(val('description'))}</textarea></label>
       ${m.id ? `<label>${t('status')}<select name="status">${opts(['active', 'paused', 'done'].map((s) => [s, t(s)]), val('status') || 'active')}</select></label>` : ''}`;
-    foot = `<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button><button class="btn primary">${m.id ? t('save') : t('create').split(' ')[0]}</button>`;
+    foot = `${m.id ? `<button type="button" class="pj-link bad" data-act="delete-project">${t('del_project')}</button><span class="pj-grow"></span>` : ''}<button type="button" class="pj-btn" data-act="close">${t('cancel')}</button><button class="btn primary">${m.id ? t('save') : t('create').split(' ')[0]}</button>`;
   }
   d.innerHTML = `<form class="pj-dlg" method="dialog" novalidate>
     <header><p class="label">${head}</p>
@@ -542,6 +549,12 @@ async function onModalClick(e) {
     return;
   }
   if (act === 'chat') { dlg.close(); return openChat(b.dataset.project); }
+  if (act === 'delete-project' && m.mode === 'project' && m.id) {
+    const p = byId(S.projects, m.id);
+    b.disabled = true;
+    try { if (await deleteProject(p)) dlg.close(); } finally { b.disabled = false; }
+    return;
+  }
   const o = m.mode === 'view' && byId(S.orders, m.id);
   if (!o || !['accept', 'reject', 'approve', 'changes', 'delete'].includes(act)) return;
   b.disabled = true;
@@ -601,12 +614,14 @@ function paintProjectPreview() {
 async function saveProject(form, m) {
   const v = formValues(form);
   const chosen = new FormData(form).getAll('clients').map(String);
-  if (!chosen.length && S.clients.length) { toast(t('pick_client'), true); return false; }
+  // Els clients són opcionals: un projecte pot existir sense cap client assignat.
   const row = { title: v.title, description: v.description || null, icon: null, color: v.color || null };
   let p;
   if (m.id) {
     // (la imatge es desa després, quan ja sabem l'id del projecte)
     if (v.status) row.status = v.status;
+    // Client principal = primer client triat (o cap), perquè no quedi un client antic desat.
+    row.client_id = chosen[0] || null;
     p = await q(sb.from('projects').update(row).eq('id', m.id).select().single());
     S.projects = S.projects.map((x) => (x.id === m.id ? p : x));
   } else {
@@ -637,6 +652,64 @@ async function saveProject(form, m) {
   S.links = [...S.links.filter((l) => l.project_id !== p.id), ...chosen.map((client_id) => ({ project_id: p.id, client_id }))];
   document.dispatchEvent(new CustomEvent('projects:changed'));
   return true;
+}
+
+// Esborra un projecte: la base de dades esborra en cascada els encàrrecs, el xat i els enllaços amb clients;
+// aquí es treuen també els fitxers del bucket (tots van a <project_id>/...).
+async function listFiles(prefix) {
+  const out = [];
+  const { data, error } = await sb.storage.from(BUCKET).list(prefix, { limit: 1000 });
+  if (error) { console.warn(error); return out; }
+  for (const it of data || []) {
+    const path = `${prefix}/${it.name}`;
+    if (it.id) out.push(path); else out.push(...(await listFiles(path)));
+  }
+  return out;
+}
+export async function deleteProject(p) {
+  if (!p || !confirm(t('confirm_del_project')(p.title))) return false;
+  const paths = await listFiles(p.id).catch((e) => (console.warn(e), []));
+  await q(sb.from('projects').delete().eq('id', p.id));
+  if (paths.length) for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await sb.storage.from(BUCKET).remove(paths.slice(i, i + 100));
+    if (error) console.warn(error);
+  }
+  S.projects = S.projects.filter((x) => x.id !== p.id);
+  S.links = S.links.filter((l) => l.project_id !== p.id);
+  S.orders = S.orders.filter((o) => o.project_id !== p.id);
+  if (S.project === p.id) S.project = '';
+  S.expanded.delete(p.id);
+  toast(t('project_deleted'));
+  draw();
+  document.dispatchEvent(new CustomEvent('projects:changed', { detail: { deleted: p.id } }));
+  return true;
+}
+
+// Finestra de projecte fora del tauler (perfil de l'admin). root: on es mostren els avisos (.pj-toast).
+// Opcions: { id } per editar-ne un, { clients: [id] } per crear-ne un amb aquests clients ja marcats.
+async function loadLite(root) {
+  const [clients, projects, links] = await Promise.all([
+    q(sb.from('clients').select('id,name,email,company,user_id').order('name')),
+    q(sb.from('projects').select('id,client_id,title,description,status,icon,icon_path,color,created_at').order('created_at', { ascending: false })),
+    q(sb.from('project_clients').select('project_id,client_id')),
+  ]);
+  Object.assign(S, { clients, projects, links, admin: true });
+  if (root) S.root = root;
+  await signUrls(projects.map((p) => p.icon_path).filter(Boolean));
+}
+function ensureCss() {
+  if (!document.querySelector('link[href="/clients/projectes.css"]')) {
+    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/clients/projectes.css">');
+  }
+}
+export async function openProjectWindow(opts = {}, root = null) {
+  ensureCss();
+  if (!S.board) await loadLite(root);
+  openModal({ mode: 'project', ...opts });
+}
+export async function deleteProjectById(id, root = null) {
+  if (!S.board) await loadLite(root);
+  return deleteProject(byId(S.projects, id));
 }
 
 function clearImg(m) {
@@ -846,10 +919,8 @@ export function newFromUrl(params, now = today()) {
 }
 
 export async function mount(root, { isAdmin = false, userId = null } = {}) {
-  Object.assign(S, { root, admin: isAdmin, uid: userId });
-  if (!document.querySelector('link[href="/clients/projectes.css"]')) {
-    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/clients/projectes.css">');
-  }
+  Object.assign(S, { root, admin: isAdmin, uid: userId, board: true });
+  ensureCss();
   root.classList.add('pj');
   bind(root);
   document.addEventListener('clients:changed', reload);
