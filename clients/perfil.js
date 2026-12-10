@@ -3,6 +3,7 @@
 import { sb } from './supabase.js';
 import { AVATARS } from './config.js';
 import { avatar } from './compte.js';
+import { volume, setVolume, ding, VOL_MAX } from './avisos.js';
 import { start, lang, h, uid, cleanName, signIcons, projectIcon } from './pagina.js';
 
 const T = {
@@ -18,6 +19,8 @@ const T = {
     not_image: 'Tria una imatge.', no_name: 'Escriu un nom.', short_password: 'La contrasenya ha de tenir com a mínim 8 caràcters.',
     diff_password: 'Les contrasenyes no coincideixen.', weak_password: 'Aquesta contrasenya és massa fàcil. Prova’n una de més llarga.',
     password_saved: 'Contrasenya canviada.', same_password: 'La contrasenya nova ha de ser diferent de l’actual.',
+    sound: 'So de les notificacions', sound_intro: 'Volum del so que fan els missatges i els encàrrecs nous. Es desa al teu compte.',
+    volume: 'Volum', test: 'Provar el so', muted_hint: 'A 0 % les notificacions no sonen.',
     need_sql: 'Falta aplicar l’actualització de la base de dades (perfil.sql).',
   },
   es: {
@@ -32,6 +35,8 @@ const T = {
     not_image: 'Elige una imagen.', no_name: 'Escribe un nombre.', short_password: 'La contraseña necesita al menos 8 caracteres.',
     diff_password: 'Las contraseñas no coinciden.', weak_password: 'Esa contraseña es demasiado fácil. Prueba con otra más larga.',
     password_saved: 'Contraseña cambiada.', same_password: 'La contraseña nueva tiene que ser distinta de la actual.',
+    sound: 'Sonido de las notificaciones', sound_intro: 'Volumen del sonido de los mensajes y los encargos nuevos. Se guarda en tu cuenta.',
+    volume: 'Volumen', test: 'Probar el sonido', muted_hint: 'Al 0 % las notificaciones no suenan.',
     need_sql: 'Falta aplicar la actualización de la base de datos (perfil.sql).',
   },
   en: {
@@ -46,6 +51,8 @@ const T = {
     not_image: 'Pick an image.', no_name: 'Enter a name.', short_password: 'The password needs at least 8 characters.',
     diff_password: 'The passwords do not match.', weak_password: 'That password is too easy to guess. Try a longer one.',
     password_saved: 'Password changed.', same_password: 'The new password must be different from the current one.',
+    sound: 'Notification sound', sound_intro: 'Volume of the sound for new messages and orders. Saved to your account.',
+    volume: 'Volume', test: 'Test the sound', muted_hint: 'At 0 % notifications make no sound.',
     need_sql: 'The database update (perfil.sql) has not been applied yet.',
   },
 };
@@ -157,6 +164,38 @@ function passwordSection() {
   return h('section', { class: 'pg-card' }, h('h2', { class: 'pg-h' }, t('password')), form);
 }
 
+// ---------- So de les notificacions ----------
+function soundSection() {
+  const msg = msgEl();
+  const pct = (v) => `${Math.round(v * 100)} %`;
+  const range = h('input', { type: 'range', min: 0, max: VOL_MAX * 100, step: 10, value: Math.round(volume() * 100), 'aria-label': t('volume') });
+  const out = h('output', { class: 'pg-vol-val' }, pct(volume()));
+  const hint = h('small', { class: 'muted' }, t('muted_hint'));
+  let timer = null;
+  const paint = () => { const v = range.value / 100; out.textContent = pct(v); hint.hidden = v > 0; range.style.setProperty('--p', `${(range.value / range.max) * 100}%`); };
+  range.addEventListener('input', () => { setVolume(range.value / 100); paint(); say(msg, ''); });
+  // En deixar anar el control: sona amb el volum nou i es desa al compte.
+  range.addEventListener('change', () => {
+    const v = range.value / 100;
+    ding({ force: true, vol: v });
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const { data, error } = await sb.auth.updateUser({ data: { notif_volume: v } });
+      if (error) { console.error(error); say(msg, t('error'), 'err'); return; }
+      user = data.user;
+      say(msg, t('saved'), 'ok');
+    }, 400);
+  });
+  paint();
+  return h('section', { class: 'pg-card' },
+    h('h2', { class: 'pg-h' }, t('sound')),
+    h('p', { class: 'muted pg-intro' }, t('sound_intro')),
+    h('div', { class: 'pg-field' }, h('span', { class: 'label' }, t('volume')),
+      h('div', { class: 'pg-vol' }, range, out), hint),
+    h('div', { class: 'pg-btns' }, h('button', { type: 'button', class: 'pj-btn', onclick: () => ding({ force: true, vol: range.value / 100 }) }, t('test'))),
+    msg);
+}
+
 // ---------- Projectes (clients) ----------
 async function projectsSection() {
   const sec = h('section', { class: 'pg-card pg-wide' }, h('h2', { class: 'pg-h' }, t('projects')), h('p', { class: 'muted pg-intro' }, t('projects_intro')));
@@ -237,7 +276,7 @@ function projectRow(p, urls) {
   user = ctx.session.user;
   const hero = h('section', { class: 'hero area-hero' }, h('h1', { class: 'display' }), h('p', null, t(ctx.isAdmin ? 'intro_admin' : 'intro')));
   hero.firstChild.innerHTML = t('h');
-  const grid = h('div', { class: 'pg-grid' }, avatarSection(), dataSection(ctx.isAdmin), passwordSection());
+  const grid = h('div', { class: 'pg-grid' }, avatarSection(), dataSection(ctx.isAdmin), passwordSection(), soundSection());
   root.replaceChildren(hero, grid);
   if (!ctx.isAdmin) grid.append(await projectsSection());
 })().catch((e) => { console.error(e); document.body.classList.add('ready'); });
