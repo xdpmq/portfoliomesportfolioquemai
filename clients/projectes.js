@@ -36,7 +36,7 @@ const L = {
     saved: 'Desat.', sent: 'Sol·licitud enviada. En Pau la veurà al seu tauler.', err: 'No s’ha pogut desar: ',
     too_big: 'Passa de 50 MB:', need_project: 'Primer cal un projecte.', created_by_you: 'Creat per tu',
     order_sent: 'Encàrrec creat. Ja és a Pendent.', edit_project: 'Editar projecte', icon: 'Icona', color: 'Color',
-    clients_of: 'Clients del projecte', pick_client: 'Tria com a mínim un client.',
+    clients_of: 'Clients del projecte', clients_optional: 'opcional',
     new_order_notif: 'Encàrrec nou', chat: 'Xat', no_clients: 'Sense clients', edit: 'Editar',
     upload_icon: 'Pujar imatge', remove_icon: 'Treure imatge',
     expiry_note: (d) => `Les imatges d’aquest encàrrec es guarden a la Biblioteca fins al ${d}. Després s’eliminen, però sempre me les pots tornar a demanar.`,
@@ -64,7 +64,7 @@ const L = {
     saved: 'Guardado.', sent: 'Solicitud enviada. Pau la verá en su tablero.', err: 'No se ha podido guardar: ',
     too_big: 'Pasa de 50 MB:', need_project: 'Primero hace falta un proyecto.', created_by_you: 'Creado por ti',
     order_sent: 'Encargo creado. Ya está en Pendiente.', edit_project: 'Editar proyecto', icon: 'Icono', color: 'Color',
-    clients_of: 'Clientes del proyecto', pick_client: 'Elige al menos un cliente.',
+    clients_of: 'Clientes del proyecto', clients_optional: 'opcional',
     new_order_notif: 'Encargo nuevo', chat: 'Chat', no_clients: 'Sin clientes', edit: 'Editar',
     upload_icon: 'Subir imagen', remove_icon: 'Quitar imagen',
     expiry_note: (d) => `Las imágenes de este encargo se guardan en la Biblioteca hasta el ${d}. Después se eliminan, pero siempre me las puedes volver a pedir.`,
@@ -92,7 +92,7 @@ const L = {
     saved: 'Saved.', sent: 'Request sent. Pau will see it on the board.', err: 'Could not save: ',
     too_big: 'Over 50 MB:', need_project: 'You need a project first.', created_by_you: 'Created by you',
     order_sent: 'Order created. It is now in Pending.', edit_project: 'Edit project', icon: 'Icon', color: 'Colour',
-    clients_of: 'Project clients', pick_client: 'Pick at least one client.',
+    clients_of: 'Project clients', clients_optional: 'optional',
     new_order_notif: 'New order', chat: 'Chat', no_clients: 'No clients', edit: 'Edit',
     upload_icon: 'Upload image', remove_icon: 'Remove image',
     expiry_note: (d) => `This order’s images are kept in the Library until ${d}. After that they are deleted, but you can always ask me for them again.`,
@@ -489,7 +489,7 @@ function drawModal() {
       <div class="pj-field"><span>${t('color')}</span>
         <div class="pj-colors">${PROJECT_COLORS.map((c) => `<button type="button" class="pj-color-pick${color.toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-color="${c}" style="--pc:${c}" aria-label="${c}"></button>`).join('')}
           <input type="color" name="color" value="${esc(color)}" aria-label="${t('color')}"></div></div>
-      <fieldset class="pj-field pj-clients-pick"><legend>${t('clients_of')}</legend>
+      <fieldset class="pj-field pj-clients-pick"><legend>${t('clients_of')} <span class="muted">(${t('clients_optional')})</span></legend>
         ${S.clients.map((c) => `<label class="pj-check"><input type="checkbox" name="clients" value="${esc(c.id)}"${chosen.includes(c.id) ? ' checked' : ''}> ${esc(c.name)}</label>`).join('') || `<p class="muted">${t('no_clients')}</p>`}
       </fieldset>
       <label>${t('desc')}<textarea name="description" rows="3">${esc(val('description'))}</textarea></label>
@@ -601,12 +601,14 @@ function paintProjectPreview() {
 async function saveProject(form, m) {
   const v = formValues(form);
   const chosen = new FormData(form).getAll('clients').map(String);
-  if (!chosen.length && S.clients.length) { toast(t('pick_client'), true); return false; }
+  // Els clients són opcionals: un projecte pot existir sense cap client assignat.
   const row = { title: v.title, description: v.description || null, icon: null, color: v.color || null };
   let p;
   if (m.id) {
     // (la imatge es desa després, quan ja sabem l'id del projecte)
     if (v.status) row.status = v.status;
+    // Client principal = primer client triat (o cap), perquè no quedi un client antic desat.
+    row.client_id = chosen[0] || null;
     p = await q(sb.from('projects').update(row).eq('id', m.id).select().single());
     S.projects = S.projects.map((x) => (x.id === m.id ? p : x));
   } else {
