@@ -25,7 +25,7 @@ const L = {
     empty: 'Res per aquí', no_projects: 'Encara no hi ha projectes.', late: 'Endarrerit', no_due: 'Sense data',
     title: 'Títol', type: 'Tipus d’encàrrec', no_type: 'Sense tipus', new_type: '+ Crear etiqueta nova…', type_name: 'Nom de l’etiqueta',
     add: 'Afegir', brief: 'Briefing', brief_ph: 'Què necessites, mides, textos, colors, idees…', project: 'Projecte', client: 'Client',
-    due: 'Data d’entrega', due_time: 'Hora', need_due: 'Posa la data i l’hora d’entrega.', status: 'Estat', refs: 'Imatges de referència', add_refs: 'Afegir referències',
+    due: 'Data d’entrega', due_time: 'Hora', need_due: 'Posa la data d’entrega.', status: 'Estat', refs: 'Imatges de referència', add_refs: 'Afegir referències',
     work: 'Imatges del treball', add_work: 'Adjuntar imatges', no_files: 'Encara cap.', remove: 'Treure',
     save: 'Desar canvis', create: 'Crear encàrrec', send: 'Enviar sol·licitud', cancel: 'Cancel·lar', close: 'Tancar',
     accept: 'Acceptar sol·licitud', reject: 'Rebutjar', confirm_reject: 'Vols rebutjar aquesta sol·licitud?',
@@ -53,7 +53,7 @@ const L = {
     empty: 'Nada por aquí', no_projects: 'Todavía no hay proyectos.', late: 'Atrasado', no_due: 'Sin fecha',
     title: 'Título', type: 'Tipo de encargo', no_type: 'Sin tipo', new_type: '+ Crear etiqueta nueva…', type_name: 'Nombre de la etiqueta',
     add: 'Añadir', brief: 'Briefing', brief_ph: 'Qué necesitas, medidas, textos, colores, ideas…', project: 'Proyecto', client: 'Cliente',
-    due: 'Fecha de entrega', due_time: 'Hora', need_due: 'Pon la fecha y la hora de entrega.', status: 'Estado', refs: 'Imágenes de referencia', add_refs: 'Añadir referencias',
+    due: 'Fecha de entrega', due_time: 'Hora', need_due: 'Pon la fecha de entrega.', status: 'Estado', refs: 'Imágenes de referencia', add_refs: 'Añadir referencias',
     work: 'Imágenes del trabajo', add_work: 'Adjuntar imágenes', no_files: 'Ninguna todavía.', remove: 'Quitar',
     save: 'Guardar cambios', create: 'Crear encargo', send: 'Enviar solicitud', cancel: 'Cancelar', close: 'Cerrar',
     accept: 'Aceptar solicitud', reject: 'Rechazar', confirm_reject: '¿Rechazar esta solicitud?',
@@ -81,7 +81,7 @@ const L = {
     empty: 'Nothing here', no_projects: 'No projects yet.', late: 'Overdue', no_due: 'No date',
     title: 'Title', type: 'Order type', no_type: 'No type', new_type: '+ Create a new tag…', type_name: 'Tag name',
     add: 'Add', brief: 'Brief', brief_ph: 'What you need, sizes, copy, colours, ideas…', project: 'Project', client: 'Client',
-    due: 'Due date', due_time: 'Time', need_due: 'Add the delivery date and time.', status: 'Status', refs: 'Reference images', add_refs: 'Add references',
+    due: 'Due date', due_time: 'Time', need_due: 'Add the delivery date.', status: 'Status', refs: 'Reference images', add_refs: 'Add references',
     work: 'Work images', add_work: 'Attach images', no_files: 'None yet.', remove: 'Remove',
     save: 'Save changes', create: 'Create order', send: 'Send request', cancel: 'Cancel', close: 'Close',
     accept: 'Accept request', reject: 'Reject', confirm_reject: 'Reject this request?',
@@ -427,7 +427,7 @@ function drawModal() {
       <label>${t('title')}<input name="title" required maxlength="120" value="${esc(m.title || '')}"></label>
       <label>${t('brief')}<textarea name="description" rows="5" placeholder="${t('brief_ph')}">${esc(m.description || '')}</textarea></label>
       <div class="pj-admin-fields"><label>${t('due')}<input type="date" name="due_date"${S.admin ? '' : ` min="${today()}" required`} value="${esc(m.due_date || '')}"></label>
-        <label>${t('due_time')}<input type="time" name="due_time"${S.admin ? '' : ' required'} value="${esc(hhmm(m.due_time))}"></label></div>
+        <label>${t('due_time')}<input type="time" name="due_time" value="${esc(hhmm(m.due_time))}"></label></div>
       ${S.admin ? `<label>${t('status')}<select name="status">${opts(COLS.map((c) => [c, t(c)]), 'pending')}</select></label>` : ''}
       <div class="pj-imgs"><p class="label">${t('refs')}</p>${thumbs(m.previews, () => true)}${fileInput('reference', t('add_refs'))}</div>`
       : `<p class="muted">${t('need_project')}</p>`;
@@ -719,8 +719,8 @@ async function onModalSubmit(e) {
         project_id: v.project_id, title: v.title, description: v.description || null, type_id: v.type_id || null,
         status: S.admin ? (v.status || 'pending') : 'pending',
       };
-      // El client ha de posar data i hora d'entrega en crear-lo (després només les canvia en Pau).
-      if (!S.admin && (!v.due_date || !v.due_time)) { toast(t('need_due'), true); return; }
+      // El client ha de posar la data d'entrega en crear-lo; l'hora és opcional (després només les canvia en Pau).
+      if (!S.admin && !v.due_date) { toast(t('need_due'), true); return; }
       if (v.due_date) row.due_date = v.due_date;
       if (v.due_time) row.due_time = v.due_time;
       const o = await q(sb.from('orders').insert(row).select().single());
