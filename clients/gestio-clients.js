@@ -1,10 +1,11 @@
 // Llista de clients al perfil de l'admin (section#clients-admin de /clients/perfil.html).
-// Per a cada client: les dades, si ja té compte, els projectes on és (es poden treure i afegir-ne)
+// Cada client és un desplegable: tancat, només l'avatar i el nom; obert, les dades, si ja té compte, els projectes on és (es poden treure i afegir-ne)
 // i un botó per esborrar-lo. Esborrar fa servir public.delete_client()
 // (supabase/migrations/20261210060000_notificacions_clients.sql): el treu de tots els projectes,
 // no esborra els projectes ni els encàrrecs, i el seu compte deixa de poder entrar a l'àrea.
 import { sb } from './supabase.js';
-import { h, signIcons, projectIcon } from './pagina.js';
+import { h, signIcons, projectIcon, initials } from './pagina.js';
+import { avatarUrl } from './config.js';
 
 const T = {
   ca: {
@@ -39,7 +40,7 @@ const lang = globalThis.SiteLang ? SiteLang.get() : 'es';
 const locale = globalThis.SiteLang ? SiteLang.locale(lang) : 'es-ES';
 const t = (k) => (T[lang] || T.es)[k];
 const root = document.getElementById('clients-admin');
-const S = { clients: [], projects: [], links: [], urls: new Map(), query: '', note: null };
+const S = { clients: [], projects: [], links: [], urls: new Map(), avatars: new Map(), open: new Set(), query: '', note: null };
 
 const projectsOf = (c) => S.links.filter((l) => l.client_id === c.id).map((l) => S.projects.find((p) => p.id === l.project_id)).filter(Boolean);
 const changed = () => document.dispatchEvent(new CustomEvent('projects:changed'));
@@ -47,11 +48,13 @@ const say = (text, bad) => { S.note = text ? { text, bad } : null; render(); };
 const sqlMissing = (e) => e && (e.code === 'PGRST202' || /delete_client/.test(e.message || ''));
 
 async function load() {
-  const [clients, projects, links] = await Promise.all([
+  const [clients, projects, links, avatars] = await Promise.all([
     sb.from('clients').select('id,name,email,company,user_id,created_at').order('name'),
     sb.from('projects').select('id,title,icon,icon_path,color,status,client_id').order('title'),
     sb.from('project_clients').select('project_id,client_id'),
+    sb.rpc('client_avatars'), // supabase/migrations/20261210080000_avatars_clients.sql; sense, surten les inicials
   ]);
+  S.avatars = new Map((avatars.data || []).map((a) => [a.client_id, a.avatar_path]));
   const err = clients.error || projects.error || links.error;
   if (err) { console.error(err); return; }
   Object.assign(S, { clients: clients.data, projects: projects.data, links: links.data });
@@ -97,10 +100,15 @@ function row(c) {
   const pick = h('select', { class: 'cl-pick', 'aria-label': `${t('assign')} ${c.name}` },
     h('option', { value: '' }, t('assign')), others.map((p) => h('option', { value: p.id }, p.title)));
   pick.addEventListener('change', () => assign(c, pick.value));
-  return h('li', { class: 'sol cl' },
+  const url = avatarUrl(S.avatars.get(c.id));
+  const det = h('details', { class: 'cl', open: S.open.has(c.id) },
+    h('summary', { class: 'cl-sum' },
+      h('span', { class: 'acc-ava cl-ava' + (url ? ' img' : ''), 'aria-hidden': 'true' }, url ? h('img', { src: url, alt: '' }) : initials(c.name)),
+      h('strong', null, c.name),
+      h('span', { class: 'cl-chev', 'aria-hidden': 'true' }, '▾')),
+    h('div', { class: 'cl-in' },
     h('div', { class: 'cl-body' },
       h('div', { class: 'cl-top' },
-        h('strong', null, c.name),
         h('span', { class: 'cl-acc' + (c.user_id ? ' on' : '') }, t(c.user_id ? 'account' : 'no_account'))),
       c.email ? h('p', null, h('a', { href: 'mailto:' + c.email }, c.email)) : null,
       c.company ? h('p', null, c.company) : null,
@@ -113,8 +121,11 @@ function row(c) {
               h('button', { type: 'button', 'aria-label': `${t('unassign')} ${p.title}`, title: `${t('unassign')} ${p.title}`, onclick: () => unassign(c, p) }, '×'))))
           : h('p', { class: 'muted' }, t('no_projects')),
         others.length ? pick : null)),
-    h('div', { class: 'btns' },
-      h('button', { type: 'button', class: 'btn cl-del', onclick: (e) => remove(c, e.currentTarget) }, t('del'))));
+    h('div', { class: 'btns cl-btns' },
+      h('button', { type: 'button', class: 'btn cl-del', onclick: (e) => remove(c, e.currentTarget) }, t('del')))));
+  // Es recorda quins estan oberts perquè no es tanquin en tornar a pintar.
+  det.addEventListener('toggle', () => { if (det.open) S.open.add(c.id); else S.open.delete(c.id); });
+  return h('li', { class: 'sol cl-li' }, det);
 }
 
 function render() {

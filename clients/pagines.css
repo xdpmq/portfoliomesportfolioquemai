@@ -174,7 +174,6 @@
 .cl-pick { align-self: flex-start; min-height: 40px; padding: 0 12px; background: #181818; color: var(--ink); border: 1px dashed #4A4A4A; border-radius: 6px; font: inherit; font-size: 14px; cursor: pointer; }
 .sol .btns .btn.cl-del { border-color: rgba(229, 72, 77, .6); color: #FF8F8F; }
 .sol .btns .btn.cl-del:hover { background: rgba(229, 72, 77, .14); }
-.cl .btns { align-self: flex-start; }
 
 /* Calendari: franges marcades i edició de l'admin */
 .wk-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 0 0 14px; font-size: 14px; }
@@ -207,3 +206,17 @@
 .wk-pick-btn { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid #2E2E2E; border-radius: 8px; background: #1F1F1F; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .wk-pick-btn:hover, .wk-pick-btn:focus-visible { background: #2A2A2A; outline: none; border-color: var(--accent-soft); }
 .wk-pick-btn.muted { background: none; border-color: transparent; color: var(--muted); }
+/* Cada client és un desplegable */
+.sol.cl-li { display: block; padding: 0; }
+.cl-sum { display: flex; align-items: center; gap: 14px; padding: 14px 20px; cursor: pointer; list-style: none; }
+.cl-sum::-webkit-details-marker { display: none; }
+.cl-sum:hover { background: #1A1A1A; }
+.cl-sum:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: -2px; }
+.cl-sum strong { font-size: 18px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-ava.cl-ava { width: 40px; height: 40px; font-size: 14px; }
+.cl-chev { color: var(--muted); transition: transform .15s; }
+.cl[open] .cl-chev { transform: rotate(180deg); }
+.cl-in { display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 18px 74px; }
+.cl-in .cl-btns { align-self: flex-end; }
+@media (max-width: 640px) { .cl-in { padding-left: 20px; } }
+.cl-in .cl-body { flex: none; }
