@@ -11,7 +11,7 @@ const BUCKET = 'project-files';
 
 const T = {
   ca: {
-    title: 'Biblioteca · pmq', h: 'Biblio<span class="accent">teca</span>',
+    title: 'Biblioteca · pmq', h: '<span class="hl">Biblioteca</span>',
     intro: 'Les imatges dels encàrrecs entregats, per projecte.',
     notice_h: 'Les imatges es guarden 30 dies',
     notice: 'Cada imatge es queda aquí 30 dies des que l’encàrrec passa a “Entregat”. Passats els 30 dies s’elimina de la web, però sempre me la pots tornar a demanar.',
@@ -21,7 +21,7 @@ const T = {
     count: (n) => (n === 1 ? '1 imatge' : `${n} imatges`),
   },
   es: {
-    title: 'Biblioteca · pmq', h: 'Biblio<span class="accent">teca</span>',
+    title: 'Biblioteca · pmq', h: '<span class="hl">Biblioteca</span>',
     intro: 'Las imágenes de los encargos entregados, por proyecto.',
     notice_h: 'Las imágenes se guardan 30 días',
     notice: 'Cada imagen se queda aquí 30 días desde que el encargo pasa a “Entregado”. Pasados los 30 días se elimina de la web, pero siempre me la puedes volver a pedir.',
@@ -31,7 +31,7 @@ const T = {
     count: (n) => (n === 1 ? '1 imagen' : `${n} imágenes`),
   },
   en: {
-    title: 'Library · pmq', h: 'Lib<span class="accent">rary</span>',
+    title: 'Library · pmq', h: '<span class="hl">Library</span>',
     intro: 'Images from delivered orders, by project.',
     notice_h: 'Images are kept for 30 days',
     notice: 'Each image stays here for 30 days after its order moves to “Delivered”. After 30 days it is deleted from the site, but you can always ask me for it again.',

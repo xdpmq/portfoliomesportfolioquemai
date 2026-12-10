@@ -7,7 +7,7 @@ import { start, lang, h, uid, cleanName, signIcons, projectIcon } from './pagina
 
 const T = {
   ca: {
-    title: 'Perfil · pmq', h: 'Per<span class="accent">fil</span>', intro: 'Les teves dades i els teus projectes.', intro_admin: 'Les teves dades, les sol·licituds de client i els teus clients.',
+    title: 'Perfil · pmq', h: '<span class="hl">Perfil</span>', intro: 'Les teves dades i els teus projectes.', intro_admin: 'Les teves dades, les sol·licituds de client i els teus clients.',
     avatar: 'Avatar', upload: 'Pujar imatge', remove: 'Treure', avatar_hint: 'PNG, JPG, WEBP o GIF, fins a 5 MB.',
     data: 'Dades personals', name: 'Nom', email: 'Correu', email_hint: 'Per canviar el correu, escriu-me.', save: 'Desar',
     password: 'Contrasenya', new_password: 'Contrasenya nova (mínim 8 caràcters)', repeat: 'Repeteix la contrasenya', change_password: 'Canviar contrasenya',
@@ -21,7 +21,7 @@ const T = {
     need_sql: 'Falta aplicar l’actualització de la base de dades (perfil.sql).',
   },
   es: {
-    title: 'Perfil · pmq', h: 'Per<span class="accent">fil</span>', intro: 'Tus datos y tus proyectos.', intro_admin: 'Tus datos, las solicitudes de cliente y tus clientes.',
+    title: 'Perfil · pmq', h: '<span class="hl">Perfil</span>', intro: 'Tus datos y tus proyectos.', intro_admin: 'Tus datos, las solicitudes de cliente y tus clientes.',
     avatar: 'Avatar', upload: 'Subir imagen', remove: 'Quitar', avatar_hint: 'PNG, JPG, WEBP o GIF, hasta 5 MB.',
     data: 'Datos personales', name: 'Nombre', email: 'Correo', email_hint: 'Para cambiar el correo, escríbeme.', save: 'Guardar',
     password: 'Contraseña', new_password: 'Contraseña nueva (mínimo 8 caracteres)', repeat: 'Repite la contraseña', change_password: 'Cambiar contraseña',
@@ -35,7 +35,7 @@ const T = {
     need_sql: 'Falta aplicar la actualización de la base de datos (perfil.sql).',
   },
   en: {
-    title: 'Profile · pmq', h: 'Pro<span class="accent">file</span>', intro: 'Your details and your projects.', intro_admin: 'Your details, client requests and your clients.',
+    title: 'Profile · pmq', h: '<span class="hl">Profile</span>', intro: 'Your details and your projects.', intro_admin: 'Your details, client requests and your clients.',
     avatar: 'Avatar', upload: 'Upload image', remove: 'Remove', avatar_hint: 'PNG, JPG, WEBP or GIF, up to 5 MB.',
     data: 'Personal details', name: 'Name', email: 'Email', email_hint: 'To change your email, write to me.', save: 'Save',
     password: 'Password', new_password: 'New password (at least 8 characters)', repeat: 'Repeat the password', change_password: 'Change password',

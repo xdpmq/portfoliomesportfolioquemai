@@ -40,7 +40,7 @@
 /* Cifras */
 .pj-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .pj-stat { background: #161616; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-.pj-stat b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 34px; line-height: 1; }
+.pj-stat b { font-family: Oswald, Impact, sans-serif; font-weight: 600; letter-spacing: -0.01em; font-size: 34px; line-height: 1; }
 .pj-stat .label { color: var(--muted); font-size: 11px; }
 .pj-stat.late b { color: #FF7B7F; }
 .pj-stat.hot b { color: var(--accent-soft); }
@@ -95,7 +95,7 @@ select.pj-pill { min-height: 28px; padding: 2px 8px; border-radius: 999px; borde
 .pj-link.bad { color: #FF8F8F; }
 
 /* Ventana del encargo */
-.pj-modal { width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid #333; border-radius: 12px; background: #151515; color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+.pj-modal { width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid #333; border-radius: 12px; background: #151515; color: var(--ink); font-family: 'Cascadia Code', ui-monospace, monospace; }
 .pj-modal::backdrop { background: rgba(0, 0, 0, .7); }
 .pj-dlg { display: flex; flex-direction: column; max-height: calc(100vh - 34px); }
 .pj-dlg header, .pj-dlg footer { display: flex; align-items: center; gap: 10px; padding: 14px 20px; }
