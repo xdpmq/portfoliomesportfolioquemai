@@ -19,6 +19,7 @@ const T = {
     none: 'Aquest compte encara no té accés a l’àrea de clients.',
     home: 'Inici', profile: 'Perfil', orders: 'Encàrrecs', week: 'Setmana', library: 'Biblioteca', logout: 'Tancar sessió', menu: 'El meu compte',
     link_error: 'L’enllaç ha caducat o ja s’ha fet servir. Entra o demana’n un de nou.',
+    requests: (n) => (n === 1 ? '1 sol·licitud de client nova' : `${n} sol·licituds de client noves`),
   },
   es: {
     login: 'Acceder', intro: 'Entra con tu correo y tu contraseña.', email: 'Correo', password: 'Contraseña',
@@ -33,6 +34,7 @@ const T = {
     none: 'Esta cuenta todavía no tiene acceso al área de clientes.',
     home: 'Inicio', profile: 'Perfil', orders: 'Encargos', week: 'Semana', library: 'Biblioteca', logout: 'Cerrar sesión', menu: 'Mi cuenta',
     link_error: 'El enlace ha caducado o ya se ha usado. Entra o pide uno nuevo.',
+    requests: (n) => (n === 1 ? '1 solicitud de cliente nueva' : `${n} solicitudes de cliente nuevas`),
   },
   en: {
     login: 'Log in', intro: 'Sign in with your email and password.', email: 'Email', password: 'Password',
@@ -47,6 +49,7 @@ const T = {
     none: 'This account does not have access to the client area yet.',
     home: 'Home', profile: 'Profile', orders: 'Orders', week: 'Week', library: 'Library', logout: 'Sign out', menu: 'My account',
     link_error: 'This link has expired or was already used. Sign in or ask for a new one.',
+    requests: (n) => (n === 1 ? '1 new client request' : `${n} new client requests`),
   },
 };
 const lang = () => (globalThis.SiteLang ? SiteLang.get() : 'es');
@@ -171,6 +174,24 @@ export function openLogin() {
   d.querySelector('input').focus();
 }
 
+// Icones del menú (traç, color = currentColor).
+const MENU_ICONS = {
+  home: '<path d="M4 11l8-7 8 7M6 9.5V20h4.5v-5h3v5H18V9.5"/>',
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>',
+  orders: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.5 4v16M14.5 4v16"/>',
+  week: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  library: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5 4 3.5 2.5-2 4 3.5"/>',
+  logout: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
+};
+function menuIcon(key) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('class', 'acc-ico');
+  s.innerHTML = `<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MENU_ICONS[key]}</g>`;
+  return s;
+}
+
 // ---------- Capçalera ----------
 const box = document.getElementById('account');
 let docClick = null;
@@ -187,16 +208,16 @@ function paint() {
     return;
   }
   const here = location.pathname.replace(/index\.html$/, '');
-  const item = (href, key) => h('li', { role: 'none' }, h('a', { role: 'menuitem', href, 'aria-current': here === href ? 'page' : null }, t(key)));
+  const item = (href, key, extra) => h('li', { role: 'none' }, h('a', { role: 'menuitem', href, 'aria-current': here === href ? 'page' : null, 'data-key': key }, menuIcon(key), t(key), extra));
   const menu = h('ul', { class: 'acc-menu', role: 'menu', hidden: true },
     h('li', { class: 'acc-who', role: 'none' }, avatar(u, 'acc-ava big'), h('span', null, h('b', null, displayName(u)), h('small', null, u.email || ''))),
     item('/', 'home'),
-    item('/clients/perfil.html', 'profile'),
+    item('/clients/perfil.html', 'profile', h('span', { class: 'acc-req', hidden: true })),
     item('/clients/', 'orders'),
     item('/clients/setmana.html', 'week'),
     item('/clients/biblioteca.html', 'library'),
-    h('li', { role: 'none' }, h('button', { type: 'button', role: 'menuitem', class: 'acc-out', onclick: logout }, t('logout'))));
-  const btn = h('button', { type: 'button', class: 'acc-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': `${t('menu')}: ${displayName(u)}`, title: displayName(u) }, avatar(u));
+    h('li', { role: 'none' }, h('button', { type: 'button', role: 'menuitem', class: 'acc-out', onclick: logout }, menuIcon('logout'), t('logout'))));
+  const btn = h('button', { type: 'button', class: 'acc-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': `${t('menu')}: ${displayName(u)}`, title: displayName(u) }, avatar(u), h('span', { class: 'acc-req acc-req-dot', hidden: true }));
   const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
   const open = (on) => {
     menu.hidden = !on;
@@ -213,6 +234,47 @@ function paint() {
   docClick = (e) => { if (!box.contains(e.target)) open(false); };
   document.addEventListener('click', docClick);
   box.replaceChildren(btn, menu);
+  paintRequests();
+}
+
+// ---------- Sol·licituds de client noves (només admin) ----------
+// Un número a l'avatar i a "Perfil" del menú quan hi ha sol·licituds del formulari de Contacte per mirar.
+let reqCount = 0;
+let reqWatching = false;
+function paintRequests() {
+  if (!box) return;
+  const u = currentUser();
+  const n = u && u.role === 'admin' ? reqCount : 0;
+  for (const el of box.querySelectorAll('.acc-req')) { el.textContent = n > 99 ? '99+' : String(n); el.hidden = !n; }
+  const link = box.querySelector('a[data-key="profile"]');
+  if (link) {
+    link.href = '/clients/perfil.html' + (n ? '#peticions' : '');
+    link.setAttribute('aria-label', n ? `${t('profile')} (${t('requests')(n)})` : t('profile'));
+  }
+  const btn = box.querySelector('.acc-btn');
+  if (btn && u) btn.setAttribute('aria-label', `${t('menu')}: ${displayName(u)}${n ? ' (' + t('requests')(n) + ')' : ''}`);
+}
+async function watchRequests() {
+  const u = currentUser();
+  if (!u || u.role !== 'admin' || reqWatching) return;
+  reqWatching = true;
+  try {
+    const { sb } = await supa();
+    const count = async () => {
+      const { count: n, error } = await sb.from('contact_requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
+      if (error) { console.error(error); return; }
+      reqCount = n || 0;
+      paintRequests();
+    };
+    let timer;
+    const later = () => { clearTimeout(timer); timer = setTimeout(count, 300); };
+    await count();
+    sb.channel('compte-sollicituds').on('postgres_changes', { event: '*', schema: 'public', table: 'contact_requests' }, later).subscribe();
+    document.addEventListener('peticions:canvi', later);
+  } catch (e) {
+    console.error(e);
+    reqWatching = false;
+  }
 }
 
 async function logout() {
@@ -246,7 +308,8 @@ async function startChat() {
 if (box) {
   paint();
   startChat();
-  document.addEventListener('compte:canvi', () => { paint(); startChat(); });
+  watchRequests();
+  document.addEventListener('compte:canvi', () => { paint(); startChat(); watchRequests(); });
   document.addEventListener('lang:canvi', () => { paint(); if (dlg && dlg.open) dlg.paint(); });
   window.addEventListener('storage', (e) => { if (e.key === SESSION_KEY || e.key === ROLE_KEY) paint(); });
   if (askLogin) {
