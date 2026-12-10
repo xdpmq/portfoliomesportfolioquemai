@@ -13,7 +13,7 @@ import { blockAt, rebuildDay, movedTime } from './franges.js';
 
 const T = {
   ca: {
-    title: 'Setmana · pmq', h: 'Setmana', intro: 'Les entregues d’aquesta setmana, hora a hora. Clica una hora per afegir-hi un encàrrec.',
+    title: 'Setmana · pmq', h: '<span class="hl">Setmana</span>', intro: 'Les entregues d’aquesta setmana, hora a hora. Clica una hora per afegir-hi un encàrrec.',
     legend_off: 'No puc treballar ni contestar', legend_reply: 'No puc treballar, però sí contestar',
     admin_hint: 'Arrossega entre hores per marcar-les. Arrossega un encàrrec per canviar-ne el dia o l’hora.',
     mark_off: 'Vermell: no treballo ni contesto', mark_reply: 'Groc: no treballo però contesto', mark_clear: 'Treure la marca', cancel: 'Cancel·lar',
@@ -25,7 +25,7 @@ const T = {
     pending: 'Pendent', in_progress: 'En curs', review: 'En revisió', delivered: 'Entregat', requested: 'Sol·licitud', rejected: 'Rebutjat',
   },
   es: {
-    title: 'Semana · pmq', h: 'Semana', intro: 'Las entregas de esta semana, hora a hora. Pulsa una hora para añadir un encargo.',
+    title: 'Semana · pmq', h: '<span class="hl">Semana</span>', intro: 'Las entregas de esta semana, hora a hora. Pulsa una hora para añadir un encargo.',
     legend_off: 'No puedo trabajar ni contestar', legend_reply: 'No puedo trabajar, pero sí contestar',
     admin_hint: 'Arrastra entre horas para marcarlas. Arrastra un encargo para cambiar su día u hora.',
     mark_off: 'Rojo: no trabajo ni contesto', mark_reply: 'Amarillo: no trabajo pero contesto', mark_clear: 'Quitar la marca', cancel: 'Cancelar',
@@ -37,7 +37,7 @@ const T = {
     pending: 'Pendiente', in_progress: 'En curso', review: 'En revisión', delivered: 'Entregado', requested: 'Solicitud', rejected: 'Rechazado',
   },
   en: {
-    title: 'Week · pmq', h: 'Week', intro: 'This week’s deliveries, hour by hour. Click an hour to add an order.',
+    title: 'Week · pmq', h: '<span class="hl">Week</span>', intro: 'This week’s deliveries, hour by hour. Click an hour to add an order.',
     legend_off: 'I can’t work or reply', legend_reply: 'I can’t work, but I can reply',
     admin_hint: 'Drag across hours to mark them. Drag an order to change its day or time.',
     mark_off: 'Red: not working or replying', mark_reply: 'Yellow: not working but replying', mark_clear: 'Clear the mark', cancel: 'Cancel',
