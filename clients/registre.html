@@ -21,21 +21,35 @@
 </nav>
 </header>
 
-<main>
-<section class="hero">
-<form class="login-form signup-form" id="signup-form" novalidate hidden>
-<label class="label" for="name" data-t="name">Nombre</label>
-<input id="name" name="name" autocomplete="name" required maxlength="120">
-<label class="label" for="email" data-t="email">Email</label>
-<input type="email" id="email" name="email" autocomplete="email" required placeholder="tu@email.com">
-<label class="label" for="password" data-t="password">Contraseña (mínimo 8 caracteres)</label>
-<input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
-<label class="label" for="password2" data-t="password2">Confirmar contraseña</label>
-<input type="password" id="password2" name="password2" autocomplete="new-password" minlength="8" required>
-<div class="btns"><button type="submit" class="btn primary" id="send" data-t="send">Crear cuenta</button></div>
+<main class="reg">
+<div class="reg-card">
+<a class="logo reg-logo" href="/" aria-label="pmq">pmq</a>
+<p class="form-msg reg-msg" id="msg" role="status" aria-live="polite"></p>
+<form class="signup-form reg-form" id="signup-form" novalidate hidden>
+<div class="reg-field">
+<label class="label" for="name" data-t="name"></label>
+<div class="reg-input"><span class="reg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><input id="name" name="name" autocomplete="name" required maxlength="120" aria-describedby="name-err"></div>
+<p class="reg-err" id="name-err" aria-live="polite"></p>
+</div>
+<div class="reg-field">
+<label class="label" for="email" data-t="email"></label>
+<div class="reg-input"><span class="reg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><input type="email" id="email" name="email" autocomplete="email" required placeholder="tu@email.com" aria-describedby="email-err"></div>
+<p class="reg-err" id="email-err" aria-live="polite"></p>
+</div>
+<div class="reg-field">
+<label class="label" for="password" data-t="password"></label>
+<div class="reg-input"><span class="reg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint password-err"><button type="button" class="reg-eye" data-for="password" aria-pressed="false"></button></div>
+<p class="reg-hint" id="password-hint" data-t="hint"></p>
+<p class="reg-err" id="password-err" aria-live="polite"></p>
+</div>
+<div class="reg-field">
+<label class="label" for="password2" data-t="password2"></label>
+<div class="reg-input"><span class="reg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M9 16l2 2 4-4"/></svg></span><input type="password" id="password2" name="password2" autocomplete="new-password" minlength="8" required aria-describedby="password2-err"><button type="button" class="reg-eye" data-for="password2" aria-pressed="false"></button></div>
+<p class="reg-err" id="password2-err" aria-live="polite"></p>
+</div>
+<button type="submit" class="btn primary reg-send" id="send" data-t="send">Crear cuenta</button>
 </form>
-<p class="form-msg" id="msg" role="status" aria-live="polite"></p>
-</section>
+</div>
 </main>
 </div>
 <script src="/lang.js"></script>
