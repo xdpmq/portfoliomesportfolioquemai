@@ -1,0 +1,4 @@
+# Només la configuració de les funcions. La funció "push" la criden els triggers de la base de dades (sense sessió):
+# es protegeix sola, perquè cada avís només s'envia un cop i ha de ser recent (public.push_claim).
+[functions.push]
+verify_jwt = false
