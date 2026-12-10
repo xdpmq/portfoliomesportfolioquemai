@@ -40,7 +40,7 @@
 /* Cifras */
 .pj-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .pj-stat { background: #161616; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-.pj-stat b { font-family: Oswald, Impact, sans-serif; font-weight: 600; font-size: 34px; line-height: 1; }
+.pj-stat b { font-family: Oswald, Impact, sans-serif; font-weight: 600; letter-spacing: -0.01em; font-size: 34px; line-height: 1; }
 .pj-stat .label { color: var(--muted); font-size: 11px; }
 .pj-stat.late b { color: #FF7B7F; }
 .pj-stat.hot b { color: var(--accent-soft); }
