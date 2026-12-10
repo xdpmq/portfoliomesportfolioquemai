@@ -93,11 +93,11 @@ function fmtShort(iso) {
 }
 const projectOf = (id) => S.projects.find((p) => p.id === id);
 const initials = (s) => String(s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-// Icona del projecte: imatge pujada (URL signada), emoji o inicials.
+// Icona del projecte: imatge pujada (URL signada) o inicials.
 const avatar = (p, cls = 'xat-ava') => {
   const url = p && p.icon_path && S.urls.get(p.icon_path);
   return h('span', { class: cls + (url ? ' img' : ''), style: p && p.color ? `--c:${p.color}` : null },
-    url ? h('img', { src: url, alt: '' }) : (p && p.icon) || initials(p && p.title));
+    url ? h('img', { src: url, alt: '' }) : initials(p && p.title));
 };
 const preview = (m) => (m ? (m.body || `📎 ${(m.files && m.files[0] && m.files[0].name) || t('file')}`) : '');
 
@@ -379,7 +379,7 @@ async function onMessage(m, mine = false) {
       S.unread.set(m.project_id, (S.unread.get(m.project_id) || 0) + 1);
       const p = projectOf(m.project_id) || {};
       notify({
-        title: `${t('new_msg')} · ${p.title || ''}`, body: preview(m), icon: p.icon || initials(p.title), color: p.color,
+        title: `${t('new_msg')} · ${p.title || ''}`, body: preview(m), icon: initials(p.title), color: p.color,
         onclick: () => { toggle(true, false); openChat(m.project_id); },
       });
     }

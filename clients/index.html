@@ -22,25 +22,7 @@
 </nav>
 </header>
 
-<!-- Sin sesión: entrar con correo y contraseña -->
-<main id="login" hidden>
-<section class="hero">
-<h1 class="display" data-t="h_login">Área de<br><span class="accent">clientes</span></h1>
-<p data-t="login_intro">Entra con tu correo y tu contraseña.</p>
-<form class="login-form" id="login-form" novalidate>
-<label class="label" for="email" data-t="email">Email</label>
-<input type="email" id="email" name="email" autocomplete="email" required placeholder="tu@email.com">
-<label class="label" for="password" data-t="password">Contraseña</label>
-<div class="login-row">
-<input type="password" id="password" name="password" autocomplete="current-password" required>
-<button type="submit" class="btn primary" id="send" data-t="enter">Entrar</button>
-</div>
-<p class="form-msg" id="login-msg" role="status" aria-live="polite"></p>
-<p class="login-links"><button type="button" class="btn" id="forgot" data-t="forgot">¿Has olvidado la contraseña?</button>
-<a class="btn" href="/#contacto" data-t="to_signup">¿Cliente nuevo? Solicita acceso</a></p>
-</form>
-</section>
-</main>
+<!-- Sense sessió no hi ha pantalla d'entrar: clients.js porta a la portada amb la finestra d'Accedir oberta (/?accedir). -->
 
 <!-- Enlace de recuperación: poner una contraseña nueva -->
 <main id="recover" hidden>

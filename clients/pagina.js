@@ -20,7 +20,7 @@ export async function start(titles) {
   if (globalThis.SiteLang) SiteLang.picker(document.getElementById('lang'), () => location.reload());
   const { data } = await sb.auth.getSession();
   const session = data.session;
-  if (!session) { location.replace('/clients/'); return null; }
+  if (!session) { rememberRole(null); location.replace(`/?accedir&tornar=${encodeURIComponent(location.pathname + location.search)}`); return null; }
   const status = await myStatus();
   rememberRole(status);
   if (status !== 'admin' && status !== 'client') { location.replace('/clients/'); return null; }
@@ -59,9 +59,9 @@ export async function signIcons(projects) {
   return urls;
 }
 
-// Icona d'un projecte: imatge, emoji o inicials sobre el seu color.
+// Icona d'un projecte: imatge o inicials sobre el seu color.
 export function projectIcon(p, urls, cls = 'pg-picon') {
   const url = p && p.icon_path && urls.get(p.icon_path);
   return h('span', { class: cls + (url ? ' img' : ''), style: p && p.color ? `--pc:${p.color}` : null, 'aria-hidden': 'true' },
-    url ? h('img', { src: url, alt: '' }) : (p && p.icon) || initials(p && p.title));
+    url ? h('img', { src: url, alt: '' }) : initials(p && p.title));
 }

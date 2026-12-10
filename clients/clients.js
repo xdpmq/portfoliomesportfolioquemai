@@ -1,6 +1,7 @@
-// Login con correo y contraseña y arranque del área de clientes.
+// Arranque del área de clientes. Sin sesión no hay pantalla de entrar: se vuelve a la portada con la
+// ventana de Accedir abierta (/?accedir&tornar=<esta página>), y al entrar se vuelve aquí.
 // Solo entran al área el admin y los clientes aceptados; el resto ve el estado de su solicitud.
-import { sb, signIn, resetPassword, updatePassword, myStatus, signOut, rememberRole } from './supabase.js';
+import { sb, updatePassword, myStatus, signOut, rememberRole } from './supabase.js';
 
 const T = {
   ca: {
@@ -103,8 +104,13 @@ function msg(id, text, kind) {
   el.className = 'form-msg' + (kind ? ' ' + kind : '');
 }
 
+// Sense sessió: a la portada amb la finestra d'Accedir oberta. Després d'entrar es torna a aquesta pàgina.
+function toLogin() {
+  location.replace(`/?accedir&tornar=${encodeURIComponent(location.pathname + location.search)}`);
+}
+
 function screen(name) {
-  for (const s of ['login', 'recover', 'waiting', 'area']) $(s).hidden = s !== name;
+  for (const s of ['recover', 'waiting', 'area']) $(s).hidden = s !== name;
 }
 
 async function show(session) {
@@ -113,7 +119,7 @@ async function show(session) {
     current = waiting = null;
     rememberRole(null);
     $('admin-badge').hidden = true;
-    screen('login');
+    toLogin();
     return;
   }
   if (recovering) { screen('recover'); return; }
@@ -134,32 +140,6 @@ async function show(session) {
   screen('area');
   document.dispatchEvent(new CustomEvent('area:ready', { detail: current }));
 }
-
-$('login-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = $('email').value.trim().toLowerCase();
-  const password = $('password').value;
-  if (!validEmail(email)) { msg('login-msg', t('bad_email'), 'err'); $('email').focus(); return; }
-  if (!password) { msg('login-msg', t('no_password'), 'err'); $('password').focus(); return; }
-  const btn = $('send');
-  btn.disabled = true;
-  btn.textContent = t('entering');
-  msg('login-msg', '');
-  const { error } = await signIn(email, password);
-  btn.disabled = false;
-  btn.textContent = t('enter');
-  if (!error) { $('password').value = ''; return; } // onAuthStateChange pinta el resto
-  const code = error.code || '';
-  msg('login-msg', t(code === 'email_not_confirmed' ? 'not_confirmed' : error.status === 429 ? 'wait' : error.status === 400 ? 'bad_login' : 'error'), 'err');
-});
-
-$('forgot').addEventListener('click', async () => {
-  const email = $('email').value.trim().toLowerCase();
-  if (!validEmail(email)) { msg('login-msg', t('forgot_need_email'), 'err'); $('email').focus(); return; }
-  const { error } = await resetPassword(email);
-  if (error && error.status === 429) msg('login-msg', t('wait'), 'err');
-  else msg('login-msg', t('forgot_sent'), 'ok');
-});
 
 $('recover-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -187,8 +167,7 @@ SiteLang.picker($('lang'), (v) => {
 
 // Enlace caducado o ya usado: Supabase vuelve con #error=...
 if (/[#&?]error(_code)?=/.test(location.hash + location.search)) {
-  history.replaceState(null, '', location.pathname);
-  queueMicrotask(() => msg('login-msg', t('link_error'), 'err'));
+  location.replace('/?accedir=caducat');
 }
 
 texts();

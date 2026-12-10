@@ -164,7 +164,7 @@ function chatFab() {
   try { on = !!JSON.parse(localStorage.getItem(SB_KEY) || 'null') && !!localStorage.getItem(ROLE_KEY); } catch (e) {}
   el.classList.toggle('off', !on);
   document.documentElement.classList.toggle('sessio', on); // amb sessió s'amaga l'apartat de Contacte
-  el.href = on ? '/clients/?xat' : '/clients/';
+  el.href = on ? '/clients/?xat' : '/?accedir';
   el.setAttribute('aria-label', t(on ? 'chat_on' : 'chat_off'));
   el.title = t(on ? 'chat_on' : 'chat_off');
 }
