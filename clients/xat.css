@@ -60,10 +60,10 @@
 .xat-box { display: flex; align-items: flex-end; gap: 2px; padding: 4px; background: var(--g1a); border: 1px solid var(--g2e); border-radius: 22px; }
 .xat-box:focus-within { border-color: var(--accent-soft); }
 .xat-box textarea { flex: 1; min-width: 0; box-sizing: border-box; resize: none; max-height: 140px; padding: 9px 6px; font: inherit; font-size: 15px; line-height: 1.4; color: var(--ink); background: transparent; border: 0; outline: none; }
-.xat-in-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 0; background: none; color: var(--muted); cursor: pointer; }
+.xat-in-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
 .xat-in-btn:hover { color: var(--ink); background: var(--g26); }
 .xat-in-btn svg { width: 22px; height: 22px; }
-.xat-send { border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+.xat-send { background: var(--accent); color: var(--on-accent); }
 .xat-send:hover { background: var(--accent); filter: brightness(1.15); }
 .xat-send svg { width: 18px; height: 18px; margin-left: 2px; }
 .xat-send:disabled { opacity: .5; cursor: wait; }
