@@ -21,7 +21,7 @@ const T = {
     watch: 'Veure vídeo ↗', bad_link: 'Enllaç de vídeo no vàlid', empty: 'Aquí aniran les teves miniatures',
     count: 'miniatures', channel: 'Veure canal ↗', to_top: 'Pujar a dalt',
     more: 'Veure-les totes', less: 'Veure’n menys', no_image: 'Sense imatge',
-    h_reviews: '<span class="hl">Opinions</span>', sample: 'Exemple',
+    h_reviews: '<span class="hl">Opinions</span>',
     contact: 'Fem quelcom<br><span class="accent">junts?</span>',
   },
   es: {
@@ -43,7 +43,7 @@ const T = {
     watch: 'Ver vídeo ↗', bad_link: 'Enlace de vídeo no válido', empty: 'Aquí irán tus miniaturas',
     count: 'miniaturas', channel: 'Ver canal ↗', to_top: 'Subir arriba',
     more: 'Ver todas', less: 'Ver menos', no_image: 'Sin imagen',
-    h_reviews: '<span class="hl">Opiniones</span>', sample: 'Ejemplo',
+    h_reviews: '<span class="hl">Opiniones</span>',
     contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
   },
   en: {
@@ -65,7 +65,7 @@ const T = {
     watch: 'Watch video ↗', bad_link: 'Invalid video link', empty: 'Your thumbnails will go here',
     count: 'thumbnails', channel: 'View channel ↗', to_top: 'Back to top',
     more: 'See all', less: 'See less', no_image: 'No image',
-    h_reviews: '<span class="hl">Reviews</span>', sample: 'Example',
+    h_reviews: '<span class="hl">Reviews</span>',
     contact: 'Let’s work<br><span class="accent">together</span>',
   },
 };
@@ -247,22 +247,6 @@ function render(d) {
     <span class="muted">${c.miniaturas.length} ${t('count')}${c.enlace ? ` · <a href="${safeUrl(c.enlace)}" target="_blank" rel="noopener">${t('channel')}</a>` : ''}</span></div>
     ${clientGrid(c)}</section>`).join('')
     : `<section class="block"><div class="grid">${placeholders(3)}</div></section>`);
-
-  // Opiniones de clientes (antes del formulario). Sin opiniones en el CMS, el apartado no sale.
-  // Si no hay foto y el nombre coincide con un cliente de "Worked with", se usa su logo.
-  const reviews = (d.opiniones || []).filter((o) => pick(o, 'texto'));
-  if ($('opiniones')) $('opiniones').hidden = !reviews.length;
-  set('reviews', reviews.map((o) => {
-    const c = clients.find((x) => x.nombre && x.nombre === o.nombre);
-    const src = o.foto || (c && c.logo);
-    const ava = src
-      ? `<img class="rev-ava" src="${safeUrl(opt(src, 256))}" alt="" loading="lazy">`
-      : `<span class="rev-ava" aria-hidden="true">${esc((o.nombre || '?')[0])}</span>`;
-    const name = o.enlace ? `<a href="${safeUrl(o.enlace)}" target="_blank" rel="noopener">${esc(o.nombre)}</a>` : esc(o.nombre);
-    return `<figure class="review${o.ejemplo ? ' sample' : ''}">${o.ejemplo ? `<span class="tag rev-sample">${t('sample')}</span>` : ''}
-      <blockquote><p>${esc(pick(o, 'texto'))}</p></blockquote>
-      <figcaption>${ava}<span><b>${name}</b>${pick(o, 'rol') ? `<span class="muted">${esc(pick(o, 'rol'))}</span>` : ''}</span></figcaption></figure>`;
-  }).join(''));
 
   // Contacto: el título; el formulario lo pinta contacte.js en #contact-form.
   set('contact-title', t('contact'));

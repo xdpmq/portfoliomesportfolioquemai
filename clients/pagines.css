@@ -263,3 +263,7 @@
 /* Notificacions push (perfil) */
 .pg-push-key { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .pg-push-key textarea { width: 100%; font: 12px/1.4 'Cascadia Code', ui-monospace, monospace; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); resize: vertical; word-break: break-all; }
+
+/* Opinions de clients (clients/opinions-admin.js) */
+.op-stars { color: var(--accent-soft); letter-spacing: 2px; font-size: 15px; }
+.op-pending { border-left: 3px solid var(--accent); }
