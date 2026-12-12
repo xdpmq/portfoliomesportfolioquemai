@@ -37,7 +37,10 @@ async function loadMine(user) {
   if (mineFor === user.id) return;
   try {
     const sb = await sbClient();
-    const { data, error } = await sb.from('testimonials').select('id').eq('user_id', user.id).limit(1);
+    // Primer cal que supabase-js hagi recuperat la sessió: si no, la consulta va sense usuari i no troba res.
+    const { data: ses } = await sb.auth.getSession();
+    if (!ses || !ses.session) { mine = null; return; }
+    const { data, error } = await sb.from('testimonials').select('id').eq('user_id', ses.session.user.id).limit(1);
     if (error) throw error;
     mine = (data && data[0]) || null;
     mineFor = user.id;
@@ -61,12 +64,10 @@ function addCard() {
     h('span', { class: 'rev-add-plus', html: PLUS }), h('span', { class: 'rev-add-txt' }, ta('add')));
 }
 
-function openForm(slot, user, run, onClose) {
-  // Atura la cinta allà on és (guardant la posició de l'animació) per poder-la moure a mà.
-  const x = new DOMMatrix(getComputedStyle(run).transform).m41;
-  run.classList.add('stopped');
-  run.style.animation = 'none';
-  run.style.transform = `translateX(${x}px)`;
+function openForm(slot, user, tk, onClose) {
+  // La cinta s'atura allà on és i, si cal, llisca fins que el formulari es vegi sencer.
+  tk.stopped = true;
+  tk.run.classList.add('stopped');
   const close = h('button', { type: 'button', class: 'rev-x', 'aria-label': ta('close'), html: CLOSE, onclick: () => onClose() });
   const form = reviewForm({
     name: displayName(user),
@@ -82,27 +83,31 @@ function openForm(slot, user, run, onClose) {
   });
   form.prepend(close);
   slot.replaceWith(form);
-  // Si el formulari queda tallat per un costat, la cinta llisca fins que es vegi sencer.
-  const m = run.parentElement.getBoundingClientRect();
+  const m = tk.run.parentElement.getBoundingClientRect();
   const f = form.getBoundingClientRect();
   const pad = Math.min(48, m.width * 0.05);
   let dx = 0;
   if (f.right > m.right - pad) dx = m.right - pad - f.right;
   if (f.left + dx < m.left + pad) dx = m.left + pad - f.left;
   if (dx) {
-    run.style.transition = 'transform .45s ease';
-    run.style.transform = `translateX(${x + dx}px)`;
+    tk.run.style.transition = 'transform .45s ease';
+    tk.offset += dx;
+    tk.apply();
   }
   const first = form.querySelector('input[name="role"]') || form.querySelector('input');
   if (first) first.focus({ preventScroll: true });
 }
 
 // Cinta contínua (com la de "Worked with"): les opinions es mouen cap a l'esquerra tota l'estona.
-// Amb el ratolí a sobre d'una targeta, la cinta s'atura, aquella targeta s'amplia i les del costat queden en segon pla.
-// La llista es repeteix fins a omplir l'amplada i després es duplica perquè el bucle no tingui tall
-// (la còpia queda oculta per a lectors de pantalla).
+// Es mou amb JavaScript: quan la primera targeta surt del tot per l'esquerra, passa al final de la cua,
+// de manera que sempre van seguides i mai queda cap buit. Si n'hi ha poques, es repeteixen fins a omplir l'amplada
+// (les repeticions queden ocultes per a lectors de pantalla).
+// Amb el ratolí a sobre d'una targeta (o el focus a dins), la cinta s'atura, aquella targeta s'amplia
+// i les del costat queden en segon pla.
+let tick = null;
 function render() {
   if (stopResize) stopResize();
+  if (tick) cancelAnimationFrame(tick);
   const user = currentUser();
   const canAdd = !!user && !mine;
   // Sense opinions publicades i sense targeta per afegir-ne, l'apartat no surt.
@@ -112,34 +117,52 @@ function render() {
   const run = h('div', { class: 'rev-run' });
   const marquee = h('div', { class: 'rev-marquee', role: 'region', 'aria-label': section.querySelector('h2').textContent }, run);
   const still = !list.length || reduced(); // amb només la targeta del +, o amb moviment reduït, no es mou
-  const fill = () => {
-    const first = h('div', { class: 'rev-set' }, list.map(card), canAdd ? addCard() : null);
-    run.replaceChildren(first);
-    run.classList.remove('stopped');
-    run.style.animation = ''; run.style.transform = ''; run.style.transition = '';
-    if (still) { run.classList.add('still'); return; }
-    // Repeteix les opinions dins del primer bloc fins que ocupi com a mínim l'amplada de la cinta.
-    let guard = 0;
-    while (first.scrollWidth < marquee.clientWidth && guard++ < 20) {
-      list.forEach((o) => { const c = card(o); c.setAttribute('aria-hidden', 'true'); first.append(c); });
-    }
-    // Còpia exacta del primer bloc: l'animació el desplaça -50% i el bucle no es nota.
-    const copy = first.cloneNode(true);
-    copy.setAttribute('aria-hidden', 'true');
-    copy.querySelectorAll('button').forEach((b) => { b.tabIndex = -1; });
-    run.append(copy);
-    run.style.setProperty('--rev-dur', `${Math.max(20, first.getBoundingClientRect().width / PX_PER_S)}s`);
+  const tk = {
+    run, offset: 0, stopped: false, hover: false, focus: false,
+    apply() { run.style.transform = `translateX(${tk.offset}px)`; },
   };
+  const gap = () => parseFloat(getComputedStyle(run).columnGap) || 0;
+  const fill = () => {
+    run.replaceChildren(...list.map(card), ...(canAdd ? [addCard()] : []));
+    tk.offset = 0; tk.stopped = false; run.classList.remove('stopped'); run.style.transition = '';
+    tk.apply();
+    run.classList.toggle('still', still);
+    if (still) return;
+    // Repeteix les opinions fins que la cua ocupi l'amplada de la cinta més una targeta de marge.
+    const need = () => marquee.clientWidth + (run.firstElementChild ? run.firstElementChild.offsetWidth : 0) + 2 * gap();
+    let guard = 0;
+    while (run.scrollWidth < need() && guard++ < 30) {
+      list.forEach((o) => { const c = card(o); c.setAttribute('aria-hidden', 'true'); run.append(c); });
+    }
+  };
+  let last = 0;
+  const loop = (now) => {
+    const dt = last ? Math.min(now - last, 100) / 1000 : 0;
+    last = now;
+    if (!still && !tk.stopped && !tk.hover && !tk.focus && !document.hidden) {
+      tk.offset -= PX_PER_S * dt;
+      // La primera targeta ja ha sortit del tot: passa al final i es compensa la posició.
+      const first = run.firstElementChild;
+      const w = first ? first.offsetWidth + gap() : 0;
+      if (w && -tk.offset >= w) { run.append(first); tk.offset += w; }
+      tk.apply();
+    }
+    tick = requestAnimationFrame(loop);
+  };
+  run.addEventListener('mouseover', (e) => { tk.hover = !!e.target.closest('.rev-run > .review'); });
+  run.addEventListener('mouseleave', () => { tk.hover = false; });
+  marquee.addEventListener('focusin', () => { tk.focus = true; });
+  marquee.addEventListener('focusout', (e) => { if (!marquee.contains(e.relatedTarget)) tk.focus = false; });
   run.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
-    if (add && user) openForm(add, user, run, render);
+    if (add && user) openForm(add, user, tk, render);
   });
   box.replaceChildren(marquee);
-  requestAnimationFrame(fill);
+  requestAnimationFrame(() => { fill(); tick = requestAnimationFrame(loop); });
   let lastW = 0;
   const onResize = () => {
     const w = marquee.clientWidth;
-    if (Math.abs(w - lastW) > 40 && !run.classList.contains('stopped')) { lastW = w; fill(); }
+    if (Math.abs(w - lastW) > 40 && !tk.stopped) { lastW = w; fill(); }
   };
   addEventListener('resize', onResize);
   stopResize = () => removeEventListener('resize', onResize);
