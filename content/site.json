@@ -1682,5 +1682,34 @@
         "/images/costream-5.jpg"
       ]
     }
+  ],
+  "opiniones": [
+    {
+      "nombre": "Nom del client",
+      "rol": "Canal de YouTube",
+      "rol_en": "YouTube channel",
+      "texto": "[Ejemplo] Aquí irá la opinión de un cliente real. Cambia este texto desde el panel de contenido.",
+      "texto_en": "[Example] A real client's review will go here. Change this text from the content panel.",
+      "texto_ca": "[Exemple] Aquí anirà l’opinió d’un client real. Canvia aquest text des del panell de contingut.",
+      "ejemplo": true
+    },
+    {
+      "nombre": "Nom del client",
+      "rol": "Streamer",
+      "texto": "[Ejemplo] Segunda opinión de ejemplo: qué le gustó del trabajo, cómo fue la comunicación y el resultado.",
+      "texto_en": "[Example] Second sample review: what they liked about the work, how communication went and the result.",
+      "texto_ca": "[Exemple] Segona opinió d’exemple: què li va agradar de la feina, com va anar la comunicació i el resultat.",
+      "ejemplo": true
+    },
+    {
+      "nombre": "Nom del client",
+      "rol": "Equipo de esports",
+      "rol_en": "Esports team",
+      "rol_ca": "Equip d’esports",
+      "texto": "[Ejemplo] Tercera opinión de ejemplo. Si el nombre coincide con un cliente de “Worked with”, se usa su logo.",
+      "texto_en": "[Example] Third sample review. If the name matches a “Worked with” client, their logo is used.",
+      "texto_ca": "[Exemple] Tercera opinió d’exemple. Si el nom coincideix amb un client de “Worked with”, es fa servir el seu logo.",
+      "ejemplo": true
+    }
   ]
 }

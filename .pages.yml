@@ -128,3 +128,25 @@ content:
             options:
               media: imagenes
               multiple: true
+      - name: opiniones
+        label: Opiniones de clientes (antes del formulario de contacto)
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{nombre}'
+        fields:
+          - { name: nombre, label: "Nombre (si coincide con un cliente de Worked with, se usa su logo)", type: string }
+          - { name: rol, label: "Quién es (ej. Canal de YouTube, Streamer)", type: string }
+          - { name: rol_en, label: Quién es en inglés, type: string }
+          - { name: rol_ca, label: Quién es en catalán, type: string }
+          - name: foto
+            label: Foto o logo (opcional)
+            type: image
+            options:
+              media: imagenes
+          - { name: texto, label: Opinión, type: text }
+          - { name: texto_en, label: Opinión en inglés, type: text }
+          - { name: texto_ca, label: Opinión en catalán, type: text }
+          - { name: enlace, label: Enlace al canal o web (opcional), type: string }
+          - { name: ejemplo, label: "Es un ejemplo (sale marcado como ejemplo; quítalo al poner una opinión real)", type: boolean }

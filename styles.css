@@ -79,6 +79,22 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .card .project { font-family: Oswald, sans-serif; font-weight: 600; letter-spacing: -0.01em; font-size: 24px; }
 .tag { font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-soft); white-space: nowrap; }
 
+/* Opiniones de clientes: tarjetas con cita grande en azul. */
+.reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.review { position: relative; margin: 0; padding: 32px 28px 28px; display: flex; flex-direction: column; gap: 24px; background: var(--g15); border: 1px solid var(--line); border-top: 3px solid var(--accent); }
+.review blockquote { margin: 0; flex: 1; }
+.review blockquote::before { content: '\201C'; display: block; height: .5em; margin-bottom: 4px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: var(--accent); }
+.review blockquote p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--sub); }
+.review figcaption { display: flex; align-items: center; gap: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+.review figcaption > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.review figcaption b { font-family: Oswald, sans-serif; font-weight: 600; letter-spacing: -0.01em; font-size: 20px; }
+.review figcaption b a { text-decoration: none; }
+.review figcaption .muted { font-size: 13px; }
+.rev-ava { width: 48px; height: 48px; flex: none; border-radius: 50%; object-fit: cover; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 18px/1 'Cascadia Code', ui-monospace, monospace; text-transform: uppercase; }
+img.rev-ava { background: var(--g22); }
+.rev-sample { position: absolute; top: 14px; right: 16px; }
+.review.sample { border-style: dashed; border-top-style: solid; }
+
 .contact { padding: 96px 0 96px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
 .contact h2 { font-size: clamp(48px, 8vw, 120px); }
 
@@ -142,6 +158,9 @@ img.img { padding: 0; }
   #featured::-webkit-scrollbar, #designs::-webkit-scrollbar { display: none; }
   #featured > .card { flex: 0 0 85%; scroll-snap-align: start; }
   #designs > .card { flex: 0 0 70%; scroll-snap-align: start; }
+  .reviews { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -1.25rem; padding: 0 1.25rem 8px; scrollbar-width: none; }
+  .reviews::-webkit-scrollbar { display: none; }
+  .review { flex: 0 0 85%; scroll-snap-align: start; padding: 24px 20px 20px; }
   #by-client .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
   #by-client .card .meta .muted { display: none; }
   #by-client .card .meta { font-size: 12px; }
