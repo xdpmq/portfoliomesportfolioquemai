@@ -6,17 +6,17 @@ const T = {
   ca: {
     title: 'Opinions de clients', none: 'Encara no hi ha opinions.', pending: 'Pendent', published: 'Publicada',
     publish: 'Publicar', hide: 'Amagar de la web', del: 'Esborrar', confirm_del: 'Vols esborrar aquesta opinió?',
-    error: 'No s’ha pogut desar. Torna-ho a provar.', stars: '/5',
+    error: 'No s’ha pogut desar. Torna-ho a provar.', stars: '/5', edited: 'Editada',
   },
   es: {
     title: 'Opiniones de clientes', none: 'Todavía no hay opiniones.', pending: 'Pendiente', published: 'Publicada',
     publish: 'Publicar', hide: 'Ocultar de la web', del: 'Borrar', confirm_del: '¿Borrar esta opinión?',
-    error: 'No se ha podido guardar. Prueba otra vez.', stars: '/5',
+    error: 'No se ha podido guardar. Prueba otra vez.', stars: '/5', edited: 'Editada',
   },
   en: {
     title: 'Client reviews', none: 'No reviews yet.', pending: 'Pending', published: 'Published',
     publish: 'Publish', hide: 'Hide from the site', del: 'Delete', confirm_del: 'Delete this review?',
-    error: 'Could not save. Try again.', stars: '/5',
+    error: 'Could not save. Try again.', stars: '/5', edited: 'Edited',
   },
 };
 const lang = globalThis.SiteLang ? SiteLang.get() : 'es';
@@ -42,6 +42,7 @@ function item(r) {
       h('span', { class: 'muted' }, ' · ' + fmt(r.created_at)),
       h('p', { class: 'pt-tags' },
         h('span', { class: 'sol-type' }, t(r.approved ? 'published' : 'pending')),
+        r.updated_at ? h('span', { class: 'sol-type' }, t('edited') + ' · ' + fmt(r.updated_at)) : null,
         h('span', { class: 'op-stars', 'aria-label': r.rating + t('stars') }, '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating))),
       h('p', null, r.body)),
     h('div', { class: 'btns' },

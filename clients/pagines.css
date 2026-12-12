@@ -267,3 +267,4 @@
 /* Opinions de clients (clients/opinions-admin.js) */
 .op-stars { color: var(--accent-soft); letter-spacing: 2px; font-size: 15px; }
 .op-pending { border-left: 3px solid var(--accent); }
+.pg-opinio .rev-form { max-width: 640px; }

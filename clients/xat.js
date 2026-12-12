@@ -30,6 +30,7 @@ const T = {
     notifs: 'Notificacions', notifs_sub: 'Avisos de la web · només lectura', notifs_none: 'Encara no hi ha notificacions.',
     notifs_ro: 'En aquest xat no s’hi pot escriure: aquí t’arriben els avisos de la web.',
     n_status: 'Encàrrec actualitzat', n_new: 'Encàrrec nou', n_request: 'Sol·licitud de client nova',
+    n_review_new: 'Opinió nova', n_review_edit: 'Opinió editada', publish: 'Publicar', published: 'Publicada', review_gone: 'Opinió esborrada', publish_error: 'No s’ha pogut publicar. Torna-ho a provar.',
     see_order: 'Veure l’encàrrec', see_profile: 'Veure al perfil', due: 'Entrega',
     accept: 'Acceptar', accepting: 'Acceptant…', invite: 'Enllaç per crear el compte', copy: 'Copiar', copied: 'Copiat!',
     used: 'Compte creat', handled: 'Ja s’ha gestionat', deleted: 'Sol·licitud esborrada', accept_error: 'No s’ha pogut acceptar. Torna-ho a provar.',
@@ -48,6 +49,7 @@ const T = {
     notifs: 'Notificaciones', notifs_sub: 'Avisos de la web · solo lectura', notifs_none: 'Todavía no hay notificaciones.',
     notifs_ro: 'En este chat no se puede escribir: aquí te llegan los avisos de la web.',
     n_status: 'Encargo actualizado', n_new: 'Encargo nuevo', n_request: 'Solicitud de cliente nueva',
+    n_review_new: 'Opinión nueva', n_review_edit: 'Opinión editada', publish: 'Publicar', published: 'Publicada', review_gone: 'Opinión borrada', publish_error: 'No se ha podido publicar. Prueba otra vez.',
     see_order: 'Ver el encargo', see_profile: 'Ver en el perfil', due: 'Entrega',
     accept: 'Aceptar', accepting: 'Aceptando…', invite: 'Enlace para crear la cuenta', copy: 'Copiar', copied: '¡Copiado!',
     used: 'Cuenta creada', handled: 'Ya se ha gestionado', deleted: 'Solicitud borrada', accept_error: 'No se ha podido aceptar. Prueba otra vez.',
@@ -66,6 +68,7 @@ const T = {
     notifs: 'Notifications', notifs_sub: 'Website alerts · read only', notifs_none: 'No notifications yet.',
     notifs_ro: 'You can’t write in this chat: website alerts arrive here.',
     n_status: 'Order updated', n_new: 'New order', n_request: 'New client request',
+    n_review_new: 'New review', n_review_edit: 'Review edited', publish: 'Publish', published: 'Published', review_gone: 'Review deleted', publish_error: 'Could not publish. Please try again.',
     see_order: 'See the order', see_profile: 'See in profile', due: 'Due',
     accept: 'Accept', accepting: 'Accepting…', invite: 'Link to create the account', copy: 'Copy', copied: 'Copied!',
     used: 'Account created', handled: 'Already handled', deleted: 'Request deleted', accept_error: 'Could not accept. Please try again.',
@@ -92,6 +95,7 @@ const S = {
   notifs: [],            // public.notifications, de la més antiga a la més nova
   requests: new Map(),   // request_id -> contact_request (admin)
   invites: new Map(),    // request_id -> invitació (admin)
+  reviews: new Map(),    // testimonial_id -> opinió (admin)
 };
 const NOTIF = '__notificacions';
 let fab, pop, chatList, conv;
@@ -436,10 +440,12 @@ const hm = (s) => String(s || '').slice(0, 5);
 const fmtDay = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString(SiteLang.locale(lang), { day: 'numeric', month: 'short' }) : '');
 const svcs = (list) => (list || []).map((x) => t(x)).join(', ');
 
+const isReview = (n) => n.kind === 'review_new' || n.kind === 'review_edit';
 // Text curt d'una notificació (llista de xats i avisos).
 function notifText(n) {
   const d = n.data || {};
   if (n.kind === 'request') return { title: t('n_request'), body: [d.name, svcs(d.services)].filter(Boolean).join(' · ') };
+  if (isReview(n)) return { title: t('n_' + n.kind), body: `${d.name || ''} · ${'★'.repeat(d.rating || 0)}` };
   const what = `«${d.title || ''}»${d.project ? ' · ' + d.project : ''}`;
   if (n.kind === 'order_new') return { title: t('n_new'), body: what };
   return { title: t('n_status'), body: `${what}: ${d.from ? t(d.from) + ' → ' : ''}${t(d.to)}` };
@@ -452,6 +458,47 @@ async function loadNotifs() {
   S.notifOk = true;
   S.notifs = data.reverse();
   await loadRequests(S.notifs.map((n) => n.request_id));
+  await loadReviews(S.notifs.map((n) => n.testimonial_id));
+}
+
+// Estat de les opinions (publicada o no), per al botó de Publicar. Només admin.
+async function loadReviews(ids) {
+  ids = [...new Set(ids.filter(Boolean))];
+  if (!S.admin || !ids.length) return;
+  const { data, error } = await sb.from('testimonials').select('id,approved,updated_at').in('id', ids);
+  if (error) { console.error(error); return; }
+  const found = new Set();
+  for (const r of data || []) { S.reviews.set(r.id, r); found.add(r.id); }
+  for (const id of ids) if (!found.has(id)) S.reviews.set(id, { id, deleted: true });
+}
+
+// Opinió nova o editada: estrelles, text i, per a Pau, el botó de publicar-la.
+function reviewBlock(n) {
+  const d = n.data || {};
+  const out = [
+    h('p', { class: 'xat-note-p xat-note-stars', 'aria-label': `${d.rating || 0}/5` }, '★'.repeat(d.rating || 0) + '☆'.repeat(5 - (d.rating || 0))),
+    d.body ? h('p', { class: 'xat-note-p' }, d.body) : null,
+  ];
+  if (!S.admin || !n.testimonial_id) return out;
+  const r = S.reviews.get(n.testimonial_id) || {};
+  const acts = [h('a', { class: 'xat-note-btn', href: '/clients/perfil.html#opinions-admin' }, t('see_profile'))];
+  if (r.deleted) out.push(h('p', { class: 'xat-note-p muted' }, t('review_gone')));
+  else if (r.approved) out.push(h('p', { class: 'xat-note-ok' }, '✓ ', t('published')));
+  else if (r.id) {
+    const msg = h('p', { class: 'xat-status', role: 'status' });
+    const btn = h('button', { type: 'button', class: 'xat-note-btn primary', onclick: async () => {
+      btn.disabled = true; msg.textContent = '';
+      const { error } = await sb.from('testimonials').update({ approved: true }).eq('id', r.id);
+      if (error) { console.error(error); btn.disabled = false; msg.textContent = t('publish_error'); return; }
+      S.reviews.set(r.id, { ...r, approved: true });
+      refreshNotifs();
+    } }, t('publish'));
+    acts.unshift(btn);
+    out.push(h('div', { class: 'xat-note-acts' }, acts), msg);
+    return out;
+  }
+  out.push(h('div', { class: 'xat-note-acts' }, acts));
+  return out;
 }
 
 // Dades de les sol·licituds (estat, contactes) i les seves invitacions, per al botó d'Acceptar. Només admin.
@@ -561,9 +608,11 @@ function renderNote(n) {
   const d = n.data || {};
   const { title } = notifText(n);
   const p = n.project_id ? projectOf(n.project_id) || { title: d.project, color: null } : null;
-  const ic = n.kind === 'request' ? h('span', { class: 'xat-ava xat-ava-notif' }, '✉') : avatar(p);
+  const ic = n.kind === 'request' ? h('span', { class: 'xat-ava xat-ava-notif' }, '✉')
+    : isReview(n) ? h('span', { class: 'xat-ava xat-ava-notif' }, '★') : avatar(p);
   let body;
   if (n.kind === 'request') body = [h('p', { class: 'xat-note-main' }, d.name || ''), ...requestBlock(n)];
+  else if (isReview(n)) body = [h('p', { class: 'xat-note-main' }, d.name || '', d.role ? h('span', { class: 'muted' }, ' · ', d.role) : null), ...reviewBlock(n)];
   else {
     body = [
       h('p', { class: 'xat-note-main' }, `«${d.title || ''}»`, d.project ? h('span', { class: 'muted' }, ' · ', d.project) : null),
@@ -611,6 +660,7 @@ async function onNotif(p) {
   const isNew = !S.notifs.some((x) => x.id === n.id);
   S.notifs = upsertMessage(S.notifs, n);
   if (n.request_id) await loadRequests([n.request_id]);
+  if (n.testimonial_id) await loadReviews([n.testimonial_id]);
   if (isNew && !n.read_at) {
     const viewing = S.cur && S.cur.projectId === NOTIF && S.openPop && !document.hidden;
     if (viewing) markNotifsRead();
@@ -618,7 +668,7 @@ async function onNotif(p) {
       const { title, body } = notifText(n);
       const pr = n.project_id && projectOf(n.project_id);
       notify({
-        title, body, icon: n.kind === 'request' ? '✉' : initials((pr && pr.title) || (n.data && n.data.project)), color: pr && pr.color,
+        title, body, icon: n.kind === 'request' ? '✉' : isReview(n) ? '★' : initials((pr && pr.title) || (n.data && n.data.project)), color: pr && pr.color,
         onclick: () => (n.order_id ? openOrder(n.order_id) : (toggle(true, false), openNotifs())),
       });
     }

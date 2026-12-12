@@ -129,3 +129,5 @@ button.av:hover { background: var(--g1f); }
 .xat-note-row { display: flex; gap: 6px; }
 .xat-note-row input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--g3a); border-radius: 8px; background: var(--g11); color: var(--ink); font: inherit; font-size: 13px; }
 .xat-readonly { margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 13px; text-align: center; }
+/* Opinions noves o editades al xat de Notificacions */
+.xat-note-stars { color: var(--accent-soft); letter-spacing: 2px; }

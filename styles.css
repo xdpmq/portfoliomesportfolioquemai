@@ -104,21 +104,22 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 /* Targeta buida: vora discontínua, com un rectangle per omplir. */
 .rev-new { background: transparent; border: 2px dashed var(--g4a); border-top: 2px dashed var(--accent); gap: 14px; }
 .rev-new-title { margin: 0; font-family: Oswald, sans-serif; font-weight: 600; font-size: 24px; letter-spacing: -0.01em; }
+.rev-form { display: flex; flex-direction: column; gap: 14px; }
 .rev-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .rev-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .rev-field .label { font-size: 12px; }
-.rev-new input, .rev-new textarea { width: 100%; min-height: 44px; padding: 0 12px; background: var(--g18); color: var(--ink); border: 1px solid var(--g4a); font: inherit; font-size: 15px; }
-.rev-new textarea { padding: 10px 12px; resize: vertical; }
-.rev-new input:focus, .rev-new textarea:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; border-color: transparent; }
-.rev-new ::placeholder { color: var(--ink); opacity: .4; }
+.rev-form input, .rev-form textarea { width: 100%; min-height: 44px; padding: 0 12px; background: var(--g18); color: var(--ink); border: 1px solid var(--g4a); font: inherit; font-size: 15px; }
+.rev-form textarea { padding: 10px 12px; resize: vertical; }
+.rev-form input:focus, .rev-form textarea:focus { outline: 2px solid var(--accent-soft); outline-offset: 0; border-color: transparent; }
+.rev-form ::placeholder { color: var(--ink); opacity: .4; }
 .rev-rate button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; border-radius: 6px; }
 .rev-rate button svg { width: 28px; height: 28px; }
 .rev-rate button:focus-visible { outline: 2px solid var(--accent-soft); }
-.rev-new .btn { cursor: pointer; font-family: inherit; }
-.rev-new .btn:disabled { opacity: .6; cursor: progress; }
-.rev-new .form-msg { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--sub); }
-.rev-new .form-msg.ok { color: var(--accent-soft); }
-.rev-new .form-msg.err { color: var(--red-ink); }
+.rev-form .btn { cursor: pointer; font-family: inherit; }
+.rev-form .btn:disabled { opacity: .6; cursor: progress; }
+.rev-form .form-msg { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--sub); }
+.rev-form .form-msg.ok { color: var(--accent-soft); }
+.rev-form .form-msg.err { color: var(--red-ink); }
 @media (max-width: 1024px) { .rev-track { grid-auto-columns: calc((100% - 24px) / 2); } }
 
 .contact { padding: 96px 0 96px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
