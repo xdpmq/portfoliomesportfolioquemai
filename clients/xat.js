@@ -30,6 +30,7 @@ const T = {
     notifs: 'Notificacions', notifs_sub: 'Avisos de la web · només lectura', notifs_none: 'Encara no hi ha notificacions.',
     notifs_ro: 'En aquest xat no s’hi pot escriure: aquí t’arriben els avisos de la web.',
     n_status: 'Encàrrec actualitzat', n_new: 'Encàrrec nou', n_request: 'Sol·licitud de client nova',
+    n_project: 'Projecte nou', n_project_b: 'T’han afegit al projecte', open_chat: 'Obrir el xat',
     n_review_new: 'Opinió nova', n_review_edit: 'Opinió editada', publish: 'Publicar', published: 'Publicada', review_gone: 'Opinió esborrada', publish_error: 'No s’ha pogut publicar. Torna-ho a provar.',
     see_order: 'Veure l’encàrrec', see_profile: 'Veure al perfil', due: 'Entrega',
     accept: 'Acceptar', accepting: 'Acceptant…', invite: 'Enllaç per crear el compte', copy: 'Copiar', copied: 'Copiat!',
@@ -49,6 +50,7 @@ const T = {
     notifs: 'Notificaciones', notifs_sub: 'Avisos de la web · solo lectura', notifs_none: 'Todavía no hay notificaciones.',
     notifs_ro: 'En este chat no se puede escribir: aquí te llegan los avisos de la web.',
     n_status: 'Encargo actualizado', n_new: 'Encargo nuevo', n_request: 'Solicitud de cliente nueva',
+    n_project: 'Proyecto nuevo', n_project_b: 'Te han añadido al proyecto', open_chat: 'Abrir el chat',
     n_review_new: 'Opinión nueva', n_review_edit: 'Opinión editada', publish: 'Publicar', published: 'Publicada', review_gone: 'Opinión borrada', publish_error: 'No se ha podido publicar. Prueba otra vez.',
     see_order: 'Ver el encargo', see_profile: 'Ver en el perfil', due: 'Entrega',
     accept: 'Aceptar', accepting: 'Aceptando…', invite: 'Enlace para crear la cuenta', copy: 'Copiar', copied: '¡Copiado!',
@@ -68,6 +70,7 @@ const T = {
     notifs: 'Notifications', notifs_sub: 'Website alerts · read only', notifs_none: 'No notifications yet.',
     notifs_ro: 'You can’t write in this chat: website alerts arrive here.',
     n_status: 'Order updated', n_new: 'New order', n_request: 'New client request',
+    n_project: 'New project', n_project_b: 'You’ve been added to the project', open_chat: 'Open the chat',
     n_review_new: 'New review', n_review_edit: 'Review edited', publish: 'Publish', published: 'Published', review_gone: 'Review deleted', publish_error: 'Could not publish. Please try again.',
     see_order: 'See the order', see_profile: 'See in profile', due: 'Due',
     accept: 'Accept', accepting: 'Accepting…', invite: 'Link to create the account', copy: 'Copy', copied: 'Copied!',
@@ -141,6 +144,23 @@ const avatar = (p, cls = 'xat-ava') => {
     url ? h('img', { src: url, alt: '' }) : initials(p && p.title));
 };
 const preview = (m) => (m ? (m.body || `📎 ${(m.files && m.files[0] && m.files[0].name) || t('file')}`) : '');
+
+// Nom de qui ha enviat un missatge de qualsevol xat (per als avisos): es demana un cop per projecte.
+const peopleCache = new Map(); // projectId -> Promise<Map(user_id -> {name,is_admin})>
+function peopleOf(projectId) {
+  if (S.cur && S.cur.projectId === projectId && S.cur.people.size) return Promise.resolve(S.cur.people);
+  if (!peopleCache.has(projectId)) {
+    peopleCache.set(projectId, sb.rpc('project_people', { p: projectId })
+      .then(({ data }) => new Map((data || []).map((x) => [x.user_id, x])))
+      .catch(() => new Map()));
+  }
+  return peopleCache.get(projectId);
+}
+async function senderName(m) {
+  let p = (await peopleOf(m.project_id)).get(m.author_id);
+  if (!p) { peopleCache.delete(m.project_id); p = (await peopleOf(m.project_id)).get(m.author_id); }
+  return p ? p.name : '';
+}
 
 function who(m) {
   if (m.author_id === S.me) return t('you');
@@ -424,8 +444,9 @@ async function onMessage(m, mine = false) {
     else {
       S.unread.set(m.project_id, (S.unread.get(m.project_id) || 0) + 1);
       const p = projectOf(m.project_id) || {};
+      const name = await senderName(m);
       notify({
-        title: `${t('new_msg')} · ${p.title || ''}`, body: preview(m), icon: initials(p.title), color: p.color,
+        title: [name || t('new_msg'), p.title].filter(Boolean).join(' · '), body: preview(m), icon: initials(p.title), color: p.color,
         onclick: () => { toggle(true, false); openChat(m.project_id); },
       });
     }
@@ -446,6 +467,7 @@ function notifText(n) {
   const d = n.data || {};
   if (n.kind === 'request') return { title: t('n_request'), body: [d.name, svcs(d.services)].filter(Boolean).join(' · ') };
   if (isReview(n)) return { title: t('n_' + n.kind), body: `${d.name || ''} · ${'★'.repeat(d.rating || 0)}` };
+  if (n.kind === 'project_added') return { title: t('n_project'), body: `${t('n_project_b')} «${d.project || ''}»` };
   const what = `«${d.title || ''}»${d.project ? ' · ' + d.project : ''}`;
   if (n.kind === 'order_new') return { title: t('n_new'), body: what };
   return { title: t('n_status'), body: `${what}: ${d.from ? t(d.from) + ' → ' : ''}${t(d.to)}` };
@@ -613,6 +635,12 @@ function renderNote(n) {
   let body;
   if (n.kind === 'request') body = [h('p', { class: 'xat-note-main' }, d.name || ''), ...requestBlock(n)];
   else if (isReview(n)) body = [h('p', { class: 'xat-note-main' }, d.name || '', d.role ? h('span', { class: 'muted' }, ' · ', d.role) : null), ...reviewBlock(n)];
+  else if (n.kind === 'project_added') {
+    body = [
+      h('p', { class: 'xat-note-main' }, t('n_project_b'), ' ', h('b', null, `«${(p && p.title) || d.project || ''}»`)),
+      h('div', { class: 'xat-note-acts' }, h('button', { type: 'button', class: 'xat-note-btn', onclick: () => openChat(n.project_id) }, t('open_chat'))),
+    ];
+  }
   else {
     body = [
       h('p', { class: 'xat-note-main' }, `«${d.title || ''}»`, d.project ? h('span', { class: 'muted' }, ' · ', d.project) : null),
@@ -669,7 +697,9 @@ async function onNotif(p) {
       const pr = n.project_id && projectOf(n.project_id);
       notify({
         title, body, icon: n.kind === 'request' ? '✉' : isReview(n) ? '★' : initials((pr && pr.title) || (n.data && n.data.project)), color: pr && pr.color,
-        onclick: () => (n.order_id ? openOrder(n.order_id) : (toggle(true, false), openNotifs())),
+        onclick: () => (n.order_id ? openOrder(n.order_id)
+          : n.kind === 'project_added' && n.project_id ? (toggle(true, false), openChat(n.project_id))
+          : (toggle(true, false), openNotifs())),
       });
     }
   }
