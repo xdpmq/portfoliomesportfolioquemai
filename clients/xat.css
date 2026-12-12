@@ -63,7 +63,7 @@
 .xat-in-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 0; background: none; color: var(--muted); cursor: pointer; }
 .xat-in-btn:hover { color: var(--ink); background: var(--g26); }
 .xat-in-btn svg { width: 22px; height: 22px; }
-.xat-send { border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.xat-send { border-radius: 12px; background: var(--accent); color: var(--on-accent); }
 .xat-send:hover { background: var(--accent); filter: brightness(1.15); }
 .xat-send svg { width: 18px; height: 18px; margin-left: 2px; }
 .xat-send:disabled { opacity: .5; cursor: wait; }
