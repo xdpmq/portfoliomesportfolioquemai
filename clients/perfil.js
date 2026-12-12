@@ -13,8 +13,8 @@ const T = {
     avatar: 'Avatar', upload: 'Pujar imatge', remove: 'Treure', avatar_hint: 'PNG, JPG, WEBP o GIF, fins a 5 MB.',
     data: 'Dades personals', name: 'Nom', email: 'Correu', email_hint: 'Per canviar el correu, escriu-me.', save: 'Desar',
     password: 'Contrasenya', new_password: 'Contrasenya nova (mínim 8 caràcters)', repeat: 'Repeteix la contrasenya', change_password: 'Canviar contrasenya',
-    projects: 'Els meus projectes', projects_intro: 'Projectes actius on participes. Pots canviar-ne el nom i la imatge.',
-    no_projects: 'Encara no tens cap projecte actiu.', project_name: 'Nom del projecte',
+    projects: 'Els meus projectes', projects_intro: 'Projectes on participes. Obre’n un per canviar-ne el nom i la imatge.', active: 'Actiu', paused: 'En pausa', done: 'Acabat',
+    no_projects: 'Encara no tens cap projecte.', project_name: 'Nom del projecte',
     icon_img: 'Imatge de la icona', chat: 'Obrir el xat',
     saved: 'Desat.', saving: 'Desant…', error: 'No s’ha pogut desar. Torna-ho a provar.', too_big: 'La imatge passa de 5 MB.',
     not_image: 'Tria una imatge.', no_name: 'Escriu un nom.', short_password: 'La contrasenya ha de tenir com a mínim 8 caràcters.',
@@ -37,8 +37,8 @@ const T = {
     avatar: 'Avatar', upload: 'Subir imagen', remove: 'Quitar', avatar_hint: 'PNG, JPG, WEBP o GIF, hasta 5 MB.',
     data: 'Datos personales', name: 'Nombre', email: 'Correo', email_hint: 'Para cambiar el correo, escríbeme.', save: 'Guardar',
     password: 'Contraseña', new_password: 'Contraseña nueva (mínimo 8 caracteres)', repeat: 'Repite la contraseña', change_password: 'Cambiar contraseña',
-    projects: 'Mis proyectos', projects_intro: 'Proyectos activos en los que participas. Puedes cambiar su nombre y su imagen.',
-    no_projects: 'Todavía no tienes ningún proyecto activo.', project_name: 'Nombre del proyecto',
+    projects: 'Mis proyectos', projects_intro: 'Proyectos en los que participas. Abre uno para cambiar su nombre y su imagen.', active: 'Activo', paused: 'En pausa', done: 'Terminado',
+    no_projects: 'Todavía no tienes ningún proyecto.', project_name: 'Nombre del proyecto',
     icon_img: 'Imagen del icono', chat: 'Abrir el chat',
     saved: 'Guardado.', saving: 'Guardando…', error: 'No se ha podido guardar. Prueba otra vez.', too_big: 'La imagen pasa de 5 MB.',
     not_image: 'Elige una imagen.', no_name: 'Escribe un nombre.', short_password: 'La contraseña necesita al menos 8 caracteres.',
@@ -61,8 +61,8 @@ const T = {
     avatar: 'Avatar', upload: 'Upload image', remove: 'Remove', avatar_hint: 'PNG, JPG, WEBP or GIF, up to 5 MB.',
     data: 'Personal details', name: 'Name', email: 'Email', email_hint: 'To change your email, write to me.', save: 'Save',
     password: 'Password', new_password: 'New password (at least 8 characters)', repeat: 'Repeat the password', change_password: 'Change password',
-    projects: 'My projects', projects_intro: 'Active projects you are part of. You can change their name and image.',
-    no_projects: 'You have no active projects yet.', project_name: 'Project name',
+    projects: 'My projects', projects_intro: 'Projects you are part of. Open one to change its name and image.', active: 'Active', paused: 'Paused', done: 'Done',
+    no_projects: 'You have no projects yet.', project_name: 'Project name',
     icon_img: 'Icon image', chat: 'Open the chat',
     saved: 'Saved.', saving: 'Saving…', error: 'Could not save. Please try again.', too_big: 'The image is over 5 MB.',
     not_image: 'Pick an image.', no_name: 'Enter a name.', short_password: 'The password needs at least 8 characters.',
@@ -278,17 +278,37 @@ function pushSection(isAdmin) {
 }
 
 // ---------- Projectes (clients) ----------
+// Es veu com la llista de projectes de l'admin (projectes-admin.js): cada projecte és un desplegable
+// amb la icona, el nom i l'estat; a dins, el nom i la imatge editables i el xat. Els clients no en poden eliminar cap.
+const STATUS_ORDER = { active: 0, paused: 1, done: 2 };
 async function projectsSection() {
-  const sec = h('section', { class: 'pg-card pg-wide' }, h('h2', { class: 'pg-h' }, t('projects')), h('p', { class: 'muted pg-intro' }, t('projects_intro')));
-  const { data, error } = await sb.from('projects').select('id,title,icon,icon_path,color,status').eq('status', 'active').order('created_at', { ascending: false });
-  if (error) { console.error(error); sec.append(h('p', { class: 'form-msg err' }, t('error'))); return sec; }
-  if (!data.length) { sec.append(h('p', { class: 'muted' }, t('no_projects'))); return sec; }
+  const head = (n) => h('div', { class: 'block-head cl-head' },
+    h('h2', { class: 'display' }, t('projects'), n ? h('span', { class: 'sol-count' }, n) : null));
+  const sec = h('section', { class: 'area-block pg-sol pg-myprojects', id: 'els-meus-projectes' });
+  const { data, error } = await sb.from('projects').select('id,title,icon,icon_path,color,status,created_at').order('created_at', { ascending: false });
+  if (error) { console.error(error); sec.append(head(0), h('p', { class: 'form-msg err' }, t('error'))); return sec; }
+  if (!data.length) { sec.append(head(0), h('p', { class: 'muted' }, t('no_projects'))); return sec; }
+  data.sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9));
   const urls = await signIcons(data);
-  sec.append(h('ul', { class: 'pg-projects' }, data.map((p) => projectRow(p, urls))));
+  sec.append(head(data.length), h('p', { class: 'muted pg-intro' }, t('projects_intro')),
+    h('ul', { class: 'sol-list' }, data.map((p) => projectItem(p, urls))));
   return sec;
 }
 
-function projectRow(p, urls) {
+function projectItem(p, urls) {
+  const sum = h('summary', { class: 'cl-sum' });
+  const paintSum = () => sum.replaceChildren(
+    projectIcon(p, urls, 'pg-picon pa-icon'),
+    h('div', { class: 'pa-body' }, h('div', { class: 'pa-top' },
+      h('strong', null, p.title),
+      p.status ? h('span', { class: `pj-pill pj-${p.status}` }, t(p.status)) : null)),
+    h('span', { class: 'cl-chev', 'aria-hidden': 'true' }, '▾'));
+  paintSum();
+  const det = h('details', { class: 'cl' }, sum, h('div', { class: 'cl-in pg-pin' }, projectRow(p, urls, paintSum)));
+  return h('li', { class: 'sol cl-li', style: p.color ? `--pc:${p.color}` : null }, det);
+}
+
+function projectRow(p, urls, onSaved) {
   const msg = msgEl();
   let img = null;           // { file, url } imatge nova triada
   let clearImg = false;     // treure la imatge actual
@@ -334,6 +354,7 @@ function projectRow(p, urls) {
       Object.assign(p, data);
       img = null; clearImg = false;
       paintPv();
+      if (onSaved) onSaved();
       say(msg, t('saved'), 'ok');
     } catch (err) { console.error(err); say(msg, t(sqlMissing(err) ? 'need_sql' : 'error'), 'err'); }
   } },
@@ -348,7 +369,7 @@ function projectRow(p, urls) {
         h('button', { type: 'button', class: 'pj-btn', onclick: () => document.dispatchEvent(new CustomEvent('projecte:obert', { detail: { projectId: p.id } })) }, t('chat'))),
       msg));
   paintPv();
-  return h('li', null, form);
+  return form;
 }
 
 (async () => {
@@ -359,5 +380,5 @@ function projectRow(p, urls) {
   hero.firstChild.innerHTML = t('h');
   const grid = h('div', { class: 'pg-grid' }, avatarSection(), dataSection(ctx.isAdmin), passwordSection(), soundSection(), pushSection(ctx.isAdmin));
   root.replaceChildren(hero, grid);
-  if (!ctx.isAdmin) grid.append(await projectsSection());
+  if (!ctx.isAdmin) root.append(await projectsSection());
 })().catch((e) => { console.error(e); document.body.classList.add('ready'); });

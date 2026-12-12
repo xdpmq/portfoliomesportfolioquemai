@@ -3,9 +3,9 @@
 // Cada pàgina posa un <div class="lang-pick" id="lang"></div> i crida SiteLang.picker(select, (nou) => { ...tornar a pintar... }).
 (function (g) {
   const LANGS = [
-    { code: 'ca', name: 'Català', locale: 'ca-ES' },
-    { code: 'es', name: 'Español', locale: 'es-ES' },
-    { code: 'en', name: 'English', locale: 'en-GB' },
+    { code: 'ca', short: 'CAT', name: 'Català', locale: 'ca-ES' },
+    { code: 'es', short: 'ESP', name: 'Español', locale: 'es-ES' },
+    { code: 'en', short: 'ENG', name: 'English', locale: 'en-GB' },
   ];
   const CODES = LANGS.map((l) => l.code);
 
@@ -61,11 +61,11 @@
       e.append(...kids);
       return e;
     };
-    const label = (l) => [el('img', { class: 'flag', src: FLAGS[l.code], alt: '', width: '20', height: '14' }), el('span', { lang: l.code }, l.name)];
+    const label = (l) => [el('img', { class: 'flag', src: FLAGS[l.code], alt: '', width: '20', height: '14' }), el('span', { lang: l.code, title: l.name }, l.short)];
     const btn = el('button', { type: 'button', class: 'lang chip lang-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': 'Idioma · Language' });
     const menu = el('ul', { class: 'lang-menu', role: 'menu', hidden: '' });
     const items = LANGS.map((l) => {
-      const b = el('button', { type: 'button', role: 'menuitemradio', 'data-code': l.code }, ...label(l));
+      const b = el('button', { type: 'button', role: 'menuitemradio', 'data-code': l.code, 'aria-label': l.name }, ...label(l));
       b.addEventListener('click', () => choose(l.code));
       menu.append(el('li', { role: 'none' }, b));
       return b;

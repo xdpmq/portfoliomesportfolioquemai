@@ -197,9 +197,8 @@ function render(d) {
   // la copia está oculta para lectores de pantalla y teclado.
   const logos = (copy) => clients.map((c) => {
     const logo = c.logo ? `<img src="${safeUrl(opt(c.logo, 256))}" alt="${copy ? '' : esc(c.nombre)}">` : `<span class="noimg">${esc((c.nombre || '?')[0])}</span>`;
-    const tag = c.enlace ? 'a' : 'div';
-    const href = c.enlace ? ` href="${safeUrl(c.enlace)}" target="_blank" rel="noopener"${copy ? ' tabindex="-1"' : ''}` : '';
-    return `<${tag} class="client"${href}>${logo}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</${tag}>`;
+    // Els logos no són clicables: l'enllaç de cada client (c.enlace) es queda al contingut però no es fa servir aquí.
+    return `<div class="client">${logo}${c.nombre ? `<span class="name">${esc(c.nombre)}</span>` : ''}</div>`;
   }).join('');
   set('clients', clients.length ? `<div class="clients-track"><div class="clients-set">${logos(false)}</div><div class="clients-set" aria-hidden="true">${logos(true)}</div></div>` : '');
 

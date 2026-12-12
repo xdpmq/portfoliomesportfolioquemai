@@ -215,7 +215,8 @@ function render() {
   // si ja n'has enviat una, "Edita la teva opinió" l'obre ja omplerta (sobre la teva targeta, si és a la cinta).
   const top = document.getElementById('rev-top');
   if (top) {
-    top.replaceChildren(user ? h('button', {
+    // Sense sessió no hi ha botó (replaceChildren(null) escriuria «null» a la pàgina).
+    top.replaceChildren(...(user ? [h('button', {
       type: 'button', class: 'btn primary rev-top-btn', html: canAdd ? PLUS : PENCIL,
       onclick: () => {
         if (tk.stopped) return;
@@ -235,7 +236,7 @@ function render() {
         if (!own.matches('[data-own]')) { slot = h('div'); own.before(slot); }
         openForm(slot, user, tk, render, mine);
       },
-    }, ta(canAdd ? 'add' : 'edit')) : null);
+    }, ta(canAdd ? 'add' : 'edit'))] : []));
   }
   let lastW = 0;
   const onResize = () => {

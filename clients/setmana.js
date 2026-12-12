@@ -64,19 +64,13 @@ const S = {
   sel: null,        // selecció en curs: { d0, d1, h0, h1 } (índexs de dia i hores)
   drag: null,       // id de l'encàrrec que s'arrossega
   noClick: false,   // després d'una selecció, el clic no ha d'obrir un encàrrec nou
+  toMorning: true,  // el proper dibuix torna a posar el calendari a les 8 h
 };
 const pad = (n) => String(n).padStart(2, '0');
-// Hores que es veuen: de 8 a 21 h, i més si algun encàrrec cau fora d'aquest marge.
-export function hourRange(orders, from = 8, to = 21, blocks = []) {
-  for (const b of blocks) { if (b.start_hour < from) from = b.start_hour; if (b.end_hour - 1 > to) to = b.end_hour - 1; }
-  for (const o of orders) {
-    if (!o.due_time) continue;
-    const hr = Number(String(o.due_time).slice(0, 2));
-    if (hr < from) from = hr;
-    if (hr > to) to = hr;
-  }
-  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
-}
+// El calendari té les 24 hores. Es desplaça per dins i, cada cop que s'obre o es canvia de setmana,
+// comença a les 8 h (FIRST_HOUR): la nit (0–7 h) queda a dalt, a un scroll de distància.
+export const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const FIRST_HOUR = 8;
 // Enllaç per crear un encàrrec en aquell dia i hora (hr = null: sense hora).
 export const newOrderUrl = (day, hr) => `/clients/?nou&data=${day}${hr == null ? '' : `&hora=${pad(hr)}:00`}`;
 // Els clients només poden demanar encàrrecs a partir d'ara (la mateixa hora encara val); en Pau, quan vulgui.
@@ -146,7 +140,7 @@ function draw() {
   const today = iso(new Date());
   const wd = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   const days = Array.from({ length: 7 }, (_, i) => addDays(S.start, i));
-  const hours = hourRange(S.orders, 8, 21, S.blocks);
+  const hours = HOURS;
   const dayCls = (d) => (iso(d) === today ? 'today' : '') + (d.getDay() % 6 === 0 ? ' weekend' : '');
   const at = (d, hr) => S.orders.filter((o) => o.due_date === iso(d) && (hr == null ? !o.due_time : o.due_time && Number(String(o.due_time).slice(0, 2)) === hr));
   const rows = [
@@ -158,7 +152,7 @@ function draw() {
       h('div', { class: 'wk-hour', role: 'rowheader' }, t('no_time')),
       days.map((d, i) => cell(d, null, at(d, null), dayCls(d), i))),
     ...hours.map((hr) => h('div', { class: 'wk-row', role: 'row' },
-      h('div', { class: 'wk-hour', role: 'rowheader' }, `${pad(hr)}:00`),
+      h('div', { class: 'wk-hour', role: 'rowheader', 'data-hr': hr }, `${pad(hr)}:00`),
       days.map((d, i) => cell(d, hr, at(d, hr), dayCls(d), i)))),
   ];
   const grid = h('div', { class: 'wk-scroll' + (S.admin ? ' is-admin' : '') }, h('div', { class: 'wk-tg', role: 'grid' }, rows));
@@ -168,12 +162,15 @@ function draw() {
     S.admin ? h('span', { class: 'wk-hint muted' }, t('admin_hint')) : null) : null;
   const go = (n) => {
     S.start = n === 0 ? monday(new Date()) : addDays(S.start, 7 * n);
+    S.toMorning = true;
     history.replaceState(null, '', n === 0 && iso(S.start) === iso(monday(new Date())) ? location.pathname : `?d=${iso(S.start)}`);
     load();
   };
   const hero = h('section', { class: 'hero area-hero' }, h('h1', { class: 'display' }), h('p', null, t('intro')));
   hero.firstChild.innerHTML = t('h');
   const isThisWeek = iso(S.start) === iso(monday(new Date()));
+  const old = root.querySelector('.wk-scroll');
+  const keep = old && !S.toMorning ? { top: old.scrollTop, left: old.scrollLeft } : null;
   root.replaceChildren(...[hero,
     h('div', { class: 'wk-bar' },
       h('div', { class: 'wk-nav' },
@@ -186,6 +183,22 @@ function draw() {
     legend,
     S.note ? h('p', { class: 'form-msg err', role: 'status' }, S.note) : null,
     grid].filter(Boolean));
+  fitGrid(grid);
+  if (keep) { grid.scrollTop = keep.top; grid.scrollLeft = keep.left; }
+  else { toMorning(grid); S.toMorning = false; }
+}
+
+// Les files de dalt (dies i "Sense hora") queden fixes en desplaçar-se: "Sense hora" s'enganxa just sota els dies.
+function fitGrid(grid) {
+  const head = grid.querySelector('.wk-dh');
+  if (head) grid.style.setProperty('--wk-head', head.offsetHeight + 'px');
+}
+// Desplaça el calendari perquè la primera hora visible (sota les files fixes) sigui les 8 h.
+function toMorning(grid) {
+  const row = grid.querySelector(`.wk-hour[data-hr="${FIRST_HOUR}"]`);
+  const head = grid.querySelector('.wk-dh'); const all = grid.querySelector('.wk-allday .wk-hour');
+  if (!row) return;
+  grid.scrollTop = row.offsetTop - (head ? head.offsetHeight : 0) - (all ? all.offsetHeight : 0);
 }
 
 // ---------- Només admin: moure encàrrecs i marcar hores ----------
@@ -332,6 +345,13 @@ function bindAdmin() {
   S.admin = ctx.isAdmin;
   if (S.admin) bindAdmin();
   await load();
+  // Quan acaben de carregar les lletres, les files fixes poden canviar d'alçada: es torna a ajustar.
+  const g0 = root.querySelector('.wk-scroll'); const at = g0 && g0.scrollTop;
+  if (document.fonts) document.fonts.ready.then(() => {
+    const g = root.querySelector('.wk-scroll');
+    if (g) { fitGrid(g); if (g === g0 && g.scrollTop === at) toMorning(g); }
+  });
+  addEventListener('resize', () => { const g = root.querySelector('.wk-scroll'); if (g) fitGrid(g); });
   // En canviar l'hora es torna a pintar perquè les hores passades deixin de ser clicables.
   let hour = new Date().getHours();
   setInterval(() => { if (new Date().getHours() !== hour) { hour = new Date().getHours(); draw(); } }, 60 * 1000);
