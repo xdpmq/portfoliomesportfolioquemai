@@ -229,6 +229,14 @@
 @media (max-width: 640px) { .cl-in { padding-left: 20px; } }
 .cl-in .cl-body { flex: none; }
 
+/* Els meus projectes (clients, perfil.js): com la llista de l'admin, però cada projecte es desplega */
+.pg-myprojects .pg-intro { margin: -8px 0 20px; }
+.pg-sol.pg-myprojects:not(:empty) { margin-top: 48px; }
+.pg-myprojects .cl-sum .pa-body { flex: 1 1 auto; }
+.pg-myprojects .cl-sum .pa-top strong { flex: 0 1 auto; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.pg-myprojects .cl-in.pg-pin { padding: 4px 20px 20px; }
+.pg-myprojects .pg-project { padding: 0; border: 0; background: none; }
+
 /* Llista de projectes de l'admin (projectes-admin.js) */
 .pa-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .sol.pa-li { align-items: center; flex-wrap: nowrap; }
