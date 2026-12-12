@@ -5,21 +5,21 @@
 export const T = {
   ca: {
     stars: (n) => `${n} de 5 estrelles`,
-    new_title: 'Deixa la teva opinió', name: 'Nom', role: 'Funció', ph_role: 'Creador de contingut, gestor de xarxes…',
+    new_title: 'Deixa la teva opinió', name: 'Nom', role: 'Canal (Opcional)', ph_role: 'youtube.com/@elteucanal',
     rating: 'Valoració', text: 'Opinió', ph_text: 'Com ha anat treballar plegats?', send: 'Enviar opinió', save: 'Desar canvis', sending: 'Enviant…',
     no_name: 'Escriu el teu nom.', no_rating: 'Tria una valoració.', no_text: 'Escriu la teva opinió.',
     done: 'Gràcies!', error: 'No s’ha pogut enviar. Torna-ho a provar.', already: 'Ja has enviat una opinió. La pots editar des del teu perfil.',
   },
   es: {
     stars: (n) => `${n} de 5 estrellas`,
-    new_title: 'Deja tu opinión', name: 'Nombre', role: 'Función', ph_role: 'Creador de contenido, gestor de redes…',
+    new_title: 'Deja tu opinión', name: 'Nombre', role: 'Canal (Opcional)', ph_role: 'youtube.com/@tucanal',
     rating: 'Valoración', text: 'Opinión', ph_text: '¿Qué tal ha ido trabajar juntos?', send: 'Enviar opinión', save: 'Guardar cambios', sending: 'Enviando…',
     no_name: 'Escribe tu nombre.', no_rating: 'Elige una valoración.', no_text: 'Escribe tu opinión.',
     done: '¡Gracias!', error: 'No se ha podido enviar. Prueba otra vez.', already: 'Ya has enviado una opinión. Puedes editarla desde tu perfil.',
   },
   en: {
     stars: (n) => `${n} out of 5 stars`,
-    new_title: 'Leave your review', name: 'Name', role: 'Role', ph_role: 'Content creator, social media manager…',
+    new_title: 'Leave your review', name: 'Name', role: 'Channel (Optional)', ph_role: 'youtube.com/@yourchannel',
     rating: 'Rating', text: 'Review', ph_text: 'How was working together?', send: 'Send review', save: 'Save changes', sending: 'Sending…',
     no_name: 'Enter your name.', no_rating: 'Pick a rating.', no_text: 'Write your review.',
     done: 'Thank you!', error: 'Could not send. Try again.', already: 'You have already sent a review. You can edit it from your profile.',
@@ -73,7 +73,7 @@ export function reviewForm({ name: defName = '', initial = null, onSave, title =
   const send = h('button', { type: 'submit', class: 'btn primary' }, label);
   const field = (l, control) => h('label', { class: 'rev-field' }, h('span', { class: 'label' }, l), control);
   const form = h('form', { class: ('rev-form ' + cls).trim(), novalidate: true },
-    title ? h('p', { class: 'rev-new-title' }, t('new_title')) : null,
+    title ? h('p', { class: 'rev-new-title' }, typeof title === 'string' ? title : t('new_title')) : null,
     h('div', { class: 'rev-row' }, field(t('name'), name), field(t('role'), role)),
     h('div', { class: 'rev-field' }, h('span', { class: 'label' }, t('rating')), rate),
     field(t('text'), text),

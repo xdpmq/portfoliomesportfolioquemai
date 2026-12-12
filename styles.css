@@ -128,6 +128,12 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .review figcaption > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .review figcaption b { font-family: Oswald, sans-serif; font-weight: 600; letter-spacing: -0.01em; font-size: 20px; overflow-wrap: anywhere; }
 .review figcaption .muted { font-size: 13px; }
+.review figcaption a.rev-chan { text-decoration: none; overflow-wrap: anywhere; }
+.review figcaption a.rev-chan:hover { color: var(--accent); text-decoration: underline; }
+.review.rev-own { position: relative; }
+.rev-edit { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--g22); color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.rev-edit:hover, .rev-edit:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--on-accent); outline: none; }
+.rev-edit svg { width: 16px; height: 16px; }
 .rev-ava { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 18px/1 'Cascadia Code', ui-monospace, monospace; text-transform: uppercase; }
 /* Targeta buida: vora discontínua, com un rectangle per omplir. */
 .rev-new { background: transparent; border: 2px dashed var(--g4a); border-top: 2px dashed var(--accent); gap: 14px; }

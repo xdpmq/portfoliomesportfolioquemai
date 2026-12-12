@@ -5,7 +5,7 @@
 // pendents fins que Pau les publica, i li arriben al xat de Notificacions i com a push.
 // La cinta es mou sola i s'atura amb el ratolí a sobre (o el focus a dins). Supabase només es carrega amb sessió.
 import { SUPABASE_URL, SUPABASE_KEY } from '/clients/config.js';
-import { currentUser, displayName, openLogin } from '/clients/compte.js';
+import { currentUser, displayName } from '/clients/compte.js';
 import { reviewForm, h, t as ft, lang, STAR } from '/clients/opinio-form.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,13 +13,24 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stars = (n) => h('span', { class: 'rev-stars', role: 'img', 'aria-label': ft('stars')(n) },
   [1, 2, 3, 4, 5].map((i) => h('span', { class: i <= n ? 'on' : '', html: STAR })));
 
+// El camp "Canal" (columna role) sol ser l'adreça d'un canal de YouTube: si ho sembla, surt com a enllaç.
+function channel(v) {
+  const s = (v || '').trim();
+  if (!s) return null;
+  const url = /^(https?:\/\/)?([\w-]+\.)*(youtube\.com|youtu\.be)\/\S*$/i.test(s) ? (/^https?:/i.test(s) ? s : 'https://' + s) : null;
+  return url ? h('a', { class: 'muted rev-chan', href: url, target: '_blank', rel: 'noopener noreferrer' }, s.replace(/^https?:\/\/(www\.)?/i, ''))
+    : h('span', { class: 'muted' }, s);
+}
+
 function card(o) {
-  return h('figure', { class: 'review' },
+  const own = mine && o.id === mine.id;
+  return h('figure', { class: 'review' + (own ? ' rev-own' : ''), ...(own ? { 'data-own': '' } : {}) },
+    own ? h('button', { type: 'button', class: 'rev-edit', 'data-edit': '', 'aria-label': ta('edit'), title: ta('edit'), html: PENCIL }) : null,
     stars(o.rating),
     h('blockquote', null, h('p', null, o.body)),
     h('figcaption', null,
       h('span', { class: 'rev-ava', 'aria-hidden': 'true' }, (o.name || '?').trim()[0] || '?'),
-      h('span', null, h('b', null, o.name), o.role ? h('span', { class: 'muted' }, o.role) : null)));
+      h('span', null, h('b', null, o.name), channel(o.role))));
 }
 
 let list = [];
@@ -40,7 +51,7 @@ async function loadMine(user) {
     // Primer cal que supabase-js hagi recuperat la sessió: si no, la consulta va sense usuari i no troba res.
     const { data: ses } = await sb.auth.getSession();
     if (!ses || !ses.session) { mine = null; return; }
-    const { data, error } = await sb.from('testimonials').select('id').eq('user_id', ses.session.user.id).limit(1);
+    const { data, error } = await sb.from('testimonials').select('id,name,role,rating,body,approved').eq('user_id', ses.session.user.id).limit(1);
     if (error) throw error;
     mine = (data && data[0]) || null;
     mineFor = user.id;
@@ -49,15 +60,16 @@ async function loadMine(user) {
 
 const PX_PER_S = 40;
 const TA = {
-  ca: { add: 'Afegeix la teva opinió', close: 'Tancar', prev: 'Opinió anterior', next: 'Opinió següent' },
-  es: { add: 'Añade tu opinión', close: 'Cerrar', prev: 'Opinión anterior', next: 'Opinión siguiente' },
-  en: { add: 'Add your review', close: 'Close', prev: 'Previous review', next: 'Next review' },
+  ca: { add: 'Afegeix la teva opinió', edit: 'Edita la teva opinió', close: 'Tancar', prev: 'Opinió anterior', next: 'Opinió següent' },
+  es: { add: 'Añade tu opinión', edit: 'Edita tu opinión', close: 'Cerrar', prev: 'Opinión anterior', next: 'Opinión siguiente' },
+  en: { add: 'Add your review', edit: 'Edit your review', close: 'Close', prev: 'Previous review', next: 'Next review' },
 };
 const ta = (k) => (TA[lang()] || TA.es)[k];
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const ARROW_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 const ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
 const NUDGE_PX_PER_S = 1600; // velocitat del salt quan es clica una fletxa
+const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 // Targeta fosca amb un + i "Afegeix la teva opinió" (només amb sessió i si encara no n'has enviat cap).
@@ -67,19 +79,31 @@ function addCard() {
     h('span', { class: 'rev-add-plus', html: PLUS }), h('span', { class: 'rev-add-txt' }, ta('add')));
 }
 
-function openForm(slot, user, tk, onClose) {
+// initial: la teva opinió, per editar-la (si no, és una de nova).
+function openForm(slot, user, tk, onClose, initial) {
   // La cinta s'atura allà on és i, si cal, llisca fins que el formulari es vegi sencer.
   tk.stopped = true;
   tk.run.classList.add('stopped');
   const close = h('button', { type: 'button', class: 'rev-x', 'aria-label': ta('close'), html: CLOSE, onclick: () => onClose() });
   const form = reviewForm({
     name: displayName(user),
+    initial,
+    title: initial ? ta('edit') : true,
     cls: 'review rev-new',
     onSave: async (row) => {
       const sb = await sbClient();
-      const { data, error } = await sb.from('testimonials').insert(row).select('id').single();
-      if (error) throw error;
-      mine = data; mineFor = user.id;
+      if (initial) {
+        // Editar-la la torna a deixar pendent (ho fa la base de dades) i Pau l'ha de tornar a publicar.
+        const { error } = await sb.from('testimonials').update(row).eq('id', initial.id);
+        if (error) throw error;
+        mine = { ...initial, ...row, approved: false };
+        list = list.filter((o) => o.id !== initial.id);
+      } else {
+        const { data, error } = await sb.from('testimonials').insert(row).select('id,name,role,rating,body,approved').single();
+        if (error) throw error;
+        mine = data;
+      }
+      mineFor = user.id;
       // Es veu el "Gràcies!" un moment i després la targeta desapareix: només queda la cinta.
       setTimeout(render, 1800);
     },
@@ -175,7 +199,9 @@ function render() {
   marquee.addEventListener('focusout', (e) => { if (!marquee.contains(e.relatedTarget)) tk.focus = false; });
   run.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
-    if (add && user) openForm(add, user, tk, render);
+    if (add && user) { openForm(add, user, tk, render); return; }
+    const ed = e.target.closest('[data-edit]');
+    if (ed && user && mine) openForm(ed.closest('.review'), user, tk, render, mine);
   });
   const arrow = (dir) => h('button', {
     type: 'button', class: `rev-arrow rev-arrow-${dir < 0 ? 'l' : 'r'}`, 'aria-label': ta(dir < 0 ? 'prev' : 'next'),
@@ -185,18 +211,31 @@ function render() {
   box.replaceChildren(wrap);
   requestAnimationFrame(() => { fill(); tick = requestAnimationFrame(loop); });
 
-  // Botó blau "+ Afegeix la teva opinió" a dalt a la dreta. Sense sessió, obre la finestra d'Accedir;
-  // amb sessió, obre la targeta del formulari. Si ja n'has enviat una, no surt.
+  // Botó blau a dalt a la dreta, només amb sessió: "+ Afegeix la teva opinió" obre la targeta del formulari;
+  // si ja n'has enviat una, "Edita la teva opinió" l'obre ja omplerta (sobre la teva targeta, si és a la cinta).
   const top = document.getElementById('rev-top');
   if (top) {
-    top.replaceChildren(!user || canAdd ? h('button', {
-      type: 'button', class: 'btn primary rev-top-btn', html: PLUS,
+    top.replaceChildren(user ? h('button', {
+      type: 'button', class: 'btn primary rev-top-btn', html: canAdd ? PLUS : PENCIL,
       onclick: () => {
-        if (!user) { openLogin(); return; }
-        const add = run.querySelector('[data-add]');
-        if (add) openForm(add, user, tk, render);
+        if (tk.stopped) return;
+        if (canAdd) {
+          const add = run.querySelector('[data-add]');
+          if (add) openForm(add, user, tk, render);
+          return;
+        }
+        if (!mine) return;
+        // La teva targeta, si es veu; si no (pendent de revisió), s'obre al principi de la part visible.
+        const m = marquee.getBoundingClientRect();
+        const cards = [...run.children];
+        const own = cards.find((c) => c.matches('[data-own]') && c.getBoundingClientRect().right > m.left && c.getBoundingClientRect().left < m.right)
+          || cards.find((c) => c.getBoundingClientRect().right > m.left);
+        if (!own) return;
+        let slot = own;
+        if (!own.matches('[data-own]')) { slot = h('div'); own.before(slot); }
+        openForm(slot, user, tk, render, mine);
       },
-    }, ta('add')) : null);
+    }, ta(canAdd ? 'add' : 'edit')) : null);
   }
   let lastW = 0;
   const onResize = () => {
