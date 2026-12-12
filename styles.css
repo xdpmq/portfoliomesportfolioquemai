@@ -81,16 +81,18 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 
 /* Slide d'opinions (opinions.js): targetes amb estrelles i, amb sessió, una targeta buida per deixar-ne una. */
 #opiniones .block-head { margin-bottom: 0; }
-.rev-slider { display: flex; flex-direction: column; gap: 16px; }
-.rev-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: -64px; min-height: 48px; }
-.rev-nav[hidden] { display: none; }
-.rev-arrow { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid var(--g4a); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
-.rev-arrow:hover:not(:disabled), .rev-arrow:focus-visible { border-color: var(--accent); background: var(--accent); color: var(--on-accent); outline: none; }
-.rev-arrow:disabled { opacity: .35; cursor: default; }
-.rev-track { display: grid; grid-auto-flow: column; align-items: start; grid-auto-columns: calc((100% - 48px) / 3); gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 40px 0 4px; }
-.rev-track::-webkit-scrollbar { display: none; }
-.rev-track:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 4px; }
-.review { margin: 0; padding: 28px; display: flex; flex-direction: column; gap: 20px; background: var(--g15); border: 1px solid var(--line); border-top: 3px solid var(--accent); scroll-snap-align: start; min-width: 0; }
+.rev-slider { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.rev-slider.with-form { grid-template-columns: minmax(0, 1fr) 380px; }
+.rev-marquee { overflow: hidden; padding-top: 40px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.rev-run { display: flex; width: max-content; animation: marquee var(--rev-dur, 40s) linear infinite; }
+.rev-marquee:has(.review:hover) .rev-run, .rev-marquee:focus-within .rev-run { animation-play-state: paused; }
+.rev-set { display: flex; align-items: flex-start; gap: 24px; padding-right: 24px; }
+.rev-set > .review { flex: 0 0 360px; }
+.rev-side { padding-top: 40px; }
+@media (prefers-reduced-motion: reduce) {
+  .rev-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}
+.review { margin: 0; padding: 28px; display: flex; flex-direction: column; gap: 20px; background: var(--g15); border: 1px solid var(--line); border-top: 3px solid var(--accent); min-width: 0; }
 .rev-stars, .rev-rate { display: flex; gap: 4px; }
 .rev-stars svg, .rev-rate svg { width: 22px; height: 22px; fill: var(--g3a); transition: fill .15s; }
 .rev-stars .on svg, .rev-rate .on svg { fill: var(--accent-soft); }
@@ -120,7 +122,7 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .rev-form .form-msg { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--sub); }
 .rev-form .form-msg.ok { color: var(--accent-soft); }
 .rev-form .form-msg.err { color: var(--red-ink); }
-@media (max-width: 1024px) { .rev-track { grid-auto-columns: calc((100% - 24px) / 2); } }
+@media (max-width: 1024px) { .rev-slider.with-form { grid-template-columns: minmax(0, 1fr); } .rev-side { padding-top: 0; max-width: 480px; } }
 
 .contact { padding: 96px 0 96px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
 .contact h2 { font-size: clamp(48px, 8vw, 120px); }
@@ -185,8 +187,9 @@ img.img { padding: 0; }
   #featured::-webkit-scrollbar, #designs::-webkit-scrollbar { display: none; }
   #featured > .card { flex: 0 0 85%; scroll-snap-align: start; }
   #designs > .card { flex: 0 0 70%; scroll-snap-align: start; }
-  .rev-track { grid-auto-columns: 85%; gap: 12px; margin: 0 -1.25rem; padding: 24px 1.25rem 8px; scroll-padding: 0 1.25rem; }
-  .rev-nav { display: none; }
+  .rev-marquee { margin: 0 -1.25rem; padding-top: 24px; }
+  .rev-set { gap: 12px; padding-right: 12px; }
+  .rev-set > .review { flex-basis: 280px; }
   .review { padding: 22px 20px; }
   .rev-row { grid-template-columns: 1fr; }
   #by-client .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
