@@ -39,18 +39,21 @@ function publicKey(k: Jwk): string {
 // Textos (els mateixos que els avisos de dins de la web, clients/xat.js).
 const T: Record<string, Record<string, string>> = {
   ca: {
+    n_review_new: 'Opinió nova', n_review_edit: 'Opinió editada',
     n_status: 'Encàrrec actualitzat', n_new: 'Encàrrec nou', n_request: 'Sol·licitud de client nova', new_msg: 'Missatge nou', file: 'Fitxer',
     pending: 'Pendent', in_progress: 'En curs', review: 'En revisió', delivered: 'Entregat', requested: 'Sol·licitud', rejected: 'Rebutjat',
     thumbnails: 'Miniatures', posters: 'Cartelleria', branding: 'Branding', other: 'Altres',
     delivery: 'Entrega', test_t: 'Notificacions activades', test_b: 'Així t’arribaran els avisos de pmq.',
   },
   es: {
+    n_review_new: 'Opinión nueva', n_review_edit: 'Opinión editada',
     n_status: 'Encargo actualizado', n_new: 'Encargo nuevo', n_request: 'Solicitud de cliente nueva', new_msg: 'Mensaje nuevo', file: 'Archivo',
     pending: 'Pendiente', in_progress: 'En curso', review: 'En revisión', delivered: 'Entregado', requested: 'Solicitud', rejected: 'Rechazado',
     thumbnails: 'Miniaturas', posters: 'Cartelería', branding: 'Branding', other: 'Otros',
     delivery: 'Entrega', test_t: 'Notificaciones activadas', test_b: 'Así te llegarán los avisos de pmq.',
   },
   en: {
+    n_review_new: 'New review', n_review_edit: 'Review edited',
     n_status: 'Order updated', n_new: 'New order', n_request: 'New client request', new_msg: 'New message', file: 'File',
     pending: 'Pending', in_progress: 'In progress', review: 'In review', delivered: 'Delivered', requested: 'Request', rejected: 'Rejected',
     thumbnails: 'Thumbnails', posters: 'Posters', branding: 'Branding', other: 'Other',
@@ -82,6 +85,10 @@ function payloadFor(r: Row, sourceId: string): Payload {
   if (r.kind === 'request') {
     const svcs = Array.isArray(d.services) ? d.services.map(t).join(', ') : '';
     return { title: t('n_request'), body: cut([d.name, svcs].filter(Boolean).join(' · ')), url: '/clients/?notificacions', tag: `req-${sourceId}` };
+  }
+  if (r.kind === 'review_new' || r.kind === 'review_edit') {
+    const stars = '★'.repeat(Number(d.rating) || 0);
+    return { title: t('n_' + r.kind), body: cut(`${d.name || ''} ${stars}${d.body ? ' · ' + d.body : ''}`), url: '/clients/?notificacions', tag: `rev-${sourceId}` };
   }
   const what = `«${d.title || ''}»${d.project || r.project ? ' · ' + (d.project || r.project) : ''}`;
   const url = r.order_id ? `/clients/?encarrec=${r.order_id}` : '/clients/?notificacions';

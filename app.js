@@ -21,6 +21,7 @@ const T = {
     watch: 'Veure vídeo ↗', bad_link: 'Enllaç de vídeo no vàlid', empty: 'Aquí aniran les teves miniatures',
     count: 'miniatures', channel: 'Veure canal ↗', to_top: 'Pujar a dalt',
     more: 'Veure-les totes', less: 'Veure’n menys', no_image: 'Sense imatge',
+    h_reviews: '<span class="hl">Opinions</span>',
     contact: 'Fem quelcom<br><span class="accent">junts?</span>',
   },
   es: {
@@ -42,6 +43,7 @@ const T = {
     watch: 'Ver vídeo ↗', bad_link: 'Enlace de vídeo no válido', empty: 'Aquí irán tus miniaturas',
     count: 'miniaturas', channel: 'Ver canal ↗', to_top: 'Subir arriba',
     more: 'Ver todas', less: 'Ver menos', no_image: 'Sin imagen',
+    h_reviews: '<span class="hl">Opiniones</span>',
     contact: '¿Hacemos algo<br><span class="accent">juntos?</span>',
   },
   en: {
@@ -63,6 +65,7 @@ const T = {
     watch: 'Watch video ↗', bad_link: 'Invalid video link', empty: 'Your thumbnails will go here',
     count: 'thumbnails', channel: 'View channel ↗', to_top: 'Back to top',
     more: 'See all', less: 'See less', no_image: 'No image',
+    h_reviews: '<span class="hl">Reviews</span>',
     contact: 'Let’s work<br><span class="accent">together</span>',
   },
 };
