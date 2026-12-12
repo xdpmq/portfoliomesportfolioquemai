@@ -83,6 +83,17 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 #opiniones .block-head { margin-bottom: 0; }
 .rev-marquee { overflow: hidden; padding: 40px 0 24px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .rev-run { display: flex; align-items: center; gap: 24px; width: max-content; will-change: transform; }
+.rev-wrap { position: relative; }
+.rev-arrow { position: absolute; top: calc(50% + 8px); z-index: 3; transform: translateY(-50%); width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 1px solid var(--g4a); border-radius: 50%; background: var(--g14); color: var(--ink); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: background .15s, border-color .15s, color .15s; }
+.rev-arrow svg { width: 22px; height: 22px; }
+.rev-arrow:hover, .rev-arrow:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--on-accent); outline: none; }
+.rev-arrow-l { left: -26px; }
+.rev-arrow-r { right: -26px; }
+.rev-wrap:has(.rev-run.stopped) .rev-arrow { opacity: .3; pointer-events: none; }
+#rev-top:empty { display: none; }
+.rev-top-btn { gap: 10px; cursor: pointer; font-family: inherit; color: var(--on-accent); }
+.rev-top-btn svg { width: 18px; height: 18px; }
+.rev-top-btn:hover { color: var(--on-accent); filter: brightness(1.15); }
 .rev-run > .review { flex: 0 0 360px; transition: transform .3s ease, opacity .3s ease, filter .3s ease; }
 /* Ratolí a sobre: aquella targeta s'amplia i la resta queda en segon pla. */
 .rev-run:has(> .review:hover) > .review:not(:hover) { opacity: .4; transform: scale(.96); filter: saturate(.6); }
@@ -203,6 +214,10 @@ img.img { padding: 0; }
   #designs > .card { flex: 0 0 70%; scroll-snap-align: start; }
   .rev-marquee { margin: 0 -1.25rem; padding-top: 24px; }
   .rev-run { gap: 12px; }
+  .rev-arrow { width: 40px; height: 40px; }
+  .rev-arrow-l { left: -10px; }
+  .rev-arrow-r { right: -10px; }
+  .rev-top-btn { padding: 0 18px; }
   .rev-run > .review { flex-basis: 280px; }
   .rev-run > .rev-new { flex-basis: calc(100vw - 2.5rem); }
   .review { padding: 22px 20px; }

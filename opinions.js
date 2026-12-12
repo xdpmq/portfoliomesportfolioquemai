@@ -5,7 +5,7 @@
 // pendents fins que Pau les publica, i li arriben al xat de Notificacions i com a push.
 // La cinta es mou sola i s'atura amb el ratolí a sobre (o el focus a dins). Supabase només es carrega amb sessió.
 import { SUPABASE_URL, SUPABASE_KEY } from '/clients/config.js';
-import { currentUser, displayName } from '/clients/compte.js';
+import { currentUser, displayName, openLogin } from '/clients/compte.js';
 import { reviewForm, h, t as ft, lang, STAR } from '/clients/opinio-form.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,12 +49,15 @@ async function loadMine(user) {
 
 const PX_PER_S = 40;
 const TA = {
-  ca: { add: 'Afegeix la teva opinió', close: 'Tancar' },
-  es: { add: 'Añade tu opinión', close: 'Cerrar' },
-  en: { add: 'Add your review', close: 'Close' },
+  ca: { add: 'Afegeix la teva opinió', close: 'Tancar', prev: 'Opinió anterior', next: 'Opinió següent' },
+  es: { add: 'Añade tu opinión', close: 'Cerrar', prev: 'Opinión anterior', next: 'Opinión siguiente' },
+  en: { add: 'Add your review', close: 'Close', prev: 'Previous review', next: 'Next review' },
 };
 const ta = (k) => (TA[lang()] || TA.es)[k];
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const ARROW_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+const NUDGE_PX_PER_S = 1600; // velocitat del salt quan es clica una fletxa
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 // Targeta fosca amb un + i "Afegeix la teva opinió" (només amb sessió i si encara no n'has enviat cap).
@@ -118,7 +121,7 @@ function render() {
   const marquee = h('div', { class: 'rev-marquee', role: 'region', 'aria-label': section.querySelector('h2').textContent }, run);
   const still = !list.length || reduced(); // amb només la targeta del +, o amb moviment reduït, no es mou
   const tk = {
-    run, offset: 0, stopped: false, hover: false, focus: false,
+    run, offset: 0, stopped: false, hover: false, focus: false, boost: 0,
     apply() { run.style.transform = `translateX(${tk.offset}px)`; },
   };
   const gap = () => parseFloat(getComputedStyle(run).columnGap) || 0;
@@ -136,16 +139,33 @@ function render() {
     }
   };
   let last = 0;
+  const step = () => (run.firstElementChild ? run.firstElementChild.offsetWidth + gap() : 0);
+  // Fletxes: salta una targeta (boost en píxels; negatiu = cap a l'esquerra, és a dir, la següent).
+  tk.nudge = (dir) => { if (!tk.stopped && list.length) tk.boost += -dir * step(); };
   const loop = (now) => {
     const dt = last ? Math.min(now - last, 100) / 1000 : 0;
     last = now;
-    if (!still && !tk.stopped && !tk.hover && !tk.focus && !document.hidden) {
-      tk.offset -= PX_PER_S * dt;
-      // La primera targeta ja ha sortit del tot: passa al final i es compensa la posició.
-      const first = run.firstElementChild;
-      const w = first ? first.offsetWidth + gap() : 0;
-      if (w && -tk.offset >= w) { run.append(first); tk.offset += w; }
-      tk.apply();
+    if (!still && !tk.stopped) {
+      let dx = 0;
+      if (tk.boost) {
+        const m = Math.min(Math.abs(tk.boost), NUDGE_PX_PER_S * dt) * Math.sign(tk.boost);
+        tk.boost -= m;
+        if (Math.abs(tk.boost) < 0.5) tk.boost = 0;
+        dx = m;
+      } else if (!tk.hover && !tk.focus && !document.hidden) dx = -PX_PER_S * dt;
+      if (dx) {
+        tk.offset += dx;
+        // La primera targeta ja ha sortit del tot per l'esquerra: passa al final i es compensa la posició.
+        let w = step();
+        while (w && -tk.offset >= w) { run.append(run.firstElementChild); tk.offset += w; w = step(); }
+        // Cap enrere: l'última passa al davant.
+        while (tk.offset > 0 && run.lastElementChild) {
+          const lastEl = run.lastElementChild;
+          run.prepend(lastEl);
+          tk.offset -= lastEl.offsetWidth + gap();
+        }
+        tk.apply();
+      }
     }
     tick = requestAnimationFrame(loop);
   };
@@ -157,8 +177,27 @@ function render() {
     const add = e.target.closest('[data-add]');
     if (add && user) openForm(add, user, tk, render);
   });
-  box.replaceChildren(marquee);
+  const arrow = (dir) => h('button', {
+    type: 'button', class: `rev-arrow rev-arrow-${dir < 0 ? 'l' : 'r'}`, 'aria-label': ta(dir < 0 ? 'prev' : 'next'),
+    html: dir < 0 ? ARROW_L : ARROW_R, onclick: () => tk.nudge(dir),
+  });
+  const wrap = h('div', { class: 'rev-wrap' + (still ? ' still' : '') }, marquee, still ? null : arrow(-1), still ? null : arrow(1));
+  box.replaceChildren(wrap);
   requestAnimationFrame(() => { fill(); tick = requestAnimationFrame(loop); });
+
+  // Botó blau "+ Afegeix la teva opinió" a dalt a la dreta. Sense sessió, obre la finestra d'Accedir;
+  // amb sessió, obre la targeta del formulari. Si ja n'has enviat una, no surt.
+  const top = document.getElementById('rev-top');
+  if (top) {
+    top.replaceChildren(!user || canAdd ? h('button', {
+      type: 'button', class: 'btn primary rev-top-btn', html: PLUS,
+      onclick: () => {
+        if (!user) { openLogin(); return; }
+        const add = run.querySelector('[data-add]');
+        if (add) openForm(add, user, tk, render);
+      },
+    }, ta('add')) : null);
+  }
   let lastW = 0;
   const onResize = () => {
     const w = marquee.clientWidth;
