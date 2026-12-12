@@ -84,7 +84,7 @@ section.block { padding: 72px 0; border-top: 1px solid var(--line); }
 .rev-marquee { overflow: hidden; padding: 40px 0 24px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .rev-run { display: flex; align-items: center; gap: 24px; width: max-content; will-change: transform; }
 .rev-wrap { position: relative; }
-.rev-arrow { position: absolute; top: calc(50% + 8px); z-index: 3; transform: translateY(-50%); width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 1px solid var(--g4a); border-radius: 50%; background: var(--g14); color: var(--ink); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: background .15s, border-color .15s, color .15s; }
+.rev-arrow { position: absolute; top: calc(50% + 8px); z-index: 3; transform: translateY(-50%); width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 1px solid var(--g4a); border-radius: 0; background: var(--g14); color: var(--ink); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: background .15s, border-color .15s, color .15s; }
 .rev-arrow svg { width: 22px; height: 22px; }
 .rev-arrow:hover, .rev-arrow:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--on-accent); outline: none; }
 .rev-arrow-l { left: -26px; }
