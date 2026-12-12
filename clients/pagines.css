@@ -106,7 +106,7 @@
 .bb-viewer::backdrop { background: rgba(0, 0, 0, .85); }
 .bb-stage { position: relative; display: block; line-height: 0; padding: 24px; background: var(--g0e); }
 .bb-stage img { display: block; width: auto; height: auto; max-width: calc(100vw - 82px); max-height: calc(100vh - 148px); min-width: 240px; min-height: 120px; object-fit: contain; border-radius: 8px; }
-.bb-nav { position: absolute; top: calc(50% - 22px); margin: 0; box-sizing: border-box; width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: rgba(14, 14, 14, .7); color: #F3EFE5; font-size: 26px; line-height: 1; cursor: pointer; }
+.bb-nav { position: absolute; top: calc(50% - 22px); margin: 0; box-sizing: border-box; width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 0; border: 1px solid rgba(255, 255, 255, .25); background: rgba(14, 14, 14, .7); color: #F3EFE5; font-size: 26px; line-height: 1; cursor: pointer; }
 .bb-nav:hover { background: #222; }
 .bb-nav.prev { left: 34px; }
 .bb-nav.next { right: 34px; }
@@ -169,9 +169,9 @@
 .cl-projects { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .cl-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cl-chip { --pc: var(--accent); display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 6px; border: 1px solid color-mix(in srgb, var(--pc) 45%, var(--g2e)); border-radius: 999px; background: var(--g1c); font-size: 14px; }
-.cl-chip button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--g2a); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; }
+.cl-chip button { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--g2a); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; }
 .cl-chip button:hover { background: #E5484D; }
-.cl-pick { align-self: flex-start; min-height: 40px; padding: 0 12px; background: var(--g18); color: var(--ink); border: 1px dashed var(--g4a); border-radius: 6px; font: inherit; font-size: 14px; cursor: pointer; }
+.cl-pick { align-self: flex-start; min-height: 40px; padding: 0 12px; background: var(--g18); color: var(--ink); border: 1px dashed var(--g4a); border-radius: 0; font: inherit; font-size: 14px; cursor: pointer; }
 .sol .btns .btn.cl-del { border-color: rgba(229, 72, 77, .6); color: var(--red-ink); }
 .sol .btns .btn.cl-del:hover { background: rgba(229, 72, 77, .14); }
 
@@ -191,7 +191,7 @@
 .wk-cell.z-start { box-shadow: inset 3px 0 0 rgba(var(--zc), .9), inset 0 1px 0 rgba(var(--zc), .9); }
 .wk-cell.z-end { box-shadow: inset 3px 0 0 rgba(var(--zc), .9), inset 0 -1px 0 rgba(var(--zc), .9); }
 .wk-cell.z-start.z-end { box-shadow: inset 3px 0 0 rgba(var(--zc), .9), inset 0 1px 0 rgba(var(--zc), .9), inset 0 -1px 0 rgba(var(--zc), .9); }
-.wk-zx { position: absolute; top: 3px; right: 3px; z-index: 2; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; }
+.wk-zx { position: absolute; top: 3px; right: 3px; z-index: 2; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 0; background: rgba(0, 0, 0, .55); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; }
 .wk-cell:hover .wk-zx, .wk-zx:focus-visible { opacity: 1; }
 .wk-zx:hover { background: #E5484D; }
 .wk-scroll.is-admin .wk-tg { user-select: none; -webkit-user-select: none; }
@@ -203,7 +203,7 @@
 .wk-scroll.is-admin .wk-card { cursor: grab; }
 .wk-pick { position: fixed; z-index: 80; display: flex; flex-direction: column; gap: 6px; min-width: 260px; padding: 12px; border: 1px solid var(--g2e); border-radius: 12px; background: var(--g18); color: var(--ink); box-shadow: 0 18px 40px rgba(0, 0, 0, .6); font-size: 14px; }
 .wk-pick b { padding: 0 4px 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
-.wk-pick-btn { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid var(--g2e); border-radius: 8px; background: var(--g1f); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.wk-pick-btn { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid var(--g2e); border-radius: 0; background: var(--g1f); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .wk-pick-btn:hover, .wk-pick-btn:focus-visible { background: var(--g2a); outline: none; border-color: var(--accent-soft); }
 .wk-pick-btn.muted { background: none; border-color: transparent; color: var(--muted); }
 /* Cada client és un desplegable */
@@ -236,7 +236,7 @@
 }
 #projectes-admin .pj-toast { margin-bottom: 16px; }
 .pa-icon.pg-picon { width: 44px; height: 44px; border-radius: 12px; font-size: 16px; }
-.pa-ibtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--g4a); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+.pa-ibtn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--g4a); border-radius: 0; background: transparent; color: var(--ink); cursor: pointer; }
 .pa-ibtn:hover { background: var(--g22); border-color: var(--accent-soft); color: var(--accent-soft); }
 .pa-ibtn.bad { border-color: rgba(229, 72, 77, .6); color: var(--red-ink); }
 .pa-ibtn.bad:hover { background: rgba(229, 72, 77, .14); border-color: #E5484D; color: var(--red-ink); }
